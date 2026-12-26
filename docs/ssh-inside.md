@@ -71,7 +71,7 @@ It reads the Falco log and counts like the two shell monitors of this kit, for e
 
 So put accounts that run applications into `allow_users`.
 
-**Addresses that are never locked (`allow_from`):** keep this empty if you can. The guard skips an account only if **all** its addresses are on the list: the open sessions and the logins of the last 10 minutes. If an attacker uses the key of a colleague who sits at an allowed address, the account is locked, and the colleague is cut off too.
+**Addresses that are never locked (`allow_from`):** keep this empty if you can. The guard skips an account only if **all** its addresses are on the list: the open sessions and the logins of the last 10 minutes. A program that an attacker left running earlier is then not judged by his old address. If an attacker uses the key of a colleague who sits at an allowed address, the account is locked, and the colleague is cut off too.
 
 ### Install
 
@@ -208,7 +208,7 @@ Two test programs (docker): `python3 tests/test_ssh_settings.py` for section 1 a
 | Another administrator, and a system service that sent the same commands | Not touched |
 | Root, emergency account, allowed address | Only `skipped` |
 | The owner sits at an allowed address, the attacker uses his key from another one | Locked |
-| A web service that was taken over and pretends to be somebody's login, as a system account or as an ordinary account | Nobody locked |
+| A web service that was taken over and pretends to be somebody's login, as a system account, as an ordinary account, or with `su` under the name of a shell | Nobody locked |
 | End of the lock by time, by hand, and with the undo command | Works |
 | Undo with `mode = off` in the settings, with no settings file and a stopped service, with a full disk, and by hand | The account could log in again each time |
 | sshd was not reloaded, or a `Match` block has its own `DenyGroups` | `not-effective`, not `locked` |

@@ -30,6 +30,7 @@ KEYS = {
 }  # used when a line is missing
 WINDOW = 600  # seconds, as in the monitors
 LIMIT = {"style": 4, "comment": 2}  # different commands of one account in this time, as in the monitors
+SHELLS = {f"{d}/{n}" for d in ("/bin", "/usr/bin", "/usr/local/bin") for n in ("bash", "sh", "zsh", "dash", "ash", "busybox")}
 SAY = {"style": "agent-style commands", "comment": "commands that start with a comment"}
 LABEL = [f"echo{s}{q}{c}" for c in ("---", "===", "###") for s in (" ", "  ") for q in ("", '"', "'")]
 BLOCK = [f"<<{s}{q}{w}" for w in ("py", "eof", "patch") for s in ("", " ") for q in ("'", '"')]
@@ -496,6 +497,8 @@ class Guard:
             uid, runs = int(f["user.loginuid"]), int(f["user.uid"])
         except (KeyError, TypeError, ValueError):
             lack = lack or ["user.loginuid"]
+        if not lack and runs == 0 and f.get("proc.exepath") in NOTHING:
+            lack = ["proc.exepath"]
         if lack:
             return self.gap(
                 "empty",
@@ -508,6 +511,9 @@ class Guard:
             return  # not from a login: a system service
         # A service that was taken over can write any loginuid into its own process, once. So only commands count that run as this login itself, or as root after sudo
         if runs not in (0, uid):
+            return
+        # su and sudo also run as root, for everybody, and a link can give them the name of a shell. So with root rights only a real shell counts
+        if runs == 0 and uid != 0 and f["proc.exepath"] not in SHELLS:
             return
         try:
             born = datetime.datetime.fromisoformat(e["time"][:26].rstrip("Z") + "+00:00").timestamp()

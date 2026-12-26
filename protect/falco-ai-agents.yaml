@@ -333,6 +333,7 @@
   priority: WARNING
   tags: [aisoc, file]
 # ---------- The settings of the protection: an exception for one address in the allow list is enough to switch a block off ----------
+# Only the swap files of vim are left out of the settings rule, not rotated copies: nginx also loads a file with the name sites-enabled/site.1
 - list: aisoc_guard_settings   # files, or folders with everything below them. Alert: medium. Your settings are in another folder? Append it, as with aisoc_log_paths
   items: [/etc/fail2ban, /etc/falco, /etc/suricata, /etc/audit, /etc/nftables.conf, /etc/nftables.d, /etc/nftables-egress.nft, /etc/nftables-local.nft, /etc/nftables-app-port.nft, /etc/nginx, /etc/modsecurity, /etc/rsyslog.conf, /etc/rsyslog.d, /etc/ssh/sshd_config, /etc/ssh/sshd_config.d, /etc/aisoc-session-guard.conf, /var/ossec/etc,
           /usr/local/sbin/ai-block, /usr/local/sbin/ai-block-keeper, /usr/local/sbin/ai-watchdog, /usr/local/sbin/aisoc-session-guard, /etc/ai-owner-check, /usr/local/lib/ai-owner-check, /etc/cron.d/ai-alive, /etc/sysconfig/nftables.conf, /var/lib/ai-block-keeper/approved.json,
@@ -352,7 +353,7 @@
     ((evt.type in (symlink, symlinkat, link, linkat) and (evt.arg.linkpath pmatch (aisoc_guard_settings) or evt.arg.newpath pmatch (aisoc_guard_settings))) or
      (evt.type in (unlink, unlinkat, rename, renameat, renameat2) and (fs.path.name pmatch (aisoc_guard_settings) or evt.arg.name pmatch (aisoc_guard_settings) or fs.path.source pmatch (aisoc_guard_settings) or fs.path.target pmatch (aisoc_guard_settings))) or
      (evt.type in (open, openat, openat2) and evt.is_open_write=true and (fs.path.name pmatch (aisoc_guard_settings) or (fs.path.name startswith "/proc/" and fs.path.name contains "/root/etc/")))) and
-    not aisoc_rotated
+    not (fs.path.name glob "*/.*.swp" or fs.path.name glob "*/.*.swx")
   output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
   priority: WARNING
   tags: [aisoc, file]

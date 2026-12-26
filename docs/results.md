@@ -720,7 +720,7 @@ All in Splunk Enterprise 10.9.0.3 with the app as shipped.
 | Shells that somebody starts from outside in a container | 309 of 309 seen, 11 of 11 cases right |
 | Harmless programs with the names of AI agents and model servers | 12 of 12 seen, 0 of 7 near misses |
 | Planted decoy file | 9 of 9 programs that opened it, 5 of 5 that only list it stayed silent |
-| Protection stopped, blocks removed, logs opened or deleted (`tests/test_log_protection.py`) | 96 of 96 cases with the right alert, 20 kinds of ordinary work silent, 4 with the medium alert that the guide names. No event lost |
+| Protection stopped, blocks removed, logs opened or deleted (`tests/test_log_protection.py`) | 98 of 98 cases with the right alert, 20 kinds of ordinary work silent, 4 with the medium alert that the guide names. No event lost |
 | Programs that a web service or a database starts | All reported within one second |
 | The filter for AI-style commands on real recordings | It drops 117 of 70,139 commands that the rules look for |
 

@@ -35,7 +35,7 @@ bad = [t for t in texts if set(g.kinds(t)) != {k for k, r in rules.items() if r.
 T = tempfile.mkdtemp(prefix="aisoc-ssh-", dir=os.environ.get("AISOC_TMP")); atexit.register(shutil.rmtree, T, True)
 def guard(**k):  # a guard with a log in a temporary folder. It decides, but it cannot end or lock anything here
     c = {"mode": "watch", "falco": T + "/f.json", "log": T + "/g.json", "minutes": 60, "users": {"keeper"}, "nets": [], "container": "host", "most": 3, **k}; open(c["falco"], "w").close(); open(c["log"], "w").close(); return g.Guard(c)
-def ev(cmd, login, uid=None, box="host", **k): return json.dumps({"rule": "AISOC AI-style shell command", "tags": ["aisoc", "process"], "time": "2026-01-14T10:00:00.000000000Z", "output_fields": {"proc.cmdline": "bash -c " + cmd, "user.loginuid": login, "user.uid": login if uid is None else uid, "container.name": box, "container.id": box, **k}}).encode()
+def ev(cmd, login, uid=None, box="host", **k): return json.dumps({"rule": "AISOC AI-style shell command", "tags": ["aisoc", "process"], "time": "2026-01-14T10:00:00.000000000Z", "output_fields": {"proc.cmdline": "bash -c " + cmd, "user.loginuid": login, "user.uid": login if uid is None else uid, "proc.exepath": "/usr/bin/bash", "container.name": box, "container.id": box, **k}}).encode()
 people = {0: "root", 33: "www-data", 1001: "alice", 1002: "keeper", 1003: "erin"}; class_ = collections.namedtuple("pw", "pw_name"); g.pwd = type("pwd", (), {"getpwuid": staticmethod(lambda u: class_(people[u])), "getpwall": staticmethod(lambda: [])}); g.owned = lambda u: []; g.live = lambda u: set(); g.logins = lambda n: {"198.51.100.7"} if n == "alice" else set()
 def run(events, **k):
     G = guard(**k)
@@ -52,6 +52,8 @@ need("the emergency account is skipped", act(run([ev(c, 1002) for c in ATTACK]))
 need("system services (no login) are ignored", not run([ev(c, u, 1001) for c in ATTACK for u in (-1, 4294967295)]))
 need("a service that pretends to be somebody's login locks nobody, also when it runs as an ordinary account", not run([ev(c, 1001, u) for c in ATTACK for u in (33, 1003)]))
 need("commands after sudo count for the account that logged in", act(run([ev(c, 1001, 0) for c in ATTACK])) == [("would-lock", "")])
+need("a service under the name of a shell that is really su, sudo or an own program, with the login number of alice and root rights: nobody is locked", not run([ev(c, 1001, 0, **{"proc.exepath": x}) for c in ATTACK for x in ("/usr/bin/su", "/usr/bin/sudo", "/tmp/bash", "/usr/bin/../../tmp/bash")]))
+need("Falco sends no path of the program for a command with root rights: a line 'blind'", [x["action"] for x in run([ev(c, 1001, 0, **{"proc.exepath": None}) for c in ATTACK])] == ["blind"])
 need("commands in another container are ignored", not run([ev(c, 1001, box="shop") for c in ATTACK]))
 from ipaddress import ip_network as net
 need("address on the allow list is skipped", act(run([ev(c, 1001) for c in ATTACK], nets=[net("198.51.100.0/28")])) == [("skipped", "address 198.51.100.")])
@@ -122,7 +124,7 @@ put("/usr/local/sbin/aisoc-session-guard", open(S + "session_guard.py").read(), 
 put("/etc/systemd/system/job.service", "[Service]\nUser=erin\nExecStart=/bin/bash /srv/job.sh\n"); put("/srv/job.sh", "\n".join("bash -c " + shlex.quote(c) for c in ATTACK) + "\nexec sleep 1000\n")
 BASH = '''#!/usr/bin/python3 -IS
 import json, os, socket, sys, time
-c = " ".join(["bash", *sys.argv[1:]]); f = {"proc.cmdline": c, "user.loginuid": int(open("/proc/self/loginuid").read()), "user.uid": os.getuid(), "container.id": "host", "container.name": "host"}
+c = " ".join(["bash", *sys.argv[1:]]); f = {"proc.cmdline": c, "user.loginuid": int(open("/proc/self/loginuid").read()), "user.uid": os.getuid(), "proc.exepath": "/usr/bin/bash", "container.id": "host", "container.name": "host"}
 f["user.loginuid"] = -1 if f["user.loginuid"] == 4294967295 else f["user.loginuid"]; t = time.time_ns()
 l = json.dumps({"rule": "stand-in for Falco", "tags": ["aisoc", "process"], "time": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t // 10**9)) + f".{t % 10**9:09}Z", "output_fields": f})
 try: socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM).sendto(l.encode(), "/run/standin.sock")
@@ -168,6 +170,9 @@ r = said(4, "x"); need("emergency account and address on the allow list: only 's
 box = lambda user, login: srv(f"echo {login} > /proc/self/loginuid; " + "; ".join("bash -c " + shlex.quote(c) for c in ATTACK), ok=False, user=user)
 box("root", 0); r = said(4, "skipped"); need("a login as root: skipped", [(x["action"], x["why"]) for x in r] == [("skipped", "root is never locked")], r)
 box("www-data", srv("id -u bob")); r = said(3, "x"); need("a web service that was taken over and pretends to be bob's login: nobody is locked", not r and ssh("bob") == "in", r)
+if A.falco:
+    n = srv("grep -c /usr/bin/su /var/log/falco/ai-agents.json", ok=False); srv(f"echo {srv('id -u bob')} > /proc/self/loginuid; mkdir -p /tmp/l; ln -sf /usr/bin/su /tmp/l/bash; " + "; ".join("/tmp/l/bash --version -c " + shlex.quote(c) for c in ATTACK), ok=False, user="www-data"); r = said(3, "x"); m = srv("grep -c /usr/bin/su /var/log/falco/ai-agents.json", ok=False)
+    need(f"the same service starts su under the name bash, so it has root rights: Falco reports it ({n} -> {m} lines), and nobody is locked", int(m) - int(n) >= 4 and not r and ssh("bob") == "in", r)
 if A.falco: pty = subprocess.run(["docker", "exec", "-i", ATT, "ssh", *OPT, "-tt", f"bob@{ip[SRV]}"], input="\n".join(c for c in ATTACK if not c.startswith("#")) + "\nexit\n", capture_output=True, text=True); r = said(3, "x"); need("KNOWN GAP: the same commands typed into an open terminal are not seen", not r and "part 3" in pty.stdout, r)
 r = settings(mode="act", allow_from="", most_locks="1")
 def until_locked(user):
