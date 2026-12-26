@@ -1,0 +1,30 @@
+title: Program of an SSH login connects to the application port
+id: f1fd01a3-852b-5b15-b8a9-d0de2c9148d7
+status: test
+description: 'A program of an SSH login, or an SSH tunnel, talks to the application directly. The web server, its
+  log and the web firewall see nothing of it. Building block: five or more different commands in 10 minutes, or
+  one tunnel, raise an alert.
+
+  Evidence: Own test with Falco 0.45.2: 15 of 15 calls of a repeated attack and 3 of 3 connections through one tunnel.
+  An administrator who tests by hand made 4 different calls, each run of Ansible 1, a test of 6 pages after a release
+  6'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.lateral-movement
+- attack.t1021.004
+- attack.command-and-control
+- attack.t1572
+logsource:
+  category: process_creation
+  product: falco-login
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the alert of Falco with this meaning (protect/falco-ai-agents.yaml).
+    Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature: app-port-from-login
+  condition: sel
+falsepositives:
+- Administrators who test the application on its own port
+level: low

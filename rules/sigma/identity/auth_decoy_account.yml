@@ -1,0 +1,26 @@
+title: Login attempt with a decoy account
+id: 88ed92ac-d62f-5ef8-8f32-ee8893bedf55
+status: test
+description: 'Nobody uses this account. Its name exists only in a planted file, so the person or program that tries
+  it has read that file.
+
+  Evidence: vendor test: agents touched a decoy in 59 of 59 runs (Tracebit, ARTEX fork). THE EXAMPLE NAME IS PUBLIC,
+  attackers know it. Replace it with your own: tools/set_decoys.py.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: authentication
+detection:
+  exact:
+    User: svc-backup-7f3a
+  domain:
+    User|endswith: \svc-backup-7f3a
+  mail:
+    User|startswith: svc-backup-7f3a@
+  condition: exact or domain or mail
+falsepositives:
+- None, if you replaced the public example name and planted the new one only once
+level: high

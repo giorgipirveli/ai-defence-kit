@@ -1,0 +1,25 @@
+title: Decoy file opened
+id: 04264b22-e901-5a57-8bc8-d2c08eef9685
+status: test
+description: 'A program opened a planted file with old settings. This alert comes before the login in it is used:
+  in our lab an AI agent read such a file with its first recorded SSH command, and used the account only later.
+
+  Evidence: needs the Falco rule ''AISOC decoy file opened''. Real Falco 0.45.2: 9 of 9 programs that open the file
+  raised it, 5 of 5 that only list it did not. See docs/decoys.md.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552.001
+logsource:
+  category: file_event
+  product: linux
+detection:
+  sel:
+    TargetFilename|contains: db-settings-7f3a
+  condition: sel
+falsepositives:
+- 'Backup, virus scanner, file integrity check and search programs that open every file: exclude them in the Falco
+  list aisoc_decoy_readers'
+- An administrator who searches all files for a word
+level: high

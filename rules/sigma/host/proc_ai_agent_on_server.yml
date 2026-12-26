@@ -1,0 +1,251 @@
+title: AI agent program started on a server
+id: 82cb0f03-9bb5-5199-9cd2-8a05c9160b0f
+status: test
+description: 'A command-line AI agent runs on this machine, with or without questions. An intruder can bring his
+  own agent, or use one that is already installed.
+
+  Evidence: names and folders from the documentation, install scripts or npm packages of each product: rules/ai-services.yaml.
+  SERVERS ONLY. A renamed program is seen only if its folder or its shell text stays the same. An own script that
+  asks a model is NOT seen: the outbound filter (protect/nftables-egress.nft) stops it.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  name:
+    CommandLine:
+    - claude
+    - codex
+    - agy
+    - qwen
+    - opencode
+    - aider
+    - cline
+    - kimi
+    - kimi-cli
+    - cursor-agent
+    - kiro-cli
+    - openhands
+    - kilocode
+    - codebuddy
+    - iflow
+    - qodercli
+    - auggie
+  first:
+    CommandLine|startswith:
+    - 'claude '
+    - 'codex '
+    - 'agy '
+    - 'qwen '
+    - 'opencode '
+    - 'aider '
+    - 'cline '
+    - 'kimi '
+    - 'kimi-cli '
+    - 'cursor-agent '
+    - 'kiro-cli '
+    - 'openhands '
+    - 'kilocode '
+    - 'codebuddy '
+    - 'iflow '
+    - 'qodercli '
+    - 'auggie '
+  file:
+    Image|endswith:
+    - /claude
+    - /codex
+    - /agy
+    - /qwen
+    - /opencode
+    - /aider
+    - /cline
+    - /kimi
+    - /kimi-cli
+    - /cursor-agent
+    - /kiro-cli
+    - /openhands
+    - /kilocode
+    - /codebuddy
+    - /iflow
+    - /qodercli
+    - /auggie
+  via:
+    Image|contains:
+    - /node
+    - /bun
+    - /python
+  path:
+    CommandLine|contains:
+    - '/bin/claude '
+    - '/bin/codex '
+    - '/bin/agy '
+    - '/bin/qwen '
+    - '/bin/opencode '
+    - '/bin/aider '
+    - '/bin/cline '
+    - '/bin/kimi '
+    - '/bin/kimi-cli '
+    - '/bin/cursor-agent '
+    - '/bin/kiro-cli '
+    - '/bin/openhands '
+    - '/bin/kilocode '
+    - '/bin/codebuddy '
+    - '/bin/iflow '
+    - '/bin/qodercli '
+    - '/bin/auggie '
+    - '/.bin/claude '
+    - '/.bin/codex '
+    - '/.bin/agy '
+    - '/.bin/qwen '
+    - '/.bin/opencode '
+    - '/.bin/aider '
+    - '/.bin/cline '
+    - '/.bin/kimi '
+    - '/.bin/kimi-cli '
+    - '/.bin/cursor-agent '
+    - '/.bin/kiro-cli '
+    - '/.bin/openhands '
+    - '/.bin/kilocode '
+    - '/.bin/codebuddy '
+    - '/.bin/iflow '
+    - '/.bin/qodercli '
+    - '/.bin/auggie '
+    - /@anthropic-ai/claude-code/
+    - /share/claude/versions/
+    - /@openai/codex/
+    - /@openai/codex-linux-
+    - /@openai/codex-darwin-
+    - /@openai/codex-win32-
+    - /@google/gemini-cli/
+    - /@qwen-code/qwen-code/
+    - /@github/copilot/
+    - /@github/copilot-linux
+    - /@github/copilot-darwin-
+    - /@github/copilot-win32-
+    - /opencode-ai/
+    - /.opencode/bin/
+    - /aider-chat/
+    - /@cline/cli-
+    - /@charmland/crush/
+    - /@moonshot-ai/kimi-code/
+    - /share/cursor-agent/versions/
+    - /.grok/downloads/
+    - /.grok/bin/
+    - /@ampcode/cli/
+    - /@ampcode/cli-
+    - /@sourcegraph/amp/
+    - /.amp/bin/
+    - /@factory/cli-
+    - /mistral-vibe/
+    - /@kilocode/cli/
+    - /@kilocode/cli-
+    - /hermes-agent/
+    - /pi-coding-agent/
+    - /@tencent-ai/codebuddy-code/
+    - /@iflow-ai/iflow-cli/
+    - /@qoder-ai/qodercli/
+    - /@augmentcode/auggie/
+    - /@continuedev/cli/
+  last:
+    CommandLine|endswith:
+    - /bin/claude
+    - /bin/codex
+    - /bin/agy
+    - /bin/qwen
+    - /bin/opencode
+    - /bin/aider
+    - /bin/cline
+    - /bin/kimi
+    - /bin/kimi-cli
+    - /bin/cursor-agent
+    - /bin/kiro-cli
+    - /bin/openhands
+    - /bin/kilocode
+    - /bin/codebuddy
+    - /bin/iflow
+    - /bin/qodercli
+    - /bin/auggie
+    - /.bin/claude
+    - /.bin/codex
+    - /.bin/agy
+    - /.bin/qwen
+    - /.bin/opencode
+    - /.bin/aider
+    - /.bin/cline
+    - /.bin/kimi
+    - /.bin/kimi-cli
+    - /.bin/cursor-agent
+    - /.bin/kiro-cli
+    - /.bin/openhands
+    - /.bin/kilocode
+    - /.bin/codebuddy
+    - /.bin/iflow
+    - /.bin/qodercli
+    - /.bin/auggie
+  js:
+    Image|contains:
+    - /node
+    - /bun
+  jspath:
+    CommandLine|contains:
+    - '/bin/gemini '
+    - '/.bin/gemini '
+  jslast:
+    CommandLine|endswith:
+    - /bin/gemini
+    - /.bin/gemini
+  folder:
+    Image|contains:
+    - /@anthropic-ai/claude-code/
+    - /share/claude/versions/
+    - /@openai/codex/
+    - /@openai/codex-linux-
+    - /@openai/codex-darwin-
+    - /@openai/codex-win32-
+    - /@google/gemini-cli/
+    - /@qwen-code/qwen-code/
+    - /@github/copilot/
+    - /@github/copilot-linux
+    - /@github/copilot-darwin-
+    - /@github/copilot-win32-
+    - /opencode-ai/
+    - /.opencode/bin/
+    - /aider-chat/
+    - /@cline/cli-
+    - /@charmland/crush/
+    - /@moonshot-ai/kimi-code/
+    - /share/cursor-agent/versions/
+    - /.grok/downloads/
+    - /.grok/bin/
+    - /@ampcode/cli/
+    - /@ampcode/cli-
+    - /@sourcegraph/amp/
+    - /.amp/bin/
+    - /@factory/cli-
+    - /mistral-vibe/
+    - /@kilocode/cli/
+    - /@kilocode/cli-
+    - /hermes-agent/
+    - /pi-coding-agent/
+    - /@tencent-ai/codebuddy-code/
+    - /@iflow-ai/iflow-cli/
+    - /@qoder-ai/qodercli/
+    - /@augmentcode/auggie/
+    - /@continuedev/cli/
+  text:
+    CommandLine|contains:
+    - shopt -u promptvars nullglob extglob nocaseglob dotglob;
+    - 'gemini -p '
+    - gemini --prompt
+    - gemini --approval-mode
+    - gemini --yolo
+    - gemini -y
+  condition: name or first or file or (via and (path or last)) or (js and (jspath or jslast)) or folder or text
+falsepositives:
+- Administrators and build servers that use an AI assistant
+- Another program with the same name
+level: medium

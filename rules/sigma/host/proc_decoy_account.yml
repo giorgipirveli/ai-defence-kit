@@ -1,0 +1,28 @@
+title: Decoy account name in a command line
+id: e5bf958d-b504-5e5d-abc5-d10f43cc8d59
+status: test
+description: 'A program was started with the name of the decoy account. The name exists only in a planted file,
+  so somebody has read that file and tries the login.
+
+  Evidence: Own test: 5 program starts in a recorded test attack, 0 in the other 109 recorded events. Repeated with
+  harmless pages and Falco 0.45.2: 5 of 5. No match for tar, rsync, grep, find and an administrator who searched
+  the folder with the planted file'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552.001
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains: svc-backup-7f3a
+  condition: sel
+falsepositives:
+- You yourself, when you set up or test the decoy
+- 'A file or folder that has the decoy name in its own name: never do that, or every backup and search program will
+  match'
+level: high

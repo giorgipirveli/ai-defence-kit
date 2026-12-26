@@ -1,0 +1,76 @@
+title: A database service started a shell
+id: 3fe38238-21b6-5d38-85c2-74c080c426de
+status: test
+description: 'MySQL, MariaDB, PostgreSQL, Redis, Valkey, MongoDB or SQL Server started a shell, with any command.
+  In ordinary work a database does this almost never. An attacker who can send commands to the database gets a shell
+  on the server this way. Before you switch this rule on, put your archive and backup commands into the lists JOBS_DATABASE
+  and JOBS_ARCHIVE.
+
+  Evidence: In a recorded ARTEX attack the database service started 1,147 shells, in the two ordinary days before
+  only 4 (Zenodo 25409336). 0 matches in 3,007 real Falco events of administrators, Ansible and monitoring, and
+  in 170,664 program starts of a hacking exercise. But in these recordings no database is a parent, so they say
+  little about false alarms. Own short runs on Ubuntu 26.04: a new PostgreSQL 18 cluster starts one shell (locale
+  -a, left out), its archive command one for each file, MariaDB 11.8 none. A busy database can start more: watch
+  yours for some days before you switch the rule on.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.initial-access
+- attack.t1190
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  db:
+    ParentImage|endswith:
+    - /mysqld
+    - /mariadbd
+    - /postgres
+    - /redis-server
+    - /redis-check-rdb
+    - /valkey-server
+    - /valkey-check-rdb
+    - /mongod
+    - /sqlservr
+  shell:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /ash
+    - /zsh
+    - /ksh
+    - /ksh93
+    - /mksh
+  line:
+    CommandLine|startswith:
+    - 'sh '
+    - 'bash '
+    - 'ash '
+    - 'busybox '
+  bare:
+    CommandLine:
+    - sh
+    - ash
+  job:
+    CommandLine:
+    - sh -c locale -a
+    - sh -c -- locale -a
+    - sh -c /opt/CHANGE-ME/nightly-copy.sh
+    - sh -c -- /opt/CHANGE-ME/nightly-copy.sh
+  archive:
+    CommandLine|startswith:
+    - sh -c /opt/CHANGE-ME/archive.sh pg_wal/
+    - sh -c -- /opt/CHANGE-ME/archive.sh pg_wal/
+  behind:
+    CommandLine|re: pg_wal.[0-9A-Za-z.]*[^0-9A-Za-z.]
+  condition: db and (shell or line or bare) and not job and (not archive or behind)
+falsepositives:
+- 'Archive and restore commands of PostgreSQL (archive_command, restore_command): one alert for each file, so fill
+  the list first'
+- Copying a whole database to a new server of a Galera cluster (wsrep_sst scripts of MariaDB and MySQL)
+- Scripts that Redis Sentinel starts when a server fails
+- A person who starts a program from inside the database (COPY ... FROM PROGRAM)
+level: high

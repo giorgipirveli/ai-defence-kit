@@ -1,0 +1,26 @@
+title: AI attack framework started on a Windows computer
+id: 845876a8-cde6-5cf6-a5eb-08a62e957922
+status: test
+description: 'A command names the container image or project of PentAGI, Strix or Shannon.
+
+  Evidence: names from the public projects. ARTEX has no fixed public image name in the source we read. Easy to
+  change.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1610
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel:
+    CommandLine|contains:
+    - vxcontrol/pentagi
+    - usestrix/strix
+    - keygraph/shannon
+  condition: sel
+falsepositives:
+- Authorised testers
+- People who only download the project to read it
+level: high

@@ -1,0 +1,30 @@
+title: Server tried a blocked outbound connection
+id: e1bf49f8-3b53-5071-9977-37bbaa43af1b
+status: test
+description: 'The outbound filter protect/nftables-egress.nft stopped a new connection. From a web service account
+  this is a strong sign of an injected command. With the target 127.0.0.1, ::1 or the address of the server itself,
+  protect/nftables-local.nft stopped an account that called the website from the inside: that is a way around every
+  block of an address.
+
+  Evidence: the filter was tested in network namespaces, see docs/results.md. In our lab 40 refused connections
+  went to 127.0.0.1 or ::1: 38 from an SSH account, 2 from the application. So the address does not tell them apart,
+  the user number does.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.command-and-control
+- attack.t1571
+logsource:
+  category: firewall
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log lines of the nftables files in protect. Without them this
+    rule finds nothing.'
+detection:
+  sel:
+    Signature: egress-blocked
+  condition: sel
+falsepositives:
+- Needed connections that are missing from the allowed list
+- 'An application that calls its own port, if its user number is missing in the filter. The filter really refuses
+  this connection: add the number to the filter. Do not leave out 127.0.0.1 in this rule'
+level: medium

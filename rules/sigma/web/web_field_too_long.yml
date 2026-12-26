@@ -1,0 +1,35 @@
+title: 'Field too long for the rules: somebody may hide something in it'
+id: a84079aa-be83-5768-aa0d-905262162ba9
+status: test
+description: 'The parameters of a request have more than 2,083 characters, or the path, the browser name, the content
+  type or the login name more than 4,096. Wazuh 5 does not index such a field as a whole, and Splunk reads only
+  the first part of a long line. An attacker can use this: filler text first, the attack behind it. Our decoder
+  cuts the field into pieces, so the other rules still see the text. Read the whole request.
+
+  Evidence: 265 of 13.7 million requests in 13 public collections of web logs. 240 of them are ordinary database
+  queries of one research website, about 80 a day, and 22 come from a scanner. None of these logs has a login with
+  a signed document in the address, so expect more on such websites. No other rule matched the ordinary ones.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.stealth
+- attack.t1027
+logsource:
+  category: webserver
+detection:
+  query:
+    cs-uri-query|re: .{1000}.{1000}.{84}
+  path:
+    cs-uri-stem|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  agent:
+    cs-user-agent|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  type:
+    cs-content-type|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  login:
+    cs-username|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  condition: query or path or agent or type or login
+falsepositives:
+- Search forms and interfaces that put a whole query into the address (SPARQL, GraphQL, reports)
+- Logins that send a signed document in the address (SAML, OpenID Connect), and trackers
+- Scanners that try random values
+level: low

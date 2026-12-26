@@ -1,0 +1,33 @@
+title: Decoy account name in a web request
+id: 50ceca96-4daa-53b0-b01f-390a3b2f25e6
+status: test
+description: 'A request has the name of the decoy account in its path, in its parameters or as the login name. The
+  name exists only in a planted file, so somebody has read that file and tries the login. A login form sends the
+  name in the body of the request, which no web log holds: only the Suricata signature 9100017 sees that.
+
+  Evidence: Made-up events, and nginx writes the login name of a Basic login into the log. 0 hits in 5,056 lines
+  of an attack on our lab'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: webserver
+detection:
+  path:
+    cs-uri-stem|contains: svc-backup-7f3a
+  query:
+    cs-uri-query|contains: svc-backup-7f3a
+  name:
+    cs-username: svc-backup-7f3a
+  domain:
+    cs-username|endswith: \svc-backup-7f3a
+  page:
+    cs-uri-stem|startswith: /
+  mail:
+    cs-username|startswith: svc-backup-7f3a@
+  condition: path or query or (page and (name or domain or mail))
+falsepositives:
+- You yourself, when you set up or test the decoy
+level: high

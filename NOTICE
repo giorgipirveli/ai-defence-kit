@@ -1,0 +1,72 @@
+Defence kit against AI attack agents
+Copyright 2026 AI agent defence kit contributors
+The kit has the MIT License, see LICENSE. This file says what comes from others, and which licence it has.
+The MIT License covers only what was made for this kit, not the texts, names and lists of others that are named here.
+
+This kit is no part of the projects and products that it names, and their makers have not checked or approved it.
+All names and trademarks belong to their owners.
+
+
+1. Short texts of the attack tools
+----------------------------------
+To recognise a tool, a rule must hold some words of it: names of programs, files, settings and containers, a browser name,
+and a few single sentences of its instructions and report headings. We read them in the public source code.
+They stand in rules/yara, rules/sigma, rules/suricata, in the files built from these, in protect/falco-ai-agents.yaml,
+protect/fail2ban/filter-ai-agents.conf, in tests and in docs/tools. No program and no function of ARTEX, Strix
+or Shannon is in this kit. Some search words are short pieces of one line of their code or settings.
+PentAGI, Strix and Shannon are published for authorised security tests, and ARTEX calls itself a system for penetration tests.
+Attackers can use such tools too. We name them because we read their source code, not because their makers did something wrong.
+One command line of PentAGI stands as an example in lab/pipeline/shell.sh and tests/test_wazuh5.py.
+We compared the kit with the source code of all four: no text of their instructions is longer than one sentence (12 words).
+These texts are search words. They say what to look for, and they do nothing. They belong to the authors of the tools.
+
+  PentAGI   github.com/vxcontrol/pentagi    commit bfe9bf1   MIT License, Copyright (c) 2025 PentAGI Development Team
+  ARTEX     github.com/BaaRai/ARTEX         commit b750e3f   GNU Affero General Public License 3.0
+  Strix     github.com/usestrix/strix       commit cd443ce   Apache License 2.0, Copyright 2025 OmniSecure Inc.
+  Shannon   github.com/KeygraphHQ/shannon   commit 3bee258   GNU Affero General Public License 3.0
+
+Names of further tools (Cairn, CyberStrikeAI, HexStrike, RedAmon, antifox and others) come from public reports, see 3.
+
+
+2. Names and words from public recordings
+-----------------------------------------
+The recordings are not in this kit. Single names from them became search words, for example "artx-probe"
+from Bear Builds Honeynet (zenodo.org/records/24705488, CC BY 4.0).
+All sets that we used for measurements, with their licences: docs/results.md, section 9.
+
+
+3. Facts from reports
+---------------------
+Names, addresses and file names of attacks were published by Elastic, Datadog, ThreatDefence, the FBI, Google, Kaspersky,
+Microsoft, StepSecurity, Socket, Sysdig, Splunk, Tracebit, AIR Security, OALABS, SANS ISC and CERT-UA.
+The description of each rule names its source.
+
+
+4. AI services and AI programs
+------------------------------
+rules/ai-services.yaml holds names of services, programs and folders from the documentation or the source code of their makers.
+Each entry names its source.
+
+
+5. Settings written after the model of others
+---------------------------------------------
+  protect/waf/exclusions-before.conf   the lists of allowed methods and content types follow the settings of the
+                                       OWASP Core Rule Set (github.com/coreruleset/coreruleset, Apache License 2.0)
+  protect/fail2ban/action-ai-agents-nftables.conf
+                                       an own action. The names of its sets and the part [Init?family=inet6] follow
+                                       config/action.d/nftables.conf of fail2ban (github.com/fail2ban/fail2ban, GNU GPL 2.0 or later)
+The programs themselves (nginx, ModSecurity, fail2ban, Falco, Suricata, Wazuh, Splunk, Squid) are not in this kit.
+protect/waf/compose.yaml loads the image owasp/modsecurity-crs. It has its own licences.
+
+
+6. MITRE ATT&CK
+---------------
+The rules hold numbers and names of techniques from MITRE ATT&CK(R).
+(c) 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
+
+
+7. The format of the rules
+--------------------------
+rules/sigma uses the Sigma format (sigmahq.io). All rules were made for this kit. No rule of the collection SigmaHQ is in this kit.
+We compared our 104 rules with the 4,068 rules of github.com/SigmaHQ/sigma: no rule has the same id, title or detection.
+Some lists name the same programs or public test addresses, for example the names of shells and web servers.

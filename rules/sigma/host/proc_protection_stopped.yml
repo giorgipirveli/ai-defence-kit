@@ -1,0 +1,310 @@
+title: Protection switched off on a Linux server
+id: 9192c0b7-e660-5270-957e-d6628d0be41b
+status: test
+description: 'A command stops, disables or removes fail2ban, Falco, auditd, Suricata, the Wazuh agent or a guard
+  of this kit, or it deletes all audit rules. It does not matter whether the command stands alone or is packed with
+  others into one shell call.
+
+  Evidence: 0 matches in 180,257 lines of public shell history, in 160,342 program starts of a hacking exercise,
+  and in 26,702 commands of AI coding assistants. Ansible stopped Suricata 100 times in 10,322 commands: with the
+  command line of the parent this is only a medium alert. 0 matches in 23,554 commands of AI attackers, so no recorded
+  attack proves this rule yet. Lab: docs/protect-the-logs.md'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  ctlpath:
+    Image|endswith:
+    - /systemctl
+  ctlline:
+    CommandLine|startswith:
+    - 'systemctl '
+    - '/usr/bin/systemctl '
+    - '/usr/sbin/systemctl '
+  ctlword:
+    CommandLine|re: ' (stop|disable|mask|kill|freeze) '
+  killpath:
+    Image|endswith:
+    - /pgrep
+    - /pkill
+    - /killall
+  killline:
+    CommandLine|startswith:
+    - 'pkill '
+    - '/usr/bin/pkill '
+    - '/usr/sbin/pkill '
+    - 'killall '
+    - '/usr/bin/killall '
+    - '/usr/sbin/killall '
+  killword:
+    CommandLine|re: '(pkill|killall) '
+  aptpath:
+    Image|endswith:
+    - /apt
+    - /apt-get
+    - /aptitude
+    - /dnf
+    - /dnf5
+    - /yum
+    - /microdnf
+    - /zypper
+    - /snap
+  aptline:
+    CommandLine|startswith:
+    - 'apt '
+    - '/usr/bin/apt '
+    - '/usr/sbin/apt '
+    - 'apt-get '
+    - '/usr/bin/apt-get '
+    - '/usr/sbin/apt-get '
+    - 'aptitude '
+    - '/usr/bin/aptitude '
+    - '/usr/sbin/aptitude '
+    - 'dnf '
+    - '/usr/bin/dnf '
+    - '/usr/sbin/dnf '
+    - 'dnf5 '
+    - '/usr/bin/dnf5 '
+    - '/usr/sbin/dnf5 '
+    - 'yum '
+    - '/usr/bin/yum '
+    - '/usr/sbin/yum '
+    - 'microdnf '
+    - '/usr/bin/microdnf '
+    - '/usr/sbin/microdnf '
+    - 'zypper '
+    - '/usr/bin/zypper '
+    - '/usr/sbin/zypper '
+    - 'snap '
+    - '/usr/bin/snap '
+    - '/usr/sbin/snap '
+  aptword:
+    CommandLine|re: ' (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- '
+  pkgpath:
+    Image|endswith:
+    - /dpkg
+    - /rpm
+  pkgline:
+    CommandLine|startswith:
+    - 'dpkg '
+    - '/usr/bin/dpkg '
+    - '/usr/sbin/dpkg '
+    - 'rpm '
+    - '/usr/bin/rpm '
+    - '/usr/sbin/rpm '
+  pkgword:
+    CommandLine|re: ' (-[rPe]|--remove|--purge|--erase) | -ev'
+  yum:
+    Image|contains: python
+    CommandLine|contains:
+    - '/bin/dnf '
+    - '/bin/yum '
+  gone:
+    CommandLine|re: ' (remove|erase|autoremove) '
+  service:
+    CommandLine|contains:
+    - '/sbin/service '
+    - /etc/init.d/
+    - '/sbin/invoke-rc.d '
+    CommandLine|endswith: ' stop'
+  invoke:
+    CommandLine|startswith:
+    - 'deb-systemd-inv /usr/bin/deb-systemd-invoke '
+    - 'perl /usr/bin/deb-systemd-invoke '
+    - '/usr/bin/perl /usr/bin/deb-systemd-invoke '
+    CommandLine|contains: ' stop '
+  reload:
+    CommandLine|re: 'HUP|USR[12]| -(1|10|12) '
+  deadly:
+    CommandLine|re: ' -(9|15)|( -|SIG|-s |signal |=)(KILL|TERM|STOP)'
+  minusend:
+    CommandLine|contains: ' install '
+    CommandLine|endswith:
+    - ' fail2ban-'
+    - ' falco-'
+    - ' auditd-'
+    - ' suricata-'
+    - ' wazuh-agent-'
+  killer:
+    CommandLine|re: '(kill|killall) '
+  guard:
+    CommandLine|re: 'fail2ban|auditd|wazuh-agent|wazuh-logcollector|wazuh-modulesd|wazuh-execd|[Ss]uricata|ai-watchdog|ai-block-keeper|aisoc-session-guard|egress-guard|local-guard|ai-app-port|
+      (fai|fal|audi|suri|waz|oss|ai-|ais|egre|local-g)[-a-z0-9]*[*?\[]|falco-|falco[.]service| falco '
+  falco:
+    CommandLine|endswith:
+    - ' falco'
+    - /falco
+    - ' wazuh'
+    - ' ossec'
+  falcoat:
+    CommandLine|contains: '/falco '
+  packaged:
+    CommandLine|endswith: ' audit'
+  auditin:
+    CommandLine|contains: ' audit '
+  bus:
+    Image|endswith:
+    - /busctl
+    - /gdbus
+    - /dbus-send
+    CommandLine|contains:
+    - StopUnit
+    - KillUnit
+    - MaskUnitFiles
+    - DisableUnitFiles
+  audit:
+    Image|endswith: /auditctl
+    CommandLine|re: ' -D| -e ?0|never,task|task,never| --signal (stop|term)'
+  agent:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    CommandLine|re: (wazuh|ossec)-control stop
+  ban:
+    CommandLine|contains: fail2ban-client
+    CommandLine|endswith: ' stop'
+  client:
+    Image|contains: /python
+  byhand:
+    CommandLine|startswith:
+    - 'fail2ban.prerm /var/lib/dpkg/info/fail2ban.prerm '
+    - 'fail2ban.prerm -e /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/sh /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/bash /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/fail2ban.prerm '
+    - 'falco.prerm /var/lib/dpkg/info/falco.prerm '
+    - 'falco.prerm -e /var/lib/dpkg/info/falco.prerm '
+    - '/bin/sh /var/lib/dpkg/info/falco.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/falco.prerm '
+    - '/bin/bash /var/lib/dpkg/info/falco.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/falco.prerm '
+    - 'auditd.prerm /var/lib/dpkg/info/auditd.prerm '
+    - 'auditd.prerm -e /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/sh /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/bash /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/auditd.prerm '
+    - 'suricata.prerm /var/lib/dpkg/info/suricata.prerm '
+    - 'suricata.prerm -e /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/sh /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/bash /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/suricata.prerm '
+    - 'wazuh-agent.pre /var/lib/dpkg/info/wazuh-agent.prerm '
+    - 'wazuh-agent.pre -e /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/sh /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/bash /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/wazuh-agent.prerm '
+  dpkg:
+    ParentImage|endswith: /dpkg
+  reconf:
+    ParentCommandLine|startswith:
+    - 'dpkg-reconfigur /usr/sbin/dpkg-reconfigure '
+    - 'dpkg-reconfigur -w /usr/sbin/dpkg-reconfigure '
+    - 'perl /usr/sbin/dpkg-reconfigure '
+    - 'perl -w /usr/sbin/dpkg-reconfigure '
+    - '/usr/bin/perl /usr/sbin/dpkg-reconfigure '
+    - '/usr/bin/perl -w /usr/sbin/dpkg-reconfigure '
+  wrap:
+    Image|endswith: /systemd-run
+    CommandLine|re: (fail2ban-client|wazuh-control) stop|auditctl -[De]|pkill
+  systemd:
+    ParentImage:
+    - /usr/lib/systemd/systemd
+    - /lib/systemd/systemd
+  prerm:
+    ParentCommandLine|startswith:
+    - 'fail2ban.prerm /var/lib/dpkg/info/fail2ban.prerm '
+    - 'fail2ban.prerm -e /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/sh /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/bash /var/lib/dpkg/info/fail2ban.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/fail2ban.prerm '
+    - 'falco.prerm /var/lib/dpkg/info/falco.prerm '
+    - 'falco.prerm -e /var/lib/dpkg/info/falco.prerm '
+    - '/bin/sh /var/lib/dpkg/info/falco.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/falco.prerm '
+    - '/bin/bash /var/lib/dpkg/info/falco.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/falco.prerm '
+    - 'auditd.prerm /var/lib/dpkg/info/auditd.prerm '
+    - 'auditd.prerm -e /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/sh /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/bash /var/lib/dpkg/info/auditd.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/auditd.prerm '
+    - 'suricata.prerm /var/lib/dpkg/info/suricata.prerm '
+    - 'suricata.prerm -e /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/sh /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/bash /var/lib/dpkg/info/suricata.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/suricata.prerm '
+    - 'wazuh-agent.pre /var/lib/dpkg/info/wazuh-agent.prerm '
+    - 'wazuh-agent.pre -e /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/sh /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/bash /var/lib/dpkg/info/wazuh-agent.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/wazuh-agent.prerm '
+  preinst:
+    ParentCommandLine|startswith:
+    - 'preinst /var/lib/dpkg/tmp.ci/preinst '
+    - 'preinst -e /var/lib/dpkg/tmp.ci/preinst '
+    - '/bin/sh /var/lib/dpkg/tmp.ci/preinst '
+    - '/bin/sh -e /var/lib/dpkg/tmp.ci/preinst '
+    - '/bin/bash /var/lib/dpkg/tmp.ci/preinst '
+    - '/bin/bash -e /var/lib/dpkg/tmp.ci/preinst '
+  debian:
+    ParentCommandLine|startswith:
+    - 'deb-systemd-inv /usr/bin/deb-systemd-invoke '
+    - 'perl /usr/bin/deb-systemd-invoke '
+    - '/usr/bin/perl /usr/bin/deb-systemd-invoke '
+  path:
+    ParentImage|contains: /
+  pl:
+    ParentImage|startswith: /usr/bin/perl
+  sh:
+    ParentImage:
+    - /usr/bin/dash
+    - /usr/bin/bash
+    - /usr/bin/sh
+    - /bin/dash
+    - /bin/bash
+    - /bin/sh
+  ansible:
+    ParentImage|contains: python
+    ParentCommandLine|contains: /.ansible/tmp/ansible-tmp-
+  manager:
+    ParentImage|startswith:
+    - /opt/puppetlabs/puppet/bin/
+    - /opt/chef/embedded/bin/
+    - /opt/cinc/embedded/bin/
+    - /opt/saltstack/salt/
+  puppet:
+    ParentImage|contains: /ruby
+    ParentCommandLine|startswith:
+    - 'puppet /usr/bin/puppet '
+    - 'ruby /usr/bin/puppet '
+    - '/usr/bin/ruby /usr/bin/puppet '
+  rpm:
+    ParentCommandLine|startswith:
+    - sh /var/tmp/rpm-tmp.
+    - /bin/sh /var/tmp/rpm-tmp.
+    - /bin/bash /var/tmp/rpm-tmp.
+  condition: ((((((((ctlpath or ctlline) and ctlword) or ((killpath and killword) or killline) or service or invoke)
+    and (not reload or not killer or deadly) and (guard or falco or falcoat)) or ((((aptpath or aptline) and (aptword
+    or minusend)) or ((pkgpath or pkgline) and pkgword) or (yum and gone)) and (((not reload or not killer or deadly)
+    and (guard or falco or falcoat)) or packaged or auditin))) or audit or (bus and (guard or falco or falcoat)))
+    and not ansible and not manager and not puppet and not rpm) or ((agent or (ban and client)) and not systemd
+    and not rpm) or wrap or (byhand and not dpkg and (not (reconf) or (path and not pl)))) and (not (prerm or preinst)
+    or (path and not sh)) and (not (debian) or (path and not pl))
+falsepositives:
+- An administrator who stops or removes a protection on purpose, for example during maintenance
+- 'Ansible with pipelining: the log does not show that the command comes from Ansible'
+level: high

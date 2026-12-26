@@ -1,0 +1,23 @@
+title: Lookup of the decoy server name
+id: a64180c9-17ae-538d-a34f-8935f01a0368
+status: test
+description: 'Somebody asked for a server name that exists only in a planted file. No such server exists, so no
+  program has a reason to ask.
+
+  Evidence: tested with packets that we built ourselves, on Suricata 7.0.17 and 8.0.3.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.discovery
+- attack.t1018
+logsource:
+  category: dns_query
+detection:
+  sel:
+    QueryName|contains: nas-archive-7f3a
+  condition: sel
+falsepositives:
+- 'Your own DNS resolvers, which ask for other computers: look for the client behind them'
+- Mail gateways and chat programs that look up names in a text, if somebody sent the file
+- A program that really loads the planted file
+level: high

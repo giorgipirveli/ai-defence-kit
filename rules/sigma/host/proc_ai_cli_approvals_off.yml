@@ -1,0 +1,157 @@
+title: AI command-line tool started with approvals switched off
+id: 0c388a94-1cb5-59ba-ab8a-eec380f7317e
+status: test
+description: 'Claude Code, Codex, Gemini, Qwen, Copilot, OpenCode or another agent of the list runs commands without
+  asking. Treat as high on a production server. The name of the tool does not tell which language model it uses.
+
+  Evidence: options from the documentation or source of each product, listed in rules/ai-services.yaml; used by
+  the s1ngularity attack on Nx (StepSecurity, 2025) and by Cairn workers. How often it comes on ordinary servers
+  is open: watch it first. NOT seen: the same choice in a settings file, and some short spellings. On servers the
+  rule "AI agent program started on a server" does not need the option.'
+references:
+- https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  flag:
+    CommandLine|contains:
+    - --dangerously-skip-permissions
+    - --permission-mode bypassPermissions
+    - --permission-mode=bypassPermissions
+    - --dangerously-bypass-approvals-and-sandbox
+    - --sandbox danger-full-access
+    - --sandbox=danger-full-access
+    - -s danger-full-access
+    - --ask-for-approval never
+    - --ask-for-approval=never
+    - codex -a never
+    - --approval-mode yolo
+    - --approval-mode=yolo
+    - --approval-mode auto_edit
+    - --approval-mode=auto_edit
+    - 'gemini -y '
+    - --approval-mode auto-edit
+    - --approval-mode=auto-edit
+    - 'qwen -y '
+    - --allow-all-tools
+    - 'opencode run '
+    - --yes-always
+    - goose run -
+    - 'crush -y '
+    - 'crush -yy '
+    - crush --sysadmin
+    - 'kimi -y '
+    - kimi --auto
+    - --always-approve
+    - --trust-all-tools
+    - --skip-permissions-unsafe
+    - vibe --auto-approve
+    - kilo run --auto
+    - kilocode run --auto
+  yolo:
+    CommandLine|contains: ' --yolo'
+  tool:
+    CommandLine|contains:
+    - codex
+    - gemini
+    - qwen
+    - copilot
+    - cline
+    - crush
+    - kimi
+    - cursor-agent
+    - grok
+    - vibe
+    - openhands
+    - hermes
+  allow:
+    CommandLine|contains: ' --allow-all'
+  copilot:
+    CommandLine|contains: copilot
+  'yes':
+    CommandLine|endswith:
+    - ' -y'
+    - ' -y -'
+  begin:
+    CommandLine|startswith:
+    - 'gemini '
+    - 'qwen '
+    - 'crush '
+    - 'kimi '
+  path:
+    CommandLine|contains:
+    - '/bin/gemini '
+    - '/bin/qwen '
+    - '/bin/crush '
+    - '/bin/kimi '
+    - '/.bin/gemini '
+    - '/.bin/qwen '
+    - '/.bin/crush '
+    - '/.bin/kimi '
+  cline:
+    CommandLine|startswith: 'cline '
+  clinepath:
+    CommandLine|contains:
+    - '/bin/cline '
+    - '/.bin/cline '
+  asks:
+    CommandLine|contains:
+    - ' --auto-approve false'
+    - ' --auto-approve=false'
+    - ' --act'
+    - ' --plan'
+    - ' -p '
+  command:
+    CommandLine|contains:
+    - 'cline auth '
+    - 'cline plugin '
+    - 'cline skill '
+    - 'cline connect '
+    - 'cline mcp '
+    - 'cline hook '
+    - 'cline schedule '
+    - 'cline hub '
+    - 'cline config '
+    - 'cline local '
+    - 'cline history '
+    - cline update -
+    - cline doctor -
+    - cline version -
+    - cline h -
+    - cline doctor fix
+    - cline doctor log
+    - cline --version
+    - cline -V
+    - cline --help
+    - cline -h
+  only:
+    CommandLine|endswith:
+    - cline auth
+    - cline plugin
+    - cline skill
+    - cline connect
+    - cline mcp
+    - cline hook
+    - cline schedule
+    - cline hub
+    - cline config
+    - cline local
+    - cline history
+    - cline update
+    - cline doctor
+    - cline version
+    - cline h
+  condition: flag or (yolo and tool) or (allow and copilot) or (yes and (begin or path)) or ((cline or clinepath)
+    and not asks and not command and not only)
+falsepositives:
+- Developers and build servers that do this on purpose
+- 'Everybody who starts Cline with a task on the command line: it does not ask then, unless --auto-approve false,
+  --act or --plan is given'
+- Commands that only search for or print the option text
+level: medium

@@ -1,0 +1,36 @@
+title: Loader script started from an AI assistant or editor settings folder
+id: 19934bb9-1043-5224-a569-8b5e48cad8bc
+status: test
+description: 'Worms hide a start script in the settings folder of an AI assistant or editor. It runs when the folder
+  is opened.
+
+  Evidence: StepSecurity on Mini Shai-Hulud, AIR Security on AI Hulud. Finds these campaigns, not the idea in general.'
+references:
+- https://www.air.security/blog-posts/ai-hulud
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.persistence
+- attack.t1546
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains:
+    - .claude/setup.mjs
+    - .vscode/setup.mjs
+    - .claude/execution.js
+    - .github/setup.js
+  run:
+    Image|endswith:
+    - /node
+    - /nodejs
+    - /bun
+    - /deno
+  condition: sel and run
+falsepositives:
+- A project with its own script of the same name
+level: high

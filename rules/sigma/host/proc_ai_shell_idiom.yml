@@ -1,0 +1,79 @@
+title: Shell command written in the style of an AI agent
+id: 6646a8f0-39ca-55c7-9e94-4c6a4c2de05f
+status: test
+description: 'One strong habit of language-model shells (a section label such as echo ===, Python code in the command,
+  a text block such as <<''EOF'', a range of lines such as sed -n ''1,80p''), or two weaker ones (trimmed output,
+  hidden errors, HTTP status, loops). Building block: alert on four or more in 10 minutes for one user on a server.
+
+  Evidence: see docs/results.md, section 3. Shows that an AI agent drives the shell, not that it is hostile. Some
+  models never write like this, and the style can be changed, so silence proves nothing. The other alarms do not
+  depend on it.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sep:
+    CommandLine|contains:
+    - echo ---
+    - echo "---
+    - echo '---
+    - echo  ---
+    - echo  "---
+    - echo  '---
+    - echo ===
+    - echo "===
+    - echo '===
+    - echo  ===
+    - echo  "===
+    - echo  '===
+    - 'echo ###'
+    - echo "###
+    - echo '###
+    - 'echo  ###'
+    - echo  "###
+    - echo  '###
+  code:
+    CommandLine|contains: '%{http_code}'
+  trim:
+    CommandLine|re: '[|] *(head|tail) +-(n *|c *)?[0-9]+'
+  merge:
+    CommandLine|contains:
+    - 2>&1
+    - 2>/dev/null
+  inl:
+    CommandLine|re: python3? +(-c|-? *[;-=][;-=])
+  loop:
+    CommandLine|re: 'for +[a-zA-Z_]+ +in '
+  here:
+    CommandLine|contains:
+    - <<'PY
+    - <<"PY
+    - << 'PY
+    - << "PY
+    - <<'EOF
+    - <<"EOF
+    - << 'EOF
+    - << "EOF
+    - <<'PATCH
+    - <<"PATCH
+    - << 'PATCH
+    - << "PATCH
+  sed:
+    CommandLine|re: sed +-n +.?[0-9]+,[0-9]+p
+  keyfile:
+    CommandLine|contains:
+    - '-----BEGIN'
+    - '-----END'
+  condition: inl or here or sed or (sep and not keyfile) or (sep and (code or trim or merge or inl or loop)) or
+    (code and (trim or merge or inl or loop)) or (trim and merge) or (loop and (trim or merge or inl))
+falsepositives:
+- Developers' AI coding assistants
+- Deployment scripts
+- 'Builds with make or npm that print headings: 11 of 4,956 lines in the main Makefiles of 50 well-known projects
+  match, and no file reaches the limit of 4 different lines. This count holds no npm scripts'
+level: low

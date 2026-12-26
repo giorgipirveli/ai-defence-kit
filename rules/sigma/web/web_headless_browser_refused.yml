@@ -1,0 +1,33 @@
+title: Remote-controlled browser was refused by the website
+id: be562516-e12b-542e-bcb6-bbc415e0093e
+status: test
+description: 'A browser without a window asked for something, and the server refused it with 400, 401, 403, 405
+  or 422. A preview service asks for open pages, an attacker tries closed ones. Not found (404) does not count.
+  The name can be changed, and some browsers never write the word. So this finds only careless attackers. For the
+  others the counting alarms stay.
+
+  Evidence: an attack on our lab: 5 of 119 requests. A small website (122 days) and all websites of one organisation
+  (499 days): 0 of 487 requests. A website with a web firewall: 2 requests in 31 days. A server that waits for attackers:
+  1 in 29 days. With 404 it would be 77 alert days in the 499 days of that organisation.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  headless:
+    cs-user-agent|contains: Headless
+  refused:
+    sc-status:
+    - 400
+    - 401
+    - 403
+    - 405
+    - 422
+  condition: headless and refused
+falsepositives:
+- 'Your own monitoring or tests of a page with a login: the first answer is often 401'
+- A website that refuses all programs on purpose
+level: medium

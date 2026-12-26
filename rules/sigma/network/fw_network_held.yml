@@ -1,0 +1,29 @@
+title: 'Whole network shut out: look for honest neighbours'
+id: ffc87cfb-8471-58ec-944c-233c8670d464
+status: test
+description: 'Several addresses of one network were blocked or marked in a short time, and the block keeper now
+  holds the whole network (/24 or /64) for a limited time. This stops an attacker who changes the address. But other
+  people live in this network too: an office, a mobile network, a cloud service. So a person must look at it on
+  the same day. The line names the network and the addresses.
+
+  Evidence: tested with real nginx, fail2ban and nftables: the network was held about one second after the fourth
+  address. Needs protect/block-keeper with --networks hold, which is off by default.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: firewall
+  product: ai-block-keeper
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the block keeper (protect/block-keeper). Without them
+    this rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith: block-keeper network-held
+  condition: sel
+falsepositives:
+- The block itself is right, but honest visitors from the same network are shut out too
+- Several employees of one office who make mistakes at the same time
+level: medium

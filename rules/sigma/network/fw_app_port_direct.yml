@@ -1,0 +1,31 @@
+title: User on the server called the application directly, past the web firewall
+id: c00a7e4a-bde4-5b07-a31b-6608a4d785b9
+status: test
+description: 'The filter protect/waf/app-port.nft refused a connection from an account of this server, or from an
+  SSH tunnel, to the port of the application. The web firewall, the web log and fail2ban see nothing of such a call.
+  The line holds the number of the account (UID).
+
+  Evidence: attack on our lab: a stolen SSH account tried this way 20 times, and a filter of the same kind refused
+  all 20. Tries from outside have another text (app-port-outside) and raise nothing.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.lateral-movement
+- attack.t1021.004
+- attack.command-and-control
+- attack.t1572
+logsource:
+  category: firewall
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log lines of the nftables files in protect. Without them this
+    rule finds nothing.'
+detection:
+  sel:
+    Signature: app-port-blocked
+  condition: sel
+falsepositives:
+- 'Monitoring and nightly jobs that call the application on its own port, and administrators who test it: add their
+  user to APP_USERS in the filter'
+- The application itself, or your own nginx, Apache or HAProxy on the same server, if its user is missing in APP_USERS.
+  Without the web server the website is down
+level: medium

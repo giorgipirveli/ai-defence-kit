@@ -1,0 +1,36 @@
+title: 'Command line too long for the rules: somebody may hide something in it'
+id: 095dfcfd-daf3-5906-a2ae-72d762b063b4
+status: test
+description: 'A command, a program path, a file name or an account name has more than 4,096 characters. Wazuh 5
+  does not index such a field as a whole. Our decoder cuts it into pieces, so the other rules still see the text.
+  But the programs that record commands also cut: the end of a very long command may be in no log at all. Look on
+  the server itself.
+
+  Evidence: 11 of 522,386 public commands of people, scripts and servers. 85 of 70,256 commands in recordings of
+  AI runs (one of the 11 files is a honeypot with unknown visitors). The decoder cuts long commands into pieces,
+  and so 79 of these 85 match the rule for the style of AI agents.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.stealth
+- attack.t1027
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  cmd:
+    CommandLine|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  parent:
+    ParentCommandLine|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  program:
+    Image|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  from:
+    ParentImage|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  login:
+    User|re: .{1000}.{1000}.{1000}.{1000}.{97}
+  condition: cmd or parent or program or from or login
+falsepositives:
+- Commands with a long list of files, for example find or grep with hundreds of names
+- Java programs with a long list of libraries, compilers and linkers
+- AI coding assistants that write a whole file with one command
+level: low

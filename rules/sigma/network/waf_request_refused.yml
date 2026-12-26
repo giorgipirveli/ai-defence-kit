@@ -1,0 +1,31 @@
+title: Web firewall refused a request
+id: 07d5ed8d-c401-534b-a06f-9b59ee9f77c5
+status: test
+description: 'The web application firewall (ModSecurity) stopped one request. Building block: five or more from
+  one address in 10 minutes raise an alert. The decoder or the Splunk macro sets this signature text from one of
+  two logs: the field "waf":"blocked" in the log of the web firewall of this kit (protect/waf), or the line ''[client
+  ADDRESS] ModSecurity: Access denied with code'' in the error log of an own nginx with ModSecurity.
+
+  Evidence: format of ModSecurity 3 with nginx and the OWASP rules 3.3, read from the real logs of our test server:
+  the Wazuh decoder read all 4,197 refusals. One attack caused 16 of them in 6 seconds. On one recorded website,
+  10 addresses reached 5 refusals in 10 minutes in 61 days with a tuned firewall, all of them searching for secrets
+  or known holes. Without tuning it was 87, most of them ordinary visitors: tune the firewall first (docs/install-waf.md).
+  Apache writes another format, which is not read.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+  category: webserver
+  product: modsecurity
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the web firewall (protect/waf). Without them this rule
+    finds nothing.'
+detection:
+  sel:
+    Signature|startswith: waf-denied
+  condition: sel
+falsepositives:
+- Ordinary visitors whose text looks like an attack, for example in a search or a form
+level: low

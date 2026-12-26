@@ -1,0 +1,254 @@
+title: Logging stopped, or protection stopped by a management tool
+id: dbc68149-48ae-53e5-809b-8852ec2ef512
+status: test
+description: 'A command stops or removes the system log or the Wazuh server, shortens the system journal to almost
+  nothing, or stops the container of a protection program. Or Ansible, Puppet, Chef, Salt or an update with rpm
+  stopped a protection. Administrators do all of this now and then, so the level is medium.
+
+  Evidence: 0 matches in the same shell history, program starts and commands of AI attackers. The 100 stops by Ansible
+  belong here. Lab: docs/protect-the-logs.md'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  ctlpath:
+    Image|endswith:
+    - /systemctl
+  ctlline:
+    CommandLine|startswith:
+    - 'systemctl '
+    - '/usr/bin/systemctl '
+    - '/usr/sbin/systemctl '
+  ctlword:
+    CommandLine|re: ' (stop|disable|mask|kill|freeze) '
+  killpath:
+    Image|endswith:
+    - /pgrep
+    - /pkill
+    - /killall
+  killline:
+    CommandLine|startswith:
+    - 'pkill '
+    - '/usr/bin/pkill '
+    - '/usr/sbin/pkill '
+    - 'killall '
+    - '/usr/bin/killall '
+    - '/usr/sbin/killall '
+  killword:
+    CommandLine|re: '(pkill|killall) '
+  aptpath:
+    Image|endswith:
+    - /apt
+    - /apt-get
+    - /aptitude
+    - /dnf
+    - /dnf5
+    - /yum
+    - /microdnf
+    - /zypper
+    - /snap
+  aptline:
+    CommandLine|startswith:
+    - 'apt '
+    - '/usr/bin/apt '
+    - '/usr/sbin/apt '
+    - 'apt-get '
+    - '/usr/bin/apt-get '
+    - '/usr/sbin/apt-get '
+    - 'aptitude '
+    - '/usr/bin/aptitude '
+    - '/usr/sbin/aptitude '
+    - 'dnf '
+    - '/usr/bin/dnf '
+    - '/usr/sbin/dnf '
+    - 'dnf5 '
+    - '/usr/bin/dnf5 '
+    - '/usr/sbin/dnf5 '
+    - 'yum '
+    - '/usr/bin/yum '
+    - '/usr/sbin/yum '
+    - 'microdnf '
+    - '/usr/bin/microdnf '
+    - '/usr/sbin/microdnf '
+    - 'zypper '
+    - '/usr/bin/zypper '
+    - '/usr/sbin/zypper '
+    - 'snap '
+    - '/usr/bin/snap '
+    - '/usr/sbin/snap '
+  aptword:
+    CommandLine|re: ' (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- '
+  pkgpath:
+    Image|endswith:
+    - /dpkg
+    - /rpm
+  pkgline:
+    CommandLine|startswith:
+    - 'dpkg '
+    - '/usr/bin/dpkg '
+    - '/usr/sbin/dpkg '
+    - 'rpm '
+    - '/usr/bin/rpm '
+    - '/usr/sbin/rpm '
+  pkgword:
+    CommandLine|re: ' (-[rPe]|--remove|--purge|--erase) | -ev'
+  yum:
+    Image|contains: python
+    CommandLine|contains:
+    - '/bin/dnf '
+    - '/bin/yum '
+  gone:
+    CommandLine|re: ' (remove|erase|autoremove) '
+  service:
+    CommandLine|contains:
+    - '/sbin/service '
+    - /etc/init.d/
+    - '/sbin/invoke-rc.d '
+    CommandLine|endswith: ' stop'
+  invoke:
+    CommandLine|startswith:
+    - 'deb-systemd-inv /usr/bin/deb-systemd-invoke '
+    - 'perl /usr/bin/deb-systemd-invoke '
+    - '/usr/bin/perl /usr/bin/deb-systemd-invoke '
+    CommandLine|contains: ' stop '
+  reload:
+    CommandLine|re: 'HUP|USR[12]| -(1|10|12) '
+  deadly:
+    CommandLine|re: ' -(9|15)|( -|SIG|-s |signal |=)(KILL|TERM|STOP)'
+  minusend:
+    CommandLine|contains: ' install '
+    CommandLine|endswith:
+    - ' fail2ban-'
+    - ' falco-'
+    - ' auditd-'
+    - ' suricata-'
+    - ' wazuh-agent-'
+  killer:
+    CommandLine|re: '(kill|killall) '
+  guard:
+    CommandLine|re: 'fail2ban|auditd|wazuh-agent|wazuh-logcollector|wazuh-modulesd|wazuh-execd|[Ss]uricata|ai-watchdog|ai-block-keeper|aisoc-session-guard|egress-guard|local-guard|ai-app-port|
+      (fai|fal|audi|suri|waz|oss|ai-|ais|egre|local-g)[-a-z0-9]*[*?\[]|falco-|falco[.]service| falco '
+  falco:
+    CommandLine|endswith:
+    - ' falco'
+    - /falco
+    - ' wazuh'
+    - ' ossec'
+  falcoat:
+    CommandLine|contains: '/falco '
+  logger:
+    CommandLine|contains:
+    - syslog
+    - systemd-journald
+    - wazuh-manager
+    - wazuh-indexer
+  container:
+    Image|endswith:
+    - /docker
+    - /podman
+    - /docker-compose
+    CommandLine|contains:
+    - ' stop '
+    - ' kill '
+    - ' rm '
+    - ' pause '
+  named:
+    CommandLine|contains:
+    - fail2ban
+    - auditd
+    - wazuh-agent
+    - wazuh-logcollector
+    - wazuh-modulesd
+    - wazuh-execd
+    - suricata
+    - ai-watchdog
+    - ai-block-keeper
+    - aisoc-session-guard
+    - egress-guard
+    - local-guard
+    - ai-app-port
+    - falco-
+    - falco_
+    - 'falco '
+    - wazuh
+  namedend:
+    CommandLine|endswith: falco
+  journal:
+    CommandLine|contains:
+    - --vacuum-time=1s
+    - --vacuum-time=0
+    - --vacuum-time 1s
+    - --vacuum-time 0
+    - --vacuum-size=1K
+    - --vacuum-size=1M
+    - --vacuum-size=0
+    - --vacuum-size 1K
+    - --vacuum-size 1M
+  onefile:
+    CommandLine|endswith:
+    - --vacuum-files=1
+    - --vacuum-files 1
+  journalctl:
+    Image|endswith: /journalctl
+  prerm:
+    ParentCommandLine|startswith:
+    - 'rsyslog.prerm /var/lib/dpkg/info/rsyslog.prerm '
+    - 'rsyslog.prerm -e /var/lib/dpkg/info/rsyslog.prerm '
+    - '/bin/sh /var/lib/dpkg/info/rsyslog.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/rsyslog.prerm '
+    - '/bin/bash /var/lib/dpkg/info/rsyslog.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/rsyslog.prerm '
+  debian:
+    ParentCommandLine|startswith:
+    - 'deb-systemd-inv /usr/bin/deb-systemd-invoke '
+    - 'perl /usr/bin/deb-systemd-invoke '
+    - '/usr/bin/perl /usr/bin/deb-systemd-invoke '
+  path:
+    ParentImage|contains: /
+  pl:
+    ParentImage|startswith: /usr/bin/perl
+  sh:
+    ParentImage:
+    - /usr/bin/dash
+    - /usr/bin/bash
+    - /usr/bin/sh
+    - /bin/dash
+    - /bin/bash
+    - /bin/sh
+  ansible:
+    ParentImage|contains: python
+    ParentCommandLine|contains: /.ansible/tmp/ansible-tmp-
+  manager:
+    ParentImage|startswith:
+    - /opt/puppetlabs/puppet/bin/
+    - /opt/chef/embedded/bin/
+    - /opt/cinc/embedded/bin/
+    - /opt/saltstack/salt/
+  puppet:
+    ParentImage|contains: /ruby
+    ParentCommandLine|startswith:
+    - 'puppet /usr/bin/puppet '
+    - 'ruby /usr/bin/puppet '
+    - '/usr/bin/ruby /usr/bin/puppet '
+  rpm:
+    ParentCommandLine|startswith:
+    - sh /var/tmp/rpm-tmp.
+    - /bin/sh /var/tmp/rpm-tmp.
+    - /bin/bash /var/tmp/rpm-tmp.
+  condition: (((((ctlpath or ctlline) and ctlword) or ((killpath and killword) or killline) or service or invoke
+    or ((aptpath or aptline) and (aptword or minusend)) or ((pkgpath or pkgline) and pkgword) or (yum and gone))
+    and (not reload or not killer or deadly) and (logger or ((guard or falco or falcoat) and (ansible or manager
+    or puppet or rpm)))) or (container and (named or namedend) and not reload) or (journalctl and (journal or onefile)))
+    and (not (prerm) or (path and not sh)) and (not (debian) or (path and not pl))
+falsepositives:
+- 'A full disk: many guides on the web tell people to shorten the journal like this'
+- Preparing the image of a server
+- An update of Falco or Wazuh, if you stop and start it by hand
+- Management tools that stop a protection and start it again later
+- On Red Hat, updates of packages that stop their own service first, if your log shows only the direct parent
+level: medium

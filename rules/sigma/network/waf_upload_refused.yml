@@ -1,0 +1,33 @@
+title: Web firewall refused a file or XML text that attacks the server
+id: 54dd2d27-47d2-5e4c-a3cd-cb967bc5913e
+status: test
+description: 'The web firewall refused the body of a request because of what is in it: XML that tells its reader
+  to open another file or address (external entity), or an archive with a name such as ../../x that leaves its folder.
+  Ordinary visitors send neither. The request was refused, so this alert alone is no break-in. But the visitor looks
+  for holes in the reading of files: look at his other requests, and for the alert ''Server gave away a system file''.
+  Needs the rules 12 and 13 of protect/waf/exclusions-before.conf. The signature text comes from the field "waf":"blocked-file"
+  in the log of protect/waf, or from the mark (?#upload-attack) in the error log of an own nginx with ModSecurity.
+
+  Evidence: real ModSecurity 3 and nginx: every one of the dangerous files and texts of tests/test_uploads.py is
+  refused and every honest one passes. On one ordinary computer the rules hit 0 of 20,322 SVG files, 2 of 2,055
+  archives (one old Java program, stored twice), 0 of 5,992 packed files, pictures and PDF files, and 981 of 24,998
+  XML files, nearly all of them sources of documentation.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+  category: webserver
+  product: modsecurity
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the web firewall (protect/waf). Without them this rule
+    finds nothing.'
+detection:
+  sel:
+    Signature|startswith: waf-denied-upload
+  condition: sel
+falsepositives:
+- Sources of technical books (DocBook) and DTD files
+- A visitor who writes about XML, for example in a forum for developers
+level: medium

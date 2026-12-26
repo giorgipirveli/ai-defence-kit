@@ -1,0 +1,26 @@
+title: DNS lookup of an AI attack framework's own service
+id: 9e497bcf-d42c-5583-afcf-4ae41b13e400
+status: test
+description: 'Default telemetry or update host of Strix or PentAGI: the tool runs inside your network.
+
+  Evidence: strix/telemetry/scarf.py, PentAGI backend/pkg/config/config.go. Both can be switched off.'
+references:
+- https://github.com/vxcontrol/pentagi/tree/bfe9bf1
+- https://github.com/usestrix/strix/tree/cd443ce
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.resource-development
+- attack.t1588.002
+logsource:
+  category: dns_query
+detection:
+  sel:
+    QueryName:
+    - strix.gateway.scarf.sh
+    - update.pentagi.com
+    - support.pentagi.com
+  condition: sel
+falsepositives:
+- Authorised testers
+level: medium

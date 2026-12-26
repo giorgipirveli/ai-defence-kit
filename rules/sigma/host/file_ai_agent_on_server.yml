@@ -1,0 +1,43 @@
+title: AI coding agent used on a server
+id: 82fb2067-fbb1-5ac0-ba3d-64cabb24d4a0
+status: test
+description: 'An AI coding agent ran on this machine: it writes its session files, log files or its database. Attackers
+  install such agents on servers they have taken over.
+
+  Evidence: OALABS report of June 2026. Folders of the other agents: rules/ai-services.yaml. A folder in a project,
+  such as .kiro or .factory/skills, does not count: it can come with the source code. SERVERS ONLY: every developer
+  computer with an assistant matches.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: file_event
+  product: linux
+detection:
+  sel:
+    TargetFilename|contains:
+    - /.claude/projects/
+    - /.codex/sessions/
+    - /.gemini/tmp/
+    - /.gemini/antigravity-cli/
+    - /.qwen/projects/
+    - /.copilot/session-state/
+    - /.local/share/opencode/
+    - /.aider.chat.history.md
+    - /.local/share/goose/sessions/
+    - /.cline/data/
+    - /.crush/crush.db
+    - /.local/share/crush/
+    - /.kimi-code/sessions/
+    - /.kimi/sessions/
+    - /.factory/sessions/
+    - /.vibe/logs/session/
+    - /.openhands/conversations/
+    - /.hermes/state.db
+    - /.pi/agent/sessions/
+  condition: sel
+falsepositives:
+- Administrators and build servers that use an AI assistant
+level: medium

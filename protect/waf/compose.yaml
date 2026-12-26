@@ -1,0 +1,47 @@
+# Web application firewall (WAF) in front of ONE website: OWASP Core Rule Set 4.25.3 (long-term version) and ModSecurity in nginx.
+# It starts in WATCH mode and blocks nobody. Read docs/install-waf.md first.
+name: ai-waf
+services:
+  waf:
+    # Fixed version and fixed content (digest). Update on purpose, then test again.
+    image: owasp/modsecurity-crs:4.25.3-nginx-202612220412-lts@sha256:c304e1dcd7f64a910090df174f05cac7db7ecdd53d7571d4d59589353f8e3f0f
+    restart: unless-stopped
+    mem_limit: 768m
+    ports: ["0.0.0.0:80:8080", "0.0.0.0:443:8443"]   # IPv4 only. Over IPv6, Docker can show one address for all visitors
+    environment:
+      # CHANGE-ME: your website. Does it run on this server? Then the address of this server, not 127.0.0.1. In a container? Add it below without "ports", and write its name: http://shop:3000
+      BACKEND: http://192.0.2.10:3000         # Afterwards nobody may reach it except through the WAF: app-port.nft
+      SERVER_NAME: www.example.org            # CHANGE-ME
+      # Behind a load balancer or CDN: fill in part 0 of nginx-ai-agents.conf. Never SET_REAL_IP_FROM here: the log then shows the address of the proxy, and a block hits everybody
+      # ===== THE SWITCH =====
+      MODSEC_RULE_ENGINE: DetectionOnly       # watch only. To block write: "On"   then: docker compose up -d
+      # ======================
+      BLOCKING_PARANOIA: "1"                  # keep 1. Level 2 blocked 11 to 16% of ordinary requests in our test
+      DETECTION_PARANOIA: "1"
+      ANOMALY_INBOUND: "5"                    # default: one serious hit is enough
+      MODSEC_RESP_BODY_ACCESS: "Off"          # this kit reads only requests, not answers
+      MODSEC_REQ_BODY_NOFILES_LIMIT: "1048576"   # largest form or JSON text: 1 MB. The default of 128 KB refuses honest API clients
+      MODSEC_REQ_BODY_LIMIT: "13107200"       # CHANGE-ME: largest upload, 12.5 MB. In blocking mode bigger files are refused
+      NGINX_WORKER_PROCESSES: "8"             # CHANGE-ME: at least the number of processors, never under 8. Long JSON lists cost much time, also in watch mode
+      LONG_JSON_WATCH: "on"                   # "off": one address may have only 4 long JSON texts in work at the same time, more get 429. "on" only writes "watch-busy" into the log
+      # Logs. The defaults of this image write cookies, login tokens and parts of passwords. These lines and waf-log.conf stop that.
+      ACCESSLOG: /dev/null                    # replaced by /var/log/ai-waf/ai.json.log
+      LOGLEVEL: crit                          # lower levels write whole request lines when your website does not answer
+      MODSEC_AUDIT_LOG: /var/log/modsecurity/audit.json   # details for tuning, in memory only (see tmpfs)
+      MODSEC_AUDIT_LOG_PARTS: AHZ             # no headers, no bodies, no answers
+      MODSEC_AUDIT_LOG_RELEVANT_STATUS: "^0"  # only requests that a rule matched, not every error answer
+    volumes:
+      - ../nginx-ai-agents.conf:/etc/nginx/conf.d/ai-1-agents.conf:ro
+      - ./waf-log.conf:/etc/nginx/conf.d/ai-2-waf-log.conf:ro
+      - ./exclusions-before.conf:/opt/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro
+      - ./exclusions-after.conf:/opt/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:ro
+      - ./waf-location.conf:/etc/nginx/templates/includes/cors.conf.template:ro
+      - /run/ai-blocked:/run/ai-blocked:ro    # only used behind a load balancer or CDN: ai-block on --proxy
+      - /var/log/ai-waf:/var/log/ai-waf       # first: install -d -m 700 -o 101 -g 101 /var/log/ai-waf
+      # - ./server.crt:/etc/nginx/conf/server.crt:ro   # CHANGE-ME: your certificate. Without it the WAF makes its own, and browsers warn
+      # - ./server.key:/etc/nginx/conf/server.key:ro   # must be readable for user 101
+    tmpfs: ["/var/log/modsecurity:size=64m,uid=101,gid=101,mode=0700"]   # can still hold parts of passwords: never on a disk, gone after a restart
+networks:
+  default:
+    name: ai-waf
+    driver_opts: { com.docker.network.bridge.name: ai-waf }   # app-port.nft needs this name

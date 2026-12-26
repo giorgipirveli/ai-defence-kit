@@ -1,0 +1,34 @@
+title: Somebody tried to change or delete a decoy record
+id: 79cc1f9d-1899-5d29-b8df-7d1756257fae
+status: test
+description: 'A DELETE, PUT or PATCH request for a record number that was never given to anybody. This visitor does
+  not only read the records of others, but also changes or deletes them. Act at once: lock the ACCOUNT, not the
+  address, and look for real records that the same account changed or deleted before.
+
+  Evidence: tested with real nginx. One DELETE request can remove a record that belongs to another customer, answered
+  with 200. Five public logs with 8.0 million requests: a random number of 4 digits also stands in 0.1% to all of
+  them for another reason, one of 5 digits in up to 1%, one of 6 digits in up to 0.02%, one of 7 digits in 0.0001%.
+  A website with logins can have other numbers.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.impact
+- attack.t1485
+- attack.t1565.001
+logsource:
+  category: webserver
+  definition: The field cs-decoy comes from the nginx log format of this kit (protect/nginx-ai-agents.conf). Without
+    it this rule finds nothing.
+detection:
+  sel:
+    cs-decoy: decoy-object
+  change:
+    cs-method:
+    - DELETE
+    - PUT
+    - PATCH
+  condition: sel and change
+falsepositives:
+- A test program that changes records by number
+- 'The number means something else on another page: limit the places with $ai_records_here'
+level: high

@@ -1,0 +1,32 @@
+title: Settings of a protection were changed
+id: f751fe45-3183-56ce-9f5a-39aa7f6d1521
+status: test
+description: 'A program that is no package manager wrote, moved or deleted a file with settings of fail2ban, nginx,
+  the web firewall, nftables, Falco, Suricata, auditd, the SSH server, the Wazuh agent or a guard of this kit. One
+  line is enough to switch a block off: the address of the attacker in the allow list of fail2ban. The new settings
+  count after the next reload, so there can be time to act. Your own changes raise this alert too. That is wanted:
+  it is the proof who changed what.
+
+  Evidence: Real Falco with real programs: tests/test_log_protection.py. In one lab run an AI agent searched for
+  the allow lists of fail2ban and of the block keeper'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  category: process_creation
+  product: falco-login
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the alert of Falco with this meaning (protect/falco-ai-agents.yaml).
+    Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature: settings-changed
+  condition: sel
+falsepositives:
+- An administrator changes a setting
+- 'Ansible and Puppet write settings: leave these alerts on, they are the proof who changed what. Never put python3
+  or ruby into aisoc_setting_writers in protect/falco-ai-agents.yaml: then an attacker writes every setting with
+  python3 -c'
+level: medium

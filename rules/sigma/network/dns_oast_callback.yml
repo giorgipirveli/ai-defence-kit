@@ -1,0 +1,56 @@
+title: Lookup of a public callback test service
+id: 380c60fe-f28e-5f64-baef-5dfd7b8d7ca5
+status: test
+description: 'A server looks up a service that attackers and testers use to confirm blind flaws. From a server this
+  often means that an injected command or request worked.
+
+  Evidence: default domains of Interactsh and Burp Collaborator. webhook.site (Google) and dnslog.cn (Kaspersky)
+  were seen in real attacks. Strix and PentAGI ship tools that use them.'
+references:
+- https://github.com/vxcontrol/pentagi/tree/bfe9bf1
+- https://github.com/usestrix/strix/tree/cd443ce
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.command-and-control
+- attack.t1071.004
+logsource:
+  category: dns_query
+detection:
+  sel:
+    QueryName|endswith:
+    - .oast.pro
+    - .oast.live
+    - .oast.site
+    - .oast.online
+    - .oast.fun
+    - .oast.me
+    - .interact.sh
+    - .oastify.com
+    - .burpcollaborator.net
+    - .dnslog.cn
+    - .webhook.site
+    - .oast.pro.
+    - .oast.live.
+    - .oast.site.
+    - .oast.online.
+    - .oast.fun.
+    - .oast.me.
+    - .interact.sh.
+    - .oastify.com.
+    - .burpcollaborator.net.
+    - .dnslog.cn.
+    - .webhook.site.
+  exact:
+    QueryName:
+    - webhook.site
+    - dnslog.cn
+    - webhook.site.
+    - dnslog.cn.
+  condition: sel or exact
+falsepositives:
+- Authorised testers and your own scanners
+- Developers who test webhooks
+- 'Your own DNS resolvers, proxies and mail gateways, which ask for other computers: exclude them and look at the
+  client'
+level: high

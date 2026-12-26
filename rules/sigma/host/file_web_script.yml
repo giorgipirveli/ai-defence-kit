@@ -1,0 +1,117 @@
+title: New script in a web folder
+id: 9c07241d-6363-531f-b912-6de88924d179
+status: test
+description: 'The account or the program of a web server wrote a file that the server can run (.php, .phtml, .phar,
+  .jsp, .jspx, .war, .aspx, .ashx) into a web, upload or Tomcat folder, or a database wrote such a file anywhere.
+  This is how most attackers stay on a web server. A file that was moved to such a name counts too. Before you switch
+  this rule on, put the cache folders of your application into the list SCRIPT_FOLDERS.
+
+  Evidence: More than ten campaigns with AI agents began with such a script, and one attacker put scripts into more
+  than 40 places in 26 minutes (Unit 42, 2026). We have no recording of the files that ordinary websites write,
+  so expect false alarms in the first days. NOT seen: a file that root or another account writes, a link (ln), code
+  inside a picture, and a folder that is not in the list.'
+references:
+- https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns/
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.persistence
+- attack.t1505.003
+logsource:
+  category: file_event
+  product: linux
+detection:
+  ext:
+    TargetFilename|endswith:
+    - .php
+    - .phtml
+    - .phar
+    - .jsp
+    - .jspx
+    - .war
+    - .aspx
+    - .ashx
+  dbuser:
+    User:
+    - mysql
+    - postgres
+    - redis
+    - valkey
+    - mongodb
+    - mongod
+    - mssql
+  db:
+    Image|endswith:
+    - /mysqld
+    - /mariadbd
+    - /postgres
+    - /redis-server
+    - /redis-check-rdb
+    - /valkey-server
+    - /valkey-check-rdb
+    - /mongod
+    - /sqlservr
+  webuser:
+    User:
+    - www-data
+    - apache
+    - nginx
+    - http
+    - httpd
+    - www
+    - wwwrun
+    - tomcat
+    - jetty
+    - jboss
+    - wildfly
+    - node
+    - nonroot
+  web:
+    Image|endswith:
+    - /nginx
+    - /apache2
+    - /httpd
+    - /gunicorn
+    - /uwsgi
+    - /java
+  php:
+    Image|contains: /php-fpm
+  folder:
+    TargetFilename|contains:
+    - /var/www/
+    - /srv/www/
+    - /srv/http/
+    - /usr/share/nginx/
+    - /htdocs/
+    - /public_html/
+    - /wwwroot/
+    - /webroot/
+    - /public/
+    - /webapps/
+    - /standalone/deployments/
+    - /wp-content/
+    - /upload/
+    - /uploads/
+  cache:
+    TargetFilename|re: storage.framework.views.[0-9a-f]{32,40}[.]php|bootstrap.cache.(packages|services|config|events|routes-v7)[.]php|var.cache.(prod|dev).|files.php.twig.
+  engine:
+    Image|contains:
+    - /php
+    - /apache2
+    - /httpd
+  open:
+    TargetFilename|re: wp-content|upload
+  own:
+    TargetFilename|startswith:
+    - /var/www/CHANGE-ME/wp-content/wflogs/
+  condition: ext and (dbuser or db or ((webuser or web or php) and folder)) and not own and (not cache or not engine
+    or open)
+falsepositives:
+- 'WordPress and other systems that update themselves or install a plugin through the website, also at night without
+  a person: many files in one minute, most below /wp-content/upgrade/'
+- Tomcat that unpacks a new .war file at a release. The pages that Tomcat compiles itself end with .java and .class,
+  so they raise no alert
+- 'Cache files of other PHP systems: see the list SCRIPT_FOLDERS'
+- Nextcloud, Joomla or Drupal that change their own settings file or update themselves
+- A release that a tool brings with the account of the web server and not over SSH
+level: high

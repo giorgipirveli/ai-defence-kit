@@ -1,0 +1,70 @@
+title: Script sent over SSH through standard input
+id: 80517349-6e4a-5fe1-8499-06716a5f60cc
+status: test
+description: 'Somebody ran: ssh server ''bash -s'', or ssh server ''python3 -'' with a program behind it. The commands
+  come through standard input, so no log shows them on a command line and the rules for AI-style commands stay silent.
+  Put the accounts of your own automation into the list own.
+
+  Evidence: SSH commands in recordings: 0 of 825 by people, 37 of 236 by AI coding assistants (all from one computer),
+  0 of 145 by recorded attack agents. 1 of 13 logins in an attack on our lab. Own test: 7 of 7 forms found, no match
+  for Ansible, scp, rsync, git, ssh-copy-id, a monitoring check and three installers. The form python3 -: 0 of 387
+  SSH commands of people, 0 of 30 in public project scripts, 0 of 245 of AI attack agents, so it costs nothing,
+  and no recorded attack used it. ssh server bash < script and ssh server sh < script raise the low rule for a shell
+  without a terminal: in the same data 2 of 387 by people, and many deployments work like this'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.lateral-movement
+- attack.t1021.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  ssh:
+    ParentImage|endswith:
+    - /sshd
+    - /sshd-session
+  own:
+    User:
+    - CHANGE-ME-automation
+  flag:
+    CommandLine|re: '[^-a-zA-Z0-9._](ba|z|da|k|a)?sh +(-[-a-z]+ +)*-[a-z]*s'
+  code:
+    CommandLine|endswith:
+    - python -
+    - python2 -
+    - python3 -
+    - python3.6 -
+    - python3.7 -
+    - python3.8 -
+    - python3.9 -
+    - python3.10 -
+    - python3.11 -
+    - python3.12 -
+    - python3.13 -
+    - python3.14 -
+    - python3.15 -
+    - python3 -u -
+    - python3 -I -
+    - perl -
+    - perl -w -
+    - ruby -
+    - node -
+    - php -
+    - ' -c python3'
+    - ' -c python'
+    - ' -c /usr/bin/python3'
+    - ' -c perl'
+    - ' -c sudo python3'
+    - ' -c sudo -n python3'
+  code_more:
+    CommandLine|re: '[^-a-zA-Z0-9._](python[0-9.]*|perl|ruby|node|php) +(-[a-zA-Z]+ +)*- +[^ <]'
+  piped:
+    CommandLine|re: '[|][^|]*[^-a-zA-Z0-9._]((ba|z|da|k|a)?sh|python[0-9.]*|perl|ruby|node|php) +-'
+  condition: ssh and (flag or code or code_more) and not piped and not own
+falsepositives:
+- Administrators who send a script like this
+- Administrators who let an AI assistant work over SSH
+level: medium

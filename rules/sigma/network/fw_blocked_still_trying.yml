@@ -1,0 +1,32 @@
+title: 'Blocked address goes on: an automatic program is still running'
+id: e037f22f-8b40-55fc-9ab0-7e3812c7173a
+status: test
+description: 'An address that is blocked sends on all the same: 3,000 packets or more in 10 minutes. THE BLOCK WORKS,
+  all these packets were dropped. But a person gives up, so a program is still running there. Such a program often
+  has more than one address: look for the same browser name, the same paths and the same accounts from OTHER addresses
+  since the block began. The line holds the number of packets and the minutes.
+
+  Evidence: in one lab run a blocked agent tried 2,656 new connections. The limit: a browser that was blocked by
+  mistake and tries again all the time made 1,542 packets in 10 minutes in our test. The block keeper writes at
+  most one line an hour for each address and 20 addresses an hour. Needs protect/block-keeper with nftables 0.9.5
+  and kernel 5.7 or newer.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: firewall
+  product: ai-block-keeper
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the block keeper (protect/block-keeper). Without them
+    this rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith: block-keeper still-trying
+  condition: sel
+falsepositives:
+- Many people behind one address, for example an office or a mobile network, where one of them was blocked
+- Your own monitoring, or a program of a partner, that was blocked by mistake
+- 'Somebody who fakes the address of the sender: for UDP and for the first packet of a connection that is possible'
+level: medium

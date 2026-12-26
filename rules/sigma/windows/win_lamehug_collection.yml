@@ -1,0 +1,33 @@
+title: LAMEHUG-style system survey into one text file
+id: ccf47bdb-f621-5099-a22a-604ec06c56a3
+status: test
+description: 'LAMEHUG lets a language model write the commands and collects the output in one file.
+
+  Evidence: CERT-UA article 6284730. The model can write other commands next time.'
+references:
+- https://cert.gov.ua/article/6284730
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.collection
+- attack.t1005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  file:
+    CommandLine|contains:
+    - \info\info.txt
+  cmd:
+    CommandLine|contains:
+    - systeminfo
+    - wmic
+    - tasklist
+    - net start
+    - dsquery
+    - ipconfig
+    - whoami
+  condition: file and cmd
+falsepositives:
+- An inventory script with the same folder name
+level: high

@@ -1,0 +1,234 @@
+#!/usr/sbin/nft -f
+# Outbound filter for ONE server. The server may answer clients. It may not start new connections,
+# except to the addresses listed below. This stops NEW reverse shells, tool downloads and callbacks
+# to every address that is not on your list.
+# It does not close a connection that is already open. During an attack, read "WHAT IT DOES NOT DO" first.
+#
+# ALL ADDRESSES BELOW ARE PLACEHOLDERS (documentation ranges). Replace every line marked CHANGE-ME.
+#
+# HOW TO LOAD IT SAFELY (as root)
+#  1. Check the syntax:       nft -c -f nftables-egress.nft
+#  2. Save what is loaded now. The undo in step 4 brings it back. The first time there is no older version:
+#     nft says "No such file or directory", and the undo then only removes this filter.
+#       (echo 'table inet egress_guard {}'; echo 'delete table inet egress_guard'; nft list table inet egress_guard) > /root/egress-undo.nft
+#  2b. Containers on this server? Uncomment DOCKER AND PODMAN, parts 1 and 2, now. Without part 2 a container can still connect to every address.
+#  3. Watch first, block later. This makes a copy that blocks nothing and only writes the log. It also raises
+#     the log limit. With the normal limit, a rare but needed connection can be missing from the log.
+#       sed -e '/# BLOCK/s/^/#/' -e 's/egress-blocked/egress-watch/' -e 's|limit rate 5/second burst 50 |limit rate 100/second burst 1000 |' nftables-egress.nft > watch.nft
+#     Load it (nft -f watch.nft) for at least one full backup and one full update. Include monthly jobs if you can.
+#     A connection that is ALREADY OPEN never appears in this log, for example a database pool. The server then fails days later, when
+#     the pool connects again. So do both: list what is open now, and restart each application once while the copy is loaded:
+#       ss -Htunp state established sport ge :32768         (connections that this server opened; the last address is the target)
+#     Add each connection that the server needs to app4 / app6 (TCP) or app4_udp / app6_udp (UDP), and make the copy again.
+#     Stop when the log shows nothing that the server needs. The copy writes "egress-watch". Our Wazuh and Splunk rules ignore that word on purpose.
+#  4. Plan an automatic undo: systemd-run --unit=egress-undo --on-active=5min /usr/sbin/nft -f /root/egress-undo.nft
+#     It runs after 5 to 6 minutes.
+#  5. Load it:                nft -f nftables-egress.nft
+#  6. Open a NEW SSH session. Restart the application, so that it opens every connection again, and test it.
+#     Test the block too: a connection to an address that is not allowed must fail, from the server and from one container of EACH network.
+#     Look in Wazuh or Splunk: does this server still send? A wrong address of Wazuh in this file gives no error message, only silence.
+#     If all is well: systemctl stop egress-undo.timer
+#  7. Make it permanent: see AT BOOT. Do this after every change, or the next restart brings the older version back.
+#     After the next restart of the SERVER no session from before the first load is left. Then take out the line that lets such sessions pass.
+#     With it, a program with root rights can still send single packets to every address, if they look like the middle of a session:
+#       sed -i '/^ *ct state new tcp flags/d' /etc/nftables-egress.nft && nft -c -f /etc/nftables-egress.nft && systemctl restart egress-guard
+#     Without this line, a session that somebody opens while the table is missing can be cut when the table comes back.
+#  Undo by hand:              nft -f /root/egress-undo.nft        Remove the filter: nft delete table inet egress_guard
+#     If you use protect/watchdog, stop it first (systemctl stop ai-watchdog.timer). It loads /etc/nftables-egress.nft again within a minute.
+#  Read the log:              journalctl -k -g egress-blocked      In watch mode: egress-watch.   (UID= is the account that tried)
+#
+# WHAT IT DOES NOT DO
+#  - It does not close connections that are already open, also not the attacker's. During an attack, isolate the server.
+#    Or save the evidence, load this file, make it permanent (AT BOOT) and restart the server.
+#    To close one open connection after the load:  ss -K dst 203.0.113.66 dport = :4444      The program still runs.
+#  - It does not filter connections inside the server. An SSH user can call your website from the server itself, and
+#    fail2ban never blocks that address. Load nftables-local.nft against it.
+#  - It does not see shells that arrive as INBOUND connections (a web shell, or a new listening port). Against this: docs/no-shell.md
+#  - It does not stop root. Root can delete this table.
+#  - It does not see data hidden in DNS queries to the resolvers you allow. Log DNS there.
+#  - It does not cover containers until you use the DOCKER AND PODMAN block at the end.
+#
+# THESE SERVERS CAN BREAK. Prepare them before you block:
+#  - Login with RADIUS or Kerberos. Both use UDP. Without an entry in app4_udp, administrators may not be able to log in.
+#  - Cluster software. Servers that share one address (keepalived) send VRRP messages to each other. If these messages
+#    are blocked, two servers may use the same address at the same time. Uncomment the CLUSTER lines below.
+#    Pacemaker / Corosync uses UDP, usually port 5405: add the other servers to app4_udp.
+#  - Servers that you manage through a tunnel that the server itself opens (Tailscale, cloudflared, Teleport, VPN client).
+#    The tunnel is an outbound connection. The open tunnel still works after the load, so your test looks good.
+#    It fails later, when it connects again. Allow the tunnel provider below, and restart the tunnel during step 6.
+#
+# OTHER FIREWALLS: this file has its own table and does not touch other tables (Docker, firewalld, iptables).
+# An "accept" here does not cancel a block in another table. A block here is final.
+#
+# AT BOOT: after a restart this table is gone, without a message. The small systemd unit below loads it again.
+# Install it with these commands (as root):
+#       install -m 600 nftables-egress.nft /etc/nftables-egress.nft
+#       sed -n 's/^#| //p' /etc/nftables-egress.nft > /etc/systemd/system/egress-guard.service
+#       systemctl daemon-reload && systemctl enable egress-guard.service
+# Check after the next restart:  nft list table inet egress_guard
+# If the file has an error, the server starts WITHOUT the filter. "systemctl is-active egress-guard" then says "failed".
+# Do not simply enable nftables.service on a Docker host. On Debian and Ubuntu its /etc/nftables.conf starts with
+# "flush ruleset", which also deletes Docker's rules and this table. If you use nftables.service, load this file again
+# each time you restart or reload that service: systemctl restart egress-guard
+# Better: protect/watchdog looks every minute whether this table is still there, loads it again and writes a log line.
+# The same for nftables-local.nft. The watchdog looks for exactly this unit name, local-guard.service:
+#       install -m 600 nftables-local.nft /etc/nftables-local.nft
+#       sed -n 's/^#| //p' /etc/nftables-egress.nft | sed 's/egress_guard/local_guard/; s/nftables-egress/nftables-local/; s/Outbound/Local/' > /etc/systemd/system/local-guard.service
+#       systemctl daemon-reload && systemctl enable --now local-guard.service
+#
+#| [Unit]
+#| Description=Outbound filter (nftables table egress_guard)
+#| DefaultDependencies=no
+#| Wants=network-pre.target
+#| Before=network-pre.target shutdown.target
+#| After=nftables.service
+#| Conflicts=shutdown.target
+#| [Service]
+#| Type=oneshot
+#| RemainAfterExit=yes
+#| ExecStart=/usr/sbin/nft -f /etc/nftables-egress.nft
+#| [Install]
+#| WantedBy=sysinit.target
+
+define DNS4     = { 192.0.2.53, 192.0.2.54 }      # CHANGE-ME: your DNS resolvers
+define DNS6     = { 2001:db8:0:53::1 }            # CHANGE-ME
+define NTP4     = { 192.0.2.123 }                 # CHANGE-ME: your time servers
+define NTP6     = { 2001:db8:0:123::1 }           # CHANGE-ME
+define MIRROR4  = { 198.51.100.10 }               # CHANGE-ME: package mirror or update proxy that you run
+define MIRROR6  = { 2001:db8:0:80::10 }           # CHANGE-ME  (public mirrors change address: use your own)
+define WAZUH4   = { 203.0.113.20 }                # CHANGE-ME: every Wazuh manager node or its load balancer
+define WAZUH6   = { 2001:db8:0:1517::20 }         # CHANGE-ME
+define WAZUH_PORTS = { 1517 }                     # Wazuh 5 agents use 1517/tcp. For 4.x agents use { 1514, 1515 }
+
+# The next two lines make the file safe to load again. They touch only this table.
+table inet egress_guard {}
+delete table inet egress_guard
+
+table inet egress_guard {
+
+    # Other systems this server must reach. Format: address . port
+    # A service that uses TCP and UDP (Kerberos, port 88) needs an entry in both lists.
+
+    # TCP ONLY: database, mail relay, LDAP, backup, payment API, tunnel provider.
+    set app4 {
+        type ipv4_addr . inet_service
+        # elements = { 192.0.2.80 . 5432, 192.0.2.25 . 587 }          # CHANGE-ME
+    }
+    set app6 {
+        type ipv6_addr . inet_service
+        # elements = { 2001:db8:0:80::80 . 5432 }                     # CHANGE-ME
+    }
+
+    # UDP ONLY: RADIUS (1812, 1813), Kerberos (88), syslog (514), SNMP traps (162), many VPN tunnels.
+    set app4_udp {
+        type ipv4_addr . inet_service
+        # elements = { 192.0.2.18 . 1812, 192.0.2.14 . 514 }          # CHANGE-ME
+    }
+    set app6_udp {
+        type ipv6_addr . inet_service
+        # elements = { 2001:db8:0:18::18 . 1812 }                     # CHANGE-ME
+    }
+
+    # The allowed list. Used for the server itself and, if you enable it, for containers.
+    chain allowed {
+        ip  daddr $DNS4    udp dport 53  accept
+        ip  daddr $DNS4    tcp dport 53  accept
+        ip6 daddr $DNS6    udp dport 53  accept
+        ip6 daddr $DNS6    tcp dport 53  accept
+        ip  daddr $NTP4    udp dport 123 accept
+        ip6 daddr $NTP6    udp dport 123 accept
+        ip  daddr $MIRROR4 tcp dport { 80, 443 } accept
+        ip6 daddr $MIRROR6 tcp dport { 80, 443 } accept
+        ip  daddr $WAZUH4  tcp dport $WAZUH_PORTS accept
+        ip6 daddr $WAZUH6  tcp dport $WAZUH_PORTS accept
+        ip  daddr . tcp dport @app4 accept
+        ip6 daddr . tcp dport @app6 accept
+        ip  daddr . udp dport @app4_udp accept
+        ip6 daddr . udp dport @app6_udp accept
+
+        # A tunnel provider often gives an address range, not one address. Uncomment, and use the provider's own list.
+        # ip daddr 198.51.100.128/25 tcp dport 443 accept              # CHANGE-ME
+        # ip daddr 198.51.100.128/25 udp dport 443 accept              # CHANGE-ME
+    }
+
+    # In a cloud (AWS, Azure, Google and others) a server gets its own keys and settings at this address. A web service almost never needs it, but an
+    # attacker who can make your website open an address asks there first. So it has its own text in the log, and the alert is high.
+    # Agents of the cloud provider need it too. You see them in the watch weeks (UID= is the account). Allow them by their account, never for everybody:
+    # meta skuid 0 ip daddr 169.254.169.254 tcp dport 80 accept       # CHANGE-ME: only root. Put the line at the beginning of this chain
+    # Port 53 is left out: in Google Cloud this address is the DNS server too. Then add it to DNS4.
+    # Containers: use IMDSv2 with a hop limit of 1 at AWS, so that a container gets no answer even without this filter.
+    chain cloud_keys {
+        tcp dport 53 return
+        udp dport 53 return
+        limit rate 5/second burst 50 packets log prefix "egress-blocked-cloud-keys " level info flags skuid
+        counter reject with icmpx type admin-prohibited               # BLOCK
+    }
+
+    # The log is limited so that an attacker cannot fill the disk. The counter counts every attempt.
+    chain log_and_block {
+        ip  daddr 169.254.169.254 jump cloud_keys
+        ip6 daddr fd00:ec2::254   jump cloud_keys
+        limit rate 5/second burst 50 packets log prefix "egress-blocked " level info flags skuid
+        counter reject with icmpx type admin-prohibited               # BLOCK
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+
+        oifname "lo" accept
+        ct state established,related accept                           # answers to clients, and open sessions
+        # Sessions opened before the first load look "new" to the firewall. Do not cut them.
+        # A normal new TCP connection starts with SYN only, so it does not match this line. Delete the line after a restart of the server: step 7 at the top.
+        ct state new tcp flags & (fin | syn | rst | ack) == ack accept
+        ct state invalid drop                                         # BLOCK
+
+        # IPv6 stops working without neighbour discovery.
+        icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit, mld-listener-report, mld2-listener-report } accept
+
+        # DHCP. Without it the server loses its address when the lease ends. Delete both lines if the address is static.
+        udp sport 68  udp dport 67  accept
+        ip6 daddr { fe80::/10, ff02::1:2 } udp sport 546 udp dport 547 accept
+
+        # CLUSTER: uncomment on servers that share one address (keepalived and similar software).
+        # If keepalived uses "unicast_peer", write the address of the other server in place of 224.0.0.18.
+        # ip protocol 112 ip daddr 224.0.0.18 accept                  # VRRP
+        # ip6 nexthdr 112 ip6 daddr ff02::12 accept                   # VRRP for IPv6
+        # ip protocol 2 ip daddr 224.0.0.0/4 accept                   # IGMP: the server joins multicast groups
+
+        # DOCKER AND PODMAN, part 1: uncomment if programs on the host connect to containers (for example nginx on the host).
+        # First check with "ip link" that no uplink to your network has a name that starts with "br-" or "podman".
+        # oifname "docker0" accept
+        # oifname "br-*" accept
+        # oifname "docker_gwbridge" accept                            # Docker Swarm
+        # oifname "podman*" accept                                    # Podman
+
+        jump allowed
+        jump log_and_block
+    }
+
+    # DOCKER AND PODMAN, part 2: container traffic is FORWARDED, so the chain above never sees it. Uncomment to cover containers.
+    # The block filters EVERY new forwarded connection, except those that go INTO the container networks named here.
+    # So containers on a network with another name are filtered too. But until you add that name, clients may not reach
+    # these containers, and the containers may not reach each other. The log then shows "egress-blocked-container".
+    #  - List your networks:  ip -br link show type bridge      For a name that is not here, add:  oifname "my-bridge" accept
+    #  - Then test one container of each network. A connection to an address that is not allowed must fail.
+    # Clients can still reach published ports. Containers on one host can still reach each other (Docker's own rules decide).
+    # NOT on Kubernetes hosts, routers, VPN gateways or virtual machine hosts: the block also stops what they forward for others.
+    # Not covered: containers on "macvlan" networks. Their traffic does not pass through the host's firewall.
+    # chain forward {
+    #     type filter hook forward priority filter; policy accept;
+    #     ct state established,related accept
+    #     oifname "docker0" accept
+    #     oifname "br-*" accept
+    #     oifname "docker_gwbridge" accept                            # Docker Swarm
+    #     oifname "podman*" accept                                    # Podman
+    #     jump container_out
+    # }
+    # chain container_out {
+    #     jump allowed
+    #     ip  daddr 169.254.169.254 jump cloud_keys
+    #     ip6 daddr fd00:ec2::254   jump cloud_keys
+    #     limit rate 5/second burst 50 packets log prefix "egress-blocked-container " level info
+    #     counter reject with icmpx type admin-prohibited             # BLOCK (containers)
+    # }
+}

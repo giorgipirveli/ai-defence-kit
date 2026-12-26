@@ -1,0 +1,32 @@
+title: Workspace files of an AI attack framework
+id: 8bc99b0b-35f6-52ff-88fd-69a4d81f1a02
+status: test
+description: 'Files that Strix, Shannon or ARTEX write on the machine they run from.
+
+  Evidence: strix/core/paths.py, Shannon apps/worker/src/paths.ts, ARTEX docker-compose.yml.'
+references:
+- https://github.com/BaaRai/ARTEX/tree/b750e3f
+- https://github.com/usestrix/strix/tree/cd443ce
+- https://github.com/KeygraphHQ/shannon/tree/3bee258
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.resource-development
+- attack.t1588.002
+logsource:
+  category: file_event
+  product: linux
+detection:
+  strix:
+    TargetFilename|contains|all:
+    - strix_runs/
+    - .state/agents.db
+  other:
+    TargetFilename|contains:
+    - .shannon/deliverables/
+    - /egress-audit/
+    - exploitation_queue.json
+  condition: strix or other
+falsepositives:
+- Authorised testers
+level: high

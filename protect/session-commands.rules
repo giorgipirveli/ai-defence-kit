@@ -1,0 +1,42 @@
+# Records every program that somebody starts after a login on this server (SSH or console), also after sudo and su, in scripts and in the background.
+# For auditd on Linux servers. It answers "what did this login do?". In Wazuh, 13 rules of this kit also look at these commands (docs/install-wazuh5.md, "Servers without Falco"). Goes to /etc/audit/rules.d/80-ai-agents.rules
+#
+# PASSWORDS: THIS FILE RECORDS THEM if they stand on a command line, for example mysql -pSECRET or curl -u name:SECRET. Nothing here removes them.
+#   - ONLY ROOT MAY READ THIS LOG. Debian lets the group adm read it (mode 640). Step 2 below gives it to root alone. Never copy the log to a folder that others can read.
+#   - In Wazuh and Splunk, only the people who handle incidents may read these events. Ask your data protection officer: this records people at work.
+#   - Tell your administrators: passwords belong into a prompt or a protected file. If one was recorded, change it.
+#
+# THE LOCAL FILE IS NOT A SAFE RECORD. Send it to Wazuh or Splunk AT ONCE (step 6).
+#   - Every account that can log in can fill it within minutes, without root. Then his first commands are gone from this file. Bigger files only make this slower.
+#   - An intruder with root can delete the file or stop auditd.
+#   - Many thousand program starts in one login are a warning sign. No rule of this kit counts them, and the Wazuh agent may not keep up with such a flood.
+#
+# INSTALL, as root
+#   1. apt install auditd          (Red Hat: the package is audit, normally there already)
+#   2. sed -i -E 's/^log_group.*/log_group = root/; s/^max_log_file =.*/max_log_file = 50/' /etc/audit/auditd.conf
+#   3. install -m 640 session-commands.rules /etc/audit/rules.d/80-ai-agents.rules
+#   4. augenrules --load; systemctl restart auditd; chown root:root /var/log/audit /var/log/audit/*          (Red Hat: service auditd restart)
+#   5. Test: ssh to the server, run id, then as root: ausearch -i -k session-command | tail
+#   6. Send the log to another computer, see WAZUH 5 and SPLUNK. Then look there for the id of step 5. Without this step an intruder decides what you can read later.
+# UNDO: delete /etc/audit/rules.d/80-ai-agents.rules, then step 4
+#
+# WAZUH 5: add this to /var/ossec/etc/ossec.conf on the server and restart the agent. Wazuh reads the lines with its own decoder. Keep log_format audit: with syslog one command becomes several events.
+#   <localfile><only-future-events>no</only-future-events><log_format>audit</log_format><location>/var/log/audit/audit.log</location></localfile>
+#   Search in wazuh-events-v5-system-activity for   rule.name: session-command   Fields: user.name = who logged in (also after sudo), user.effective.name = whose rights, process.command_line
+# SPLUNK: use the input rlog.sh of the Splunk Add-on for Unix and Linux. It makes the text readable: auditd writes arguments with spaces as hexadecimal numbers. Prove it with the command of step 5.
+#
+# VOLUME, measured on Debian 13 in a small virtual machine: ssh server id = 7 program starts, 12 kB. A login that does nothing = 9 starts, 15 kB.
+#   A login in which an administrator types 30 lines = 58 starts, 83 kB. 40,000 program starts in 21 seconds: none lost.
+#   A server where scripts log in all the time writes much more. Count for one day before you send it to Wazuh or Splunk: ausearch --start today -k session-command --raw | wc -c
+# NOT RECORDED: words that the shell handles itself (cd, echo, export), text typed inside a program (a database, an editor, python), names of files copied by sftp,
+#   and what docker exec starts inside a container. The line "docker exec ..." itself is recorded: it tells who did it.
+# ALSO RECORDED: cron jobs of ordinary accounts, and the welcome text and start files of every login.
+
+# CHANGE-ME: accounts of your own automation that log in all the time. Write the number of the account and remove the first #. These lines must stay first
+#-a never,exit -F arch=b64 -S execve,execveat -F auid=1005
+#-a never,exit -F arch=b32 -S execve,execveat -F auid=1005
+-a always,exit -F arch=b64 -S execve,execveat -F auid>=1000 -F auid!=unset -F success=1 -F key=session-command
+-a always,exit -F arch=b32 -S execve,execveat -F auid>=1000 -F auid!=unset -F success=1 -F key=session-command
+# Only if root itself logs in (better: forbid it, docs/ssh-inside.md). This also records the cron jobs of root
+#-a always,exit -F arch=b64 -S execve,execveat -F auid=0 -F success=1 -F key=session-command
+#-a always,exit -F arch=b32 -S execve,execveat -F auid=0 -F success=1 -F key=session-command

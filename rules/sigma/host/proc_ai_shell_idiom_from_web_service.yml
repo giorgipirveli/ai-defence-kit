@@ -1,0 +1,89 @@
+title: AI-style shell command started by a web service
+id: 4847f0ee-c7b1-5c1d-b35a-6281a97918e4
+status: test
+description: 'The same habits in a command whose parent is a web server or application runtime: an AI agent may
+  have code execution. Check whether the application normally starts shells.
+
+  Evidence: habits measured on recorded commands. The condition for the parent program comes from the way web services
+  work, not from recordings: watch it first. An application that starts programs itself and hides their errors,
+  for example a call of ffmpeg with 2>/dev/null and head, looks the same.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.persistence
+- attack.t1505.003
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sep:
+    CommandLine|contains:
+    - echo ---
+    - echo "---
+    - echo '---
+    - echo  ---
+    - echo  "---
+    - echo  '---
+    - echo ===
+    - echo "===
+    - echo '===
+    - echo  ===
+    - echo  "===
+    - echo  '===
+    - 'echo ###'
+    - echo "###
+    - echo '###
+    - 'echo  ###'
+    - echo  "###
+    - echo  '###
+  code:
+    CommandLine|contains: '%{http_code}'
+  trim:
+    CommandLine|re: '[|] *(head|tail) +-(n *|c *)?[0-9]+'
+  merge:
+    CommandLine|contains:
+    - 2>&1
+    - 2>/dev/null
+  inl:
+    CommandLine|re: python3? +(-c|-? *[;-=][;-=])
+  loop:
+    CommandLine|re: 'for +[a-zA-Z_]+ +in '
+  par:
+    ParentImage|endswith:
+    - /nginx
+    - /apache2
+    - /httpd
+    - /w3wp
+    - /gunicorn
+    - /uwsgi
+  php:
+    ParentImage|contains: /php-fpm
+  app:
+    ParentImage|endswith:
+    - /java
+    - /node
+  svc:
+    User:
+    - tomcat
+    - jetty
+    - jboss
+    - wildfly
+    - www-data
+    - nginx
+    - apache
+    - node
+  runs:
+    ParentImage|contains: /python
+  pyweb:
+    ParentCommandLine|contains:
+    - bin/gunicorn
+    - -m gunicorn
+    - bin/uvicorn
+    - -m uvicorn
+  condition: (par or php or (app and svc) or (runs and pyweb)) and ((sep and (code or trim or merge or inl or loop))
+    or (code and (trim or merge or inl or loop)) or (trim and merge) or (loop and (trim or merge or inl)))
+falsepositives:
+- Application code that shells out to scripts
+level: medium

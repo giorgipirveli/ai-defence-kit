@@ -1,0 +1,65 @@
+title: Successful login by a script client
+id: 0e879578-1fde-569a-a154-da74a335af91
+status: test
+description: 'The server accepted a login from curl, Python, Go or a similar program. Integrations do this every
+  day, so it proves nothing alone. Read it together with the other alerts of the same address. Left out on purpose:
+  phone apps (okhttp) and addresses that give out tokens. They log in all day, and every login would be a finding.
+  Their logins count only in the search for a login and attack signals from one address.
+
+  Evidence: both recorded ARTEX runs: 56 of 56 accepted logins. 0 in 20 ordinary sessions. Attack on our lab: 3
+  logins with curl. The seven public logs contain no accepted login of a script client at the listed addresses,
+  so they give no false alarm rate. Expect hits on a server with an API for partners. wp-login.php is left out:
+  one public group of sites had 17,143 such answers in 48 days.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: webserver
+detection:
+  post:
+    cs-method: POST
+  api:
+    cs-uri-stem:
+    - /rest/user/login
+    - /rest/user/login/
+    - /api/login
+    - /api/login/
+    - /api/auth/login
+    - /api/auth/login/
+  page:
+    cs-uri-stem:
+    - /login
+    - /login/
+    - /signin
+    - /signin/
+    cs-content-type|contains: json
+  ok:
+    sc-status:
+    - 200
+    - 201
+    - 204
+  cli:
+    cs-user-agent|startswith:
+    - curl/
+    - python-requests/
+    - Python-urllib/
+    - python-httpx/
+    - Go-http-client/
+    - node-fetch
+    - axios/
+  aio:
+    cs-user-agent|contains: ' aiohttp/'
+  plain:
+    cs-user-agent:
+    - Mozilla/5.0
+    - node
+  honest:
+    cs-user-agent|contains:
+    - PowerShell/
+    - (compatible;
+  condition: (cli or aio or plain or honest) and post and (api or page) and ok
+falsepositives:
+- 'Integrations, monitoring and tests of your own: exclude their addresses'
+level: low

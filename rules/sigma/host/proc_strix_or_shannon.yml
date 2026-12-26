@@ -1,0 +1,36 @@
+title: Strix or Shannon running on a host
+id: 748f9b08-f72d-5082-acd6-b4138009de08
+status: test
+description: 'Command lines of the Strix sandbox proxy or the Shannon worker.
+
+  Evidence: containers/docker-entrypoint.sh (Strix), apps/cli/src/docker.ts (Shannon).'
+references:
+- https://github.com/usestrix/strix/tree/cd443ce
+- https://github.com/KeygraphHQ/shannon/tree/3bee258
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  strix:
+    CommandLine|contains|all:
+    - caido-cli
+    - --allow-guests
+    - --import-ca-cert
+  image:
+    CommandLine|contains:
+    - usestrix/strix-sandbox
+    - keygraph/shannon
+  shannon:
+    CommandLine|contains|all:
+    - temporal/worker.js
+    - --task-queue
+    - --workflow-id
+  condition: strix or image or shannon
+falsepositives:
+- Authorised use by your own testers
+level: high

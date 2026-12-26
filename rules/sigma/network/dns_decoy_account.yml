@@ -1,0 +1,22 @@
+title: Decoy account name in a DNS lookup
+id: 2f98d557-2ae0-51ff-8e35-51933bf3297c
+status: test
+description: 'A computer looked up a name that contains the decoy account. The name exists only in a planted file,
+  so somebody has read that file and tries the login.
+
+  Evidence: Tested with made-up events. No recording holds such a lookup'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: dns_query
+detection:
+  sel:
+    QueryName|contains: svc-backup-7f3a
+  condition: sel
+falsepositives:
+- You yourself, when you set up or test the decoy
+- 'Your own DNS resolvers, which ask for other computers: look for the client behind them'
+level: high

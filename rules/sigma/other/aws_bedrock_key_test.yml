@@ -1,0 +1,31 @@
+title: Cloud key tests access to AI models
+id: bfb1f43e-8e37-5754-b0d9-34cf0235860c
+status: experimental
+description: 'Thieves of cloud keys test whether the key can run AI models at your cost.
+
+  Evidence: Sysdig on LLMjacking. The thieves also read the logging settings (GetModelInvocationLoggingConfiguration),
+  but audit tools do that at every scan, so it is not in the rule.'
+references:
+- https://sysdig.com/blog/llmjacking-evolved-attackers-are-using-stolen-ai-compute-to-build-offensive-agentic-tools/
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.discovery
+- attack.t1580
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  src:
+    eventSource: bedrock.amazonaws.com
+  test:
+    eventName:
+    - InvokeModel
+    - InvokeModelWithResponseStream
+    - Converse
+    - ConverseStream
+    errorCode: ValidationException
+  condition: src and test
+falsepositives:
+- Developers whose test call has a mistake
+level: medium

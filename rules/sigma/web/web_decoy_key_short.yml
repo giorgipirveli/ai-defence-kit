@@ -1,0 +1,30 @@
+title: Shortened decoy key used
+id: bde4b6bb-7d15-581e-9107-c498c9a52a3e
+status: test
+description: 'A request carried the beginning and the end of the planted key with dots or stars between them. Some
+  agent programs shorten every key before the AI model sees it, and the model then tries the shortened text. So
+  the sender has read the planted file, and an AI agent is likely. Never block for this alert alone: the text can
+  also stand in a link that somebody else made.
+
+  Evidence: Hermes Agent keeps the first six and the last four signs (arXiv 2611.12386). The kit finds four or more
+  signs at the beginning and at the end, with dots, stars or the sign for three dots between them. Tested with real
+  nginx. No recording shows an agent that sends such a key, and not every program shortens keys in this way: take
+  it as one more sign.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552.001
+logsource:
+  category: webserver
+  definition: The field cs-decoy comes from the nginx log format of this kit (protect/nginx-ai-agents.conf). Without
+    it this rule finds nothing.
+detection:
+  sel:
+    cs-decoy: decoy-key-short
+  condition: sel
+falsepositives:
+- An honest AI assistant of a developer that found the key
+- Somebody who copied the shortened key out of a report or a chat
+- Another key with the same four first and four last signs, very rare
+level: high

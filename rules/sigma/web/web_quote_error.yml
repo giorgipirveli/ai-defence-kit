@@ -1,0 +1,45 @@
+title: 'Application broke at a quote mark: probably a hole for database attacks'
+id: 0aae8462-02e1-53a8-968d-7a7abf4b0710
+status: test
+description: 'A web address with a quote mark got the answer 500. An application that handles such a sign rightly
+  never breaks at it. So this is mostly a hole for SQL injection or a similar attack, and it names the place that
+  must be repaired, also if the visitor was honest, for example with the name O''Brien. It sees only the address,
+  not what a form sends in the body.
+
+  Evidence: six public logs of real websites, 13.0 million requests: 4 hits. 3 are one attacker, and one is a name
+  with an apostrophe that really broke the application. Two recorded ARTEX attacks: 91 of 1,728 requests. 0 of 12,923
+  ordinary and 0 of 218 human requests to a test shop. In our lab a search word with one quote mark at its end got
+  the answer 500, and no other rule named it. A quote mark alone got 200 there, although the hole is the same: silence
+  does not prove that an address is safe. Answers such as 502 or 503 do not count: they come from an overloaded
+  server.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+  category: webserver
+detection:
+  stem:
+    cs-uri-stem|contains:
+    - ''''
+    - '"'
+    - '%27'
+    - '%22'
+    - '%2527'
+    - '%2522'
+  query:
+    cs-uri-query|contains:
+    - ''''
+    - '"'
+    - '%27'
+    - '%22'
+    - '%2527'
+    - '%2522'
+  broken:
+    sc-status: 500
+  condition: (stem or query) and broken
+falsepositives:
+- An honest visitor with such a sign in a name or a search. The fault in the application is real then too
+- Vulnerability scanners you run yourself
+level: medium

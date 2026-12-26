@@ -1,0 +1,11 @@
+# The owner check inside the web firewall of this kit (protect/waf). Read docs/owner-check.md, "With the web firewall of this kit". Start both files together:
+#   docker compose -f protect/waf/compose.yaml -f protect/owner-check/waf-compose.yaml up -d
+# Paths with ../ begin in the folder protect/waf. First make the list: ai-owner-check.py nginx > /etc/ai-owner-check/ai-owner-paths.conf
+services:
+  waf:
+    volumes:
+      - ../owner-check/nginx-owner-check.conf:/etc/nginx/conf.d/ai-3-owner-check.conf:ro
+      - ../owner-check/nginx-owner-check-server.conf:/etc/nginx/nginx-owner-check-server.conf:ro
+      - ../owner-check/waf-location-common.conf:/etc/nginx/templates/includes/location_common.conf.template:ro
+      - /etc/ai-owner-check/ai-owner-paths.conf:/etc/nginx/ai-owner-paths.conf:ro
+      - /run/ai-owner-check:/run/ai-owner-check:ro   # the socket of the service. It runs on the server, not in a container

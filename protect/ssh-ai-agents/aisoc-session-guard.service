@@ -1,0 +1,33 @@
+# Goes to /etc/systemd/system/aisoc-session-guard.service. How to use it: docs/ssh-inside.md
+[Unit]
+Description=Ends SSH sessions that an AI agent drives
+After=ssh.service sshd.service
+StartLimitIntervalSec=0
+[Service]
+ExecStart=/usr/local/sbin/aisoc-session-guard run
+Restart=always
+RestartSec=5
+# 3 = a mistake in the settings, see: aisoc-session-guard check. Then it does not try again. Locks that were open before still end at their time
+RestartPreventExitStatus=3
+StateDirectory=aisoc-session-guard
+StateDirectoryMode=0700
+# It needs root to end sessions of other users, and to write /etc/group. Everything else is taken away
+CapabilityBoundingSet=CAP_KILL CAP_SYS_PTRACE CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_CHOWN CAP_FOWNER CAP_AUDIT_WRITE
+NoNewPrivileges=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+ProtectSystem=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+MemoryMax=128M
+[Install]
+WantedBy=multi-user.target

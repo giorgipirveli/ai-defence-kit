@@ -1,0 +1,31 @@
+title: fail2ban reported an address after an attack signal
+id: b0fb4201-404f-5575-8ce5-6243533d19b2
+status: test
+description: 'An address reached the limit of a fail2ban filter whose name begins with ai-. The filter ai-agents-waf-slow
+  means: 5 refusals of the web firewall within 24 hours, so look at the whole day. THIS DOES NOT PROVE A BLOCK.
+  In watch mode, the default of this kit, and when its limit of addresses is full, fail2ban writes the same line
+  and blocks nobody. Run ''ai-block status'' on the server, or look for the line ''held'' of the block keeper with
+  the same address. The decoder or the Splunk macro sets the signature text from the line ''[JAIL] Ban ADDRESS''
+  in the log of fail2ban.
+
+  Evidence: format of fail2ban 1.1.0 when it writes to its own log file, which is its default. The Wazuh decoder
+  read all 60 lines of this kind in the real logs of our test server. Other jails, such as sshd, are stored but
+  raise no alert, because a public SSH server blocks addresses all day. Lines in the system journal have another
+  format and are not read.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: firewall
+  product: fail2ban
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of fail2ban. Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith: fail2ban-ban ai-
+  condition: sel
+falsepositives:
+- One of your own addresses, a scanner or a proxy that is missing in ignoreip
+level: medium

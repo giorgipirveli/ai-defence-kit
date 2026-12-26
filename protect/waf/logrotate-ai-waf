@@ -1,0 +1,9 @@
+# Copy to /etc/logrotate.d/ai-waf
+/var/log/ai-waf/*.log {
+    daily
+    rotate 14
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

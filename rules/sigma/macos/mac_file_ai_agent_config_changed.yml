@@ -1,0 +1,50 @@
+title: Unexpected program changes an AI assistant's settings or instructions on macOS
+id: 305a1450-91c6-5f45-8fe5-5f80ea6e829f
+status: experimental
+description: 'Settings, hooks, tool servers and instruction files decide what an AI assistant runs. Malware changes
+  them to stay on the machine.
+
+  Evidence: Socket on SANDWORM_MODE, Google on suspected MIDNIGHT NEPTUNE. node, bun, bash and python are left out
+  because assistants use them all the time, so the worms themselves are NOT seen. Look at changes of these files
+  in your version control too. The rule covers downloads and web servers that write these files. macOS version of
+  the Linux rule. This kit is tested on Linux and Windows, so prove the rule on one Mac first.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.persistence
+- attack.t1546
+logsource:
+  category: file_event
+  product: macos
+detection:
+  file:
+    TargetFilename|endswith:
+    - /.claude/settings.json
+    - /.claude/settings.local.json
+    - /.claude.json
+    - /.mcp.json
+    - /claude_desktop_config.json
+    - /.cursor/mcp.json
+    - /.vscode/mcp.json
+    - /.windsurf/mcp.json
+    - /.codex/config.toml
+    - /.gemini/settings.json
+    - /CLAUDE.md
+    - /AGENTS.md
+    - /GEMINI.md
+    - /.cursorrules
+  img:
+    Image|endswith:
+    - /perl
+    - /curl
+    - /wget
+    - /nginx
+    - /apache2
+    - /java
+  php:
+    Image|contains: /php-fpm
+  condition: file and (img or php)
+falsepositives:
+- Installers that set up an assistant
+- A download of a project's own CLAUDE.md or AGENTS.md
+level: medium

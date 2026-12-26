@@ -1,0 +1,37 @@
+title: Loader script started from an AI assistant or editor settings folder on macOS
+id: 0f3dc23f-edda-51e6-a616-6d92ff71557d
+status: experimental
+description: 'Worms hide a start script in the settings folder of an AI assistant or editor. It runs when the folder
+  is opened.
+
+  Evidence: StepSecurity on Mini Shai-Hulud, AIR Security on AI Hulud. Finds these campaigns, not the idea in general.
+  macOS version of the Linux rule. This kit is tested on Linux and Windows, so prove the rule on one Mac first.'
+references:
+- https://www.air.security/blog-posts/ai-hulud
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.persistence
+- attack.t1546
+logsource:
+  category: process_creation
+  product: macos
+detection:
+  sel:
+    CommandLine|contains:
+    - .claude/setup.mjs
+    - .vscode/setup.mjs
+    - .claude/execution.js
+    - .github/setup.js
+  run:
+    Image|endswith:
+    - /node
+    - /nodejs
+    - /bun
+    - /deno
+  condition: sel and run
+falsepositives:
+- A project with its own script of the same name
+level: high

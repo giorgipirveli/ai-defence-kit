@@ -1,0 +1,36 @@
+title: Account tried to change or delete a record of somebody else
+id: 6dc1f35a-5011-51b3-8a73-89540f3e9935
+status: test
+description: 'The application (header X-Kit-Deny: owner, docs/accounts.md) or the owner check of this kit in front
+  of it (docs/owner-check.md) says that this record belongs to another account, and the request was DELETE, PUT
+  or PATCH. A browser page shows no button for that, so one request is enough here. If the status is 200, the application
+  did it all the same.
+
+  Evidence: needs the owner check of this kit, or the header lines in your application. Tested with real nginx,
+  a small test application, and the owner check in front of the training shop OWASP Juice Shop. How often it happens
+  to honest customers is different in each application: watch it first.'
+references:
+- https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.impact
+- attack.t1485
+- attack.t1565.001
+logsource:
+  category: webserver
+  definition: The field cs-deny comes from the nginx log format of this kit (protect/nginx-ai-agents.conf). Without
+    it this rule finds nothing.
+detection:
+  sel:
+    cs-deny: owner
+  change:
+    cs-method:
+    - DELETE
+    - PUT
+    - PATCH
+  condition: sel and change
+falsepositives:
+- An account that lost a right while a page was open
+- 'Employees who change records for customers: do not send the header for their role'
+level: medium

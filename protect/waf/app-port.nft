@@ -1,0 +1,62 @@
+#!/usr/sbin/nft -f
+# Closes the direct ways to your application: from outside, from other containers, and for the users of this server. The exceptions: see IT DOES NOT STOP.
+# THE PORT MUST BE THE REAL ONE. With a wrong port in APP_PORT there is no error message, and the direct way stays open. The watchdog does not see that either: do step 3.
+# Why: somebody with a stolen SSH login can call the application directly on 127.0.0.1, where the WAF, the web log and fail2ban see nothing.
+# For compose.yaml of this folder. It fits both cases: the application runs on this server, or in a container in the network "ai-waf".
+# Is the application on ANOTHER server? Then this file belongs there. Uncomment the line OTHER SERVER with the address of the WAF server.
+#
+# INSTALL (as root), after the WAF runs:
+#   1. Write your port and the user of your application into the two lines with CHANGE-ME.
+#      DO YOU USE YOUR OWN nginx, Apache or HAProxy on this server, and not the WAF container of this folder? Then its user must be in APP_USERS too,
+#      for example { 0, 65532, 33 }. Find it:  ps -eo uid,args | grep -E 'nginx: worker|apache2|httpd|haproxy'
+#      Without it THE WEBSITE STOPS at once: the filter refuses the proxy like every other user.
+#      The first time, try it with a way back: it removes the filter again after two minutes, also if you lose the connection.
+#        nft -f app-port.nft; systemd-run --on-active=2min nft delete table inet ai_app_port
+#   2. install -m 600 app-port.nft /etc/nftables-app-port.nft
+#      sed -n 's/^#| //p' /etc/nftables-app-port.nft > /etc/systemd/system/ai-app-port.service
+#      systemctl daemon-reload && systemctl enable --now ai-app-port
+#   3. Test it as an ordinary user, not as root:  curl http://127.0.0.1:3000/       must fail ("Connection refused" or "reset")
+#      The website through the WAF must still work.
+# Remove it:   systemctl disable --now ai-app-port
+# Read the log:   journalctl -k -g app-port-blocked      (UID= is the account that tried)
+#   Our rule "User on the server called the application directly, past the web firewall" reads this line. Send the kernel log to Wazuh or Splunk.
+#   app-port-outside: somebody outside, or another container, tried the port. No rule reads it: such scans come all day, and nothing got through
+# "systemctl reload nftables" and "restart nftables" delete this table. Afterwards: systemctl restart ai-app-port
+#
+# IT DOES NOT STOP root, the user of the application, and everybody in the group "docker" (they are as strong as root).
+# A program on this server that needs the application directly (monitoring, a nightly job): add its user to APP_USERS.
+#
+#| [Unit]
+#| Description=The application can be reached only through the WAF (nftables table ai_app_port)
+#| After=nftables.service
+#| [Service]
+#| Type=oneshot
+#| RemainAfterExit=yes
+#| ExecStart=/usr/sbin/nft -f /etc/nftables-app-port.nft
+#| ExecStop=/usr/sbin/nft delete table inet ai_app_port
+#| [Install]
+#| WantedBy=multi-user.target
+
+define APP_PORT  = { 3000 }       # CHANGE-ME: the port of your application. Published with another number by Docker? Write both
+define APP_USERS = { 0, 65532 }   # CHANGE-ME: root (Docker needs it) and the user of the application (id -u NAME), which often calls itself
+
+# The next two lines make the file safe to load again. They touch only this table.
+table inet ai_app_port {}
+delete table inet ai_app_port
+
+table inet ai_app_port {
+    # From outside and from other container networks. The WAF comes in through the bridge "ai-waf" (compose.yaml).
+    chain from_outside {
+        type filter hook prerouting priority -150; policy accept;
+        iifname { "lo", "ai-waf" } accept
+        # ip saddr 192.0.2.5 accept                                   # OTHER SERVER: the address of the WAF server
+        tcp dport $APP_PORT fib daddr type local limit rate 5/second burst 50 packets log prefix "app-port-outside "
+        tcp dport $APP_PORT fib daddr type local counter drop
+    }
+    # From users and programs of this server, also through an SSH tunnel (ssh -L).
+    chain from_this_server {
+        type filter hook output priority -150; policy accept;
+        oifname { "lo", "ai-waf" } tcp dport $APP_PORT meta skuid != $APP_USERS limit rate 5/second burst 50 packets log prefix "app-port-blocked " flags skuid
+        oifname { "lo", "ai-waf" } tcp dport $APP_PORT meta skuid != $APP_USERS counter reject with tcp reset
+    }
+}

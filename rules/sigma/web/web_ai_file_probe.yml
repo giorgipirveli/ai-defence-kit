@@ -1,0 +1,31 @@
+title: Search for AI assistant files or model servers
+id: 95b36cd7-66da-5f00-93f2-45942222cecc
+status: test
+description: 'Someone looks for AI assistant settings, keys or an open model server on your site.
+
+  Evidence: SANS ISC diary 33150. 2 of 200,843 ordinary requests.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  files:
+    cs-uri-stem|startswith:
+    - /.claude/
+    - /.cursor/
+    - /.gemini/
+    - /.codex/
+    - /.vscode/mcp.json
+    - /.mcp.json
+  api:
+    cs-uri-stem:
+    - /v1/models
+    - /api/tags
+    - /api/generate
+  condition: files or api
+falsepositives:
+- A site that offers its own model service
+level: low

@@ -1,0 +1,35 @@
+title: Program started by a service read the environment, where the keys are
+id: 2a0bc4cf-c122-5772-aa58-9e36db99e2b3
+status: test
+description: 'A shell or a tool that runs under a web server, a database or an AI application opened /proc/1/environ,
+  /proc/self/environ or the same file of another process, or tried it and was refused. In a container, process 1
+  is mostly the application itself, and its environment holds the keys for AI models, the cloud and the database.
+  The decoder or the Splunk macro sets this signature text from the Falco rule ''AISOC environment of a service
+  read''.
+
+  Evidence: Attackers read the keys of LiteLLM, RAGFlow and Kestra servers this way (Microsoft, 26 August 2026).
+  Such a file stands in 77 of 23,554 commands of AI attackers and in 1 of 300,453 commands of people and automation:
+  the installation of a package looks whether it runs in a container. Measured with strace: ps reads the environment
+  of every process, so Falco leaves ps out, and 31 other ordinary programs do not read it. NOT seen: the service
+  reads its own environment (a file that PHP includes, LOAD_FILE in a database), and ''ps axe''.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552
+logsource:
+  category: process_creation
+  product: falco-login
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the alert of Falco with this meaning (protect/falco-ai-agents.yaml).
+    Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature: service-environment-read
+  condition: sel
+falsepositives:
+- 'A start or health script of the application that reads its own settings this way: give the script a file with
+  the settings'
+- 'A program for monitoring that the application starts itself: add its real path to the list aisoc_environment_readers
+  in protect/falco-ai-agents.yaml'
+level: high

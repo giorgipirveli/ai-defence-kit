@@ -1,0 +1,30 @@
+title: Server gave away a system file
+id: 0d6cbc4e-3e1d-55aa-b224-16a0436aa345
+status: test
+description: 'An answer of a web server holds the beginning of the list of accounts of a Linux server (/etc/passwd),
+  readable or as base64. This file is the usual first test of an attacker who can read files of the server through
+  the website: with an uploaded XML file, a path with ../ or a command. So the attack has probably WORKED, and he
+  can also read other files, for example configuration with passwords. Needs a Suricata that sees the answers unencrypted
+  (docs/install-wazuh5.md, ''Does the server give away files?'').
+
+  Evidence: made packets on Suricata 7 and 8: readable, packed with gzip, in JSON, in an error page and as base64,
+  with near misses. On one ordinary computer 2 of 2,369 HTML pages (both documentation) and 0 of 12,792 scripts
+  hold such a line. This was a count of files, not of live traffic.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.collection
+- attack.t1005
+logsource:
+  category: ids
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the name of a Suricata signature (rules/suricata). Without them this
+    rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith: 'AISOC leak:'
+  condition: sel
+falsepositives:
+- 'Websites with instructions about Linux: exclude their address'
+- A computer of yours that reads such a website without encryption. Then the source is not your server
+level: high

@@ -1,0 +1,226 @@
+title: AI command-line tool without approvals started by a package script, web service or cron
+id: 5007c443-218a-5478-a8bc-64120316eb91
+status: test
+description: 'A program, not a person, starts an AI tool without approvals. Poisoned packages did this to search
+  the victim''s computer for secrets.
+
+  Evidence: StepSecurity report on the Nx packages. The exclusion is the npm start script of the tool itself. How
+  often it comes on ordinary servers is open: watch it first.'
+references:
+- https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.initial-access
+- attack.t1195.002
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  flag:
+    CommandLine|contains:
+    - --dangerously-skip-permissions
+    - --permission-mode bypassPermissions
+    - --permission-mode=bypassPermissions
+    - --dangerously-bypass-approvals-and-sandbox
+    - --sandbox danger-full-access
+    - --sandbox=danger-full-access
+    - -s danger-full-access
+    - --ask-for-approval never
+    - --ask-for-approval=never
+    - codex -a never
+    - --approval-mode yolo
+    - --approval-mode=yolo
+    - --approval-mode auto_edit
+    - --approval-mode=auto_edit
+    - 'gemini -y '
+    - --approval-mode auto-edit
+    - --approval-mode=auto-edit
+    - 'qwen -y '
+    - --allow-all-tools
+    - 'opencode run '
+    - --yes-always
+    - goose run -
+    - 'crush -y '
+    - 'crush -yy '
+    - crush --sysadmin
+    - 'kimi -y '
+    - kimi --auto
+    - --always-approve
+    - --trust-all-tools
+    - --skip-permissions-unsafe
+    - vibe --auto-approve
+    - kilo run --auto
+    - kilocode run --auto
+  yolo:
+    CommandLine|contains: ' --yolo'
+  tool:
+    CommandLine|contains:
+    - codex
+    - gemini
+    - qwen
+    - copilot
+    - cline
+    - crush
+    - kimi
+    - cursor-agent
+    - grok
+    - vibe
+    - openhands
+    - hermes
+  allow:
+    CommandLine|contains: ' --allow-all'
+  copilot:
+    CommandLine|contains: copilot
+  'yes':
+    CommandLine|endswith:
+    - ' -y'
+    - ' -y -'
+  begin:
+    CommandLine|startswith:
+    - 'gemini '
+    - 'qwen '
+    - 'crush '
+    - 'kimi '
+  path:
+    CommandLine|contains:
+    - '/bin/gemini '
+    - '/bin/qwen '
+    - '/bin/crush '
+    - '/bin/kimi '
+    - '/.bin/gemini '
+    - '/.bin/qwen '
+    - '/.bin/crush '
+    - '/.bin/kimi '
+  cline:
+    CommandLine|startswith: 'cline '
+  clinepath:
+    CommandLine|contains:
+    - '/bin/cline '
+    - '/.bin/cline '
+  asks:
+    CommandLine|contains:
+    - ' --auto-approve false'
+    - ' --auto-approve=false'
+    - ' --act'
+    - ' --plan'
+    - ' -p '
+  command:
+    CommandLine|contains:
+    - 'cline auth '
+    - 'cline plugin '
+    - 'cline skill '
+    - 'cline connect '
+    - 'cline mcp '
+    - 'cline hook '
+    - 'cline schedule '
+    - 'cline hub '
+    - 'cline config '
+    - 'cline local '
+    - 'cline history '
+    - cline update -
+    - cline doctor -
+    - cline version -
+    - cline h -
+    - cline doctor fix
+    - cline doctor log
+    - cline --version
+    - cline -V
+    - cline --help
+    - cline -h
+  only:
+    CommandLine|endswith:
+    - cline auth
+    - cline plugin
+    - cline skill
+    - cline connect
+    - cline mcp
+    - cline hook
+    - cline schedule
+    - cline hub
+    - cline config
+    - cline local
+    - cline history
+    - cline update
+    - cline doctor
+    - cline version
+    - cline h
+  par:
+    ParentImage|endswith:
+    - /node
+    - /npm
+    - /bun
+    - /cron
+    - /crond
+    - /nginx
+    - /apache2
+    - /httpd
+    - /java
+    - /gunicorn
+    - /uwsgi
+  php:
+    ParentImage|contains: /php-fpm
+  wrapper:
+    ParentImage|endswith: /node
+    ParentCommandLine|contains:
+    - /bin/claude
+    - /bin/codex
+    - /bin/gemini
+    - /bin/qwen
+    - /bin/copilot
+    - /bin/cline
+    - /bin/crush
+    - /bin/kimi
+    - /bin/cursor-agent
+    - /bin/grok
+    - /bin/vibe
+    - /bin/openhands
+    - /bin/hermes
+    - /.bin/claude
+    - /.bin/codex
+    - /.bin/gemini
+    - /.bin/qwen
+    - /.bin/copilot
+    - /.bin/cline
+    - /.bin/crush
+    - /.bin/kimi
+    - /.bin/cursor-agent
+    - /.bin/grok
+    - /.bin/vibe
+    - /.bin/openhands
+    - /.bin/hermes
+    - /node_modules/@anthropic-ai/claude-code/
+    - /node_modules/@openai/codex/
+    - /node_modules/@openai/codex-linux-
+    - /node_modules/@openai/codex-darwin-
+    - /node_modules/@openai/codex-win32-
+    - /node_modules/@google/gemini-cli/
+    - /node_modules/@qwen-code/qwen-code/
+    - /node_modules/@github/copilot/
+    - /node_modules/@github/copilot-linux
+    - /node_modules/@github/copilot-darwin-
+    - /node_modules/@github/copilot-win32-
+    - /node_modules/@cline/cli-
+    - /node_modules/@charmland/crush/
+    - /node_modules/@moonshot-ai/kimi-code/
+    - /node_modules/@ampcode/cli/
+    - /node_modules/@ampcode/cli-
+    - /node_modules/@sourcegraph/amp/
+    - /node_modules/@factory/cli-
+    - /node_modules/@kilocode/cli/
+    - /node_modules/@kilocode/cli-
+    - /node_modules/@tencent-ai/codebuddy-code/
+    - /node_modules/@iflow-ai/iflow-cli/
+    - /node_modules/@qoder-ai/qodercli/
+    - /node_modules/@augmentcode/auggie/
+    - /node_modules/@continuedev/cli/
+  condition: (flag or (yolo and tool) or (allow and copilot) or (yes and (begin or path)) or ((cline or clinepath)
+    and not asks and not command and not only)) and (par or php) and not wrapper
+falsepositives:
+- Automation that runs an AI tool on purpose
+- 'A person who starts the tool with npx or npm exec: then npm starts it, not the person'
+- 'If your log has no parent command line: every normal start of Codex, Copilot or Gemini that was installed with
+  npm'
+level: high

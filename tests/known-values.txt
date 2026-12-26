@@ -1,0 +1,2503 @@
+host/falco_events_lost	falco-events-lost
+host/file_ai_agent_config_changed	/.claude.json
+host/file_ai_agent_config_changed	/.claude/settings.json
+host/file_ai_agent_config_changed	/.claude/settings.local.json
+host/file_ai_agent_config_changed	/.codex/config.toml
+host/file_ai_agent_config_changed	/.cursor/mcp.json
+host/file_ai_agent_config_changed	/.cursorrules
+host/file_ai_agent_config_changed	/.gemini/settings.json
+host/file_ai_agent_config_changed	/.mcp.json
+host/file_ai_agent_config_changed	/.vscode/mcp.json
+host/file_ai_agent_config_changed	/.windsurf/mcp.json
+host/file_ai_agent_config_changed	/AGENTS.md
+host/file_ai_agent_config_changed	/CLAUDE.md
+host/file_ai_agent_config_changed	/GEMINI.md
+host/file_ai_agent_config_changed	/apache2
+host/file_ai_agent_config_changed	/claude_desktop_config.json
+host/file_ai_agent_config_changed	/curl
+host/file_ai_agent_config_changed	/java
+host/file_ai_agent_config_changed	/nginx
+host/file_ai_agent_config_changed	/perl
+host/file_ai_agent_config_changed	/php-fpm
+host/file_ai_agent_config_changed	/wget
+host/file_ai_agent_on_server	/.aider.chat.history.md
+host/file_ai_agent_on_server	/.claude/projects/
+host/file_ai_agent_on_server	/.cline/data/
+host/file_ai_agent_on_server	/.codex/sessions/
+host/file_ai_agent_on_server	/.copilot/session-state/
+host/file_ai_agent_on_server	/.crush/crush.db
+host/file_ai_agent_on_server	/.factory/sessions/
+host/file_ai_agent_on_server	/.gemini/antigravity-cli/
+host/file_ai_agent_on_server	/.gemini/tmp/
+host/file_ai_agent_on_server	/.hermes/state.db
+host/file_ai_agent_on_server	/.kimi-code/sessions/
+host/file_ai_agent_on_server	/.kimi/sessions/
+host/file_ai_agent_on_server	/.local/share/crush/
+host/file_ai_agent_on_server	/.local/share/goose/sessions/
+host/file_ai_agent_on_server	/.local/share/opencode/
+host/file_ai_agent_on_server	/.openhands/conversations/
+host/file_ai_agent_on_server	/.pi/agent/sessions/
+host/file_ai_agent_on_server	/.qwen/projects/
+host/file_ai_agent_on_server	/.vibe/logs/session/
+host/file_ai_agent_workspace	.shannon/deliverables/
+host/file_ai_agent_workspace	.state/agents.db
+host/file_ai_agent_workspace	/egress-audit/
+host/file_ai_agent_workspace	exploitation_queue.json
+host/file_ai_agent_workspace	strix_runs/
+host/file_decoy_read	<your file>
+host/file_log_cleared	log-cleared
+host/file_log_tampering	log-tampering
+host/file_protection_settings	settings-changed
+host/file_service_environment_read	service-environment-read
+host/file_web_script	.ashx
+host/file_web_script	.aspx
+host/file_web_script	.jsp
+host/file_web_script	.jspx
+host/file_web_script	.phar
+host/file_web_script	.php
+host/file_web_script	.phtml
+host/file_web_script	.war
+host/file_web_script	/apache2
+host/file_web_script	/gunicorn
+host/file_web_script	/htdocs/
+host/file_web_script	/httpd
+host/file_web_script	/java
+host/file_web_script	/mariadbd
+host/file_web_script	/mongod
+host/file_web_script	/mysqld
+host/file_web_script	/nginx
+host/file_web_script	/php
+host/file_web_script	/php-fpm
+host/file_web_script	/postgres
+host/file_web_script	/public/
+host/file_web_script	/public_html/
+host/file_web_script	/redis-check-rdb
+host/file_web_script	/redis-server
+host/file_web_script	/sqlservr
+host/file_web_script	/srv/http/
+host/file_web_script	/srv/www/
+host/file_web_script	/standalone/deployments/
+host/file_web_script	/upload/
+host/file_web_script	/uploads/
+host/file_web_script	/usr/share/nginx/
+host/file_web_script	/uwsgi
+host/file_web_script	/valkey-check-rdb
+host/file_web_script	/valkey-server
+host/file_web_script	/var/www/
+host/file_web_script	/var/www/CHANGE-ME/wp-content/wflogs/
+host/file_web_script	/webapps/
+host/file_web_script	/webroot/
+host/file_web_script	/wp-content/
+host/file_web_script	/wwwroot/
+host/file_web_script	apache
+host/file_web_script	http
+host/file_web_script	httpd
+host/file_web_script	jboss
+host/file_web_script	jetty
+host/file_web_script	mongod
+host/file_web_script	mongodb
+host/file_web_script	mssql
+host/file_web_script	mysql
+host/file_web_script	nginx
+host/file_web_script	node
+host/file_web_script	nonroot
+host/file_web_script	postgres
+host/file_web_script	redis
+host/file_web_script	storage.framework.views.[0-9a-f]{32,40}[.]php|bootstrap.cache.(packages|services|config|events|routes-v7)[.]php|var.cache.(prod|dev).|files.php.twig.
+host/file_web_script	tomcat
+host/file_web_script	valkey
+host/file_web_script	wildfly
+host/file_web_script	wp-content|upload
+host/file_web_script	www
+host/file_web_script	www-data
+host/file_web_script	wwwrun
+host/net_app_port_from_login	app-port-from-login
+host/proc_ai_agent_on_server	/.amp/bin/
+host/proc_ai_agent_on_server	/.bin/agy
+host/proc_ai_agent_on_server	/.bin/agy 
+host/proc_ai_agent_on_server	/.bin/aider
+host/proc_ai_agent_on_server	/.bin/aider 
+host/proc_ai_agent_on_server	/.bin/auggie
+host/proc_ai_agent_on_server	/.bin/auggie 
+host/proc_ai_agent_on_server	/.bin/claude
+host/proc_ai_agent_on_server	/.bin/claude 
+host/proc_ai_agent_on_server	/.bin/cline
+host/proc_ai_agent_on_server	/.bin/cline 
+host/proc_ai_agent_on_server	/.bin/codebuddy
+host/proc_ai_agent_on_server	/.bin/codebuddy 
+host/proc_ai_agent_on_server	/.bin/codex
+host/proc_ai_agent_on_server	/.bin/codex 
+host/proc_ai_agent_on_server	/.bin/cursor-agent
+host/proc_ai_agent_on_server	/.bin/cursor-agent 
+host/proc_ai_agent_on_server	/.bin/gemini
+host/proc_ai_agent_on_server	/.bin/gemini 
+host/proc_ai_agent_on_server	/.bin/iflow
+host/proc_ai_agent_on_server	/.bin/iflow 
+host/proc_ai_agent_on_server	/.bin/kilocode
+host/proc_ai_agent_on_server	/.bin/kilocode 
+host/proc_ai_agent_on_server	/.bin/kimi
+host/proc_ai_agent_on_server	/.bin/kimi 
+host/proc_ai_agent_on_server	/.bin/kimi-cli
+host/proc_ai_agent_on_server	/.bin/kimi-cli 
+host/proc_ai_agent_on_server	/.bin/kiro-cli
+host/proc_ai_agent_on_server	/.bin/kiro-cli 
+host/proc_ai_agent_on_server	/.bin/opencode
+host/proc_ai_agent_on_server	/.bin/opencode 
+host/proc_ai_agent_on_server	/.bin/openhands
+host/proc_ai_agent_on_server	/.bin/openhands 
+host/proc_ai_agent_on_server	/.bin/qodercli
+host/proc_ai_agent_on_server	/.bin/qodercli 
+host/proc_ai_agent_on_server	/.bin/qwen
+host/proc_ai_agent_on_server	/.bin/qwen 
+host/proc_ai_agent_on_server	/.grok/bin/
+host/proc_ai_agent_on_server	/.grok/downloads/
+host/proc_ai_agent_on_server	/.opencode/bin/
+host/proc_ai_agent_on_server	/@ampcode/cli-
+host/proc_ai_agent_on_server	/@ampcode/cli/
+host/proc_ai_agent_on_server	/@anthropic-ai/claude-code/
+host/proc_ai_agent_on_server	/@augmentcode/auggie/
+host/proc_ai_agent_on_server	/@charmland/crush/
+host/proc_ai_agent_on_server	/@cline/cli-
+host/proc_ai_agent_on_server	/@continuedev/cli/
+host/proc_ai_agent_on_server	/@factory/cli-
+host/proc_ai_agent_on_server	/@github/copilot-darwin-
+host/proc_ai_agent_on_server	/@github/copilot-linux
+host/proc_ai_agent_on_server	/@github/copilot-win32-
+host/proc_ai_agent_on_server	/@github/copilot/
+host/proc_ai_agent_on_server	/@google/gemini-cli/
+host/proc_ai_agent_on_server	/@iflow-ai/iflow-cli/
+host/proc_ai_agent_on_server	/@kilocode/cli-
+host/proc_ai_agent_on_server	/@kilocode/cli/
+host/proc_ai_agent_on_server	/@moonshot-ai/kimi-code/
+host/proc_ai_agent_on_server	/@openai/codex-darwin-
+host/proc_ai_agent_on_server	/@openai/codex-linux-
+host/proc_ai_agent_on_server	/@openai/codex-win32-
+host/proc_ai_agent_on_server	/@openai/codex/
+host/proc_ai_agent_on_server	/@qoder-ai/qodercli/
+host/proc_ai_agent_on_server	/@qwen-code/qwen-code/
+host/proc_ai_agent_on_server	/@sourcegraph/amp/
+host/proc_ai_agent_on_server	/@tencent-ai/codebuddy-code/
+host/proc_ai_agent_on_server	/agy
+host/proc_ai_agent_on_server	/aider
+host/proc_ai_agent_on_server	/aider-chat/
+host/proc_ai_agent_on_server	/auggie
+host/proc_ai_agent_on_server	/bin/agy
+host/proc_ai_agent_on_server	/bin/agy 
+host/proc_ai_agent_on_server	/bin/aider
+host/proc_ai_agent_on_server	/bin/aider 
+host/proc_ai_agent_on_server	/bin/auggie
+host/proc_ai_agent_on_server	/bin/auggie 
+host/proc_ai_agent_on_server	/bin/claude
+host/proc_ai_agent_on_server	/bin/claude 
+host/proc_ai_agent_on_server	/bin/cline
+host/proc_ai_agent_on_server	/bin/cline 
+host/proc_ai_agent_on_server	/bin/codebuddy
+host/proc_ai_agent_on_server	/bin/codebuddy 
+host/proc_ai_agent_on_server	/bin/codex
+host/proc_ai_agent_on_server	/bin/codex 
+host/proc_ai_agent_on_server	/bin/cursor-agent
+host/proc_ai_agent_on_server	/bin/cursor-agent 
+host/proc_ai_agent_on_server	/bin/gemini
+host/proc_ai_agent_on_server	/bin/gemini 
+host/proc_ai_agent_on_server	/bin/iflow
+host/proc_ai_agent_on_server	/bin/iflow 
+host/proc_ai_agent_on_server	/bin/kilocode
+host/proc_ai_agent_on_server	/bin/kilocode 
+host/proc_ai_agent_on_server	/bin/kimi
+host/proc_ai_agent_on_server	/bin/kimi 
+host/proc_ai_agent_on_server	/bin/kimi-cli
+host/proc_ai_agent_on_server	/bin/kimi-cli 
+host/proc_ai_agent_on_server	/bin/kiro-cli
+host/proc_ai_agent_on_server	/bin/kiro-cli 
+host/proc_ai_agent_on_server	/bin/opencode
+host/proc_ai_agent_on_server	/bin/opencode 
+host/proc_ai_agent_on_server	/bin/openhands
+host/proc_ai_agent_on_server	/bin/openhands 
+host/proc_ai_agent_on_server	/bin/qodercli
+host/proc_ai_agent_on_server	/bin/qodercli 
+host/proc_ai_agent_on_server	/bin/qwen
+host/proc_ai_agent_on_server	/bin/qwen 
+host/proc_ai_agent_on_server	/bun
+host/proc_ai_agent_on_server	/claude
+host/proc_ai_agent_on_server	/cline
+host/proc_ai_agent_on_server	/codebuddy
+host/proc_ai_agent_on_server	/codex
+host/proc_ai_agent_on_server	/cursor-agent
+host/proc_ai_agent_on_server	/hermes-agent/
+host/proc_ai_agent_on_server	/iflow
+host/proc_ai_agent_on_server	/kilocode
+host/proc_ai_agent_on_server	/kimi
+host/proc_ai_agent_on_server	/kimi-cli
+host/proc_ai_agent_on_server	/kiro-cli
+host/proc_ai_agent_on_server	/mistral-vibe/
+host/proc_ai_agent_on_server	/node
+host/proc_ai_agent_on_server	/opencode
+host/proc_ai_agent_on_server	/opencode-ai/
+host/proc_ai_agent_on_server	/openhands
+host/proc_ai_agent_on_server	/pi-coding-agent/
+host/proc_ai_agent_on_server	/python
+host/proc_ai_agent_on_server	/qodercli
+host/proc_ai_agent_on_server	/qwen
+host/proc_ai_agent_on_server	/share/claude/versions/
+host/proc_ai_agent_on_server	/share/cursor-agent/versions/
+host/proc_ai_agent_on_server	agy
+host/proc_ai_agent_on_server	agy 
+host/proc_ai_agent_on_server	aider
+host/proc_ai_agent_on_server	aider 
+host/proc_ai_agent_on_server	auggie
+host/proc_ai_agent_on_server	auggie 
+host/proc_ai_agent_on_server	claude
+host/proc_ai_agent_on_server	claude 
+host/proc_ai_agent_on_server	cline
+host/proc_ai_agent_on_server	cline 
+host/proc_ai_agent_on_server	codebuddy
+host/proc_ai_agent_on_server	codebuddy 
+host/proc_ai_agent_on_server	codex
+host/proc_ai_agent_on_server	codex 
+host/proc_ai_agent_on_server	cursor-agent
+host/proc_ai_agent_on_server	cursor-agent 
+host/proc_ai_agent_on_server	gemini --approval-mode
+host/proc_ai_agent_on_server	gemini --prompt
+host/proc_ai_agent_on_server	gemini --yolo
+host/proc_ai_agent_on_server	gemini -p 
+host/proc_ai_agent_on_server	gemini -y
+host/proc_ai_agent_on_server	iflow
+host/proc_ai_agent_on_server	iflow 
+host/proc_ai_agent_on_server	kilocode
+host/proc_ai_agent_on_server	kilocode 
+host/proc_ai_agent_on_server	kimi
+host/proc_ai_agent_on_server	kimi 
+host/proc_ai_agent_on_server	kimi-cli
+host/proc_ai_agent_on_server	kimi-cli 
+host/proc_ai_agent_on_server	kiro-cli
+host/proc_ai_agent_on_server	kiro-cli 
+host/proc_ai_agent_on_server	opencode
+host/proc_ai_agent_on_server	opencode 
+host/proc_ai_agent_on_server	openhands
+host/proc_ai_agent_on_server	openhands 
+host/proc_ai_agent_on_server	qodercli
+host/proc_ai_agent_on_server	qodercli 
+host/proc_ai_agent_on_server	qwen
+host/proc_ai_agent_on_server	qwen 
+host/proc_ai_agent_on_server	shopt -u promptvars nullglob extglob nocaseglob dotglob;
+host/proc_ai_cli_approvals_off	 --act
+host/proc_ai_cli_approvals_off	 --allow-all
+host/proc_ai_cli_approvals_off	 --auto-approve false
+host/proc_ai_cli_approvals_off	 --auto-approve=false
+host/proc_ai_cli_approvals_off	 --plan
+host/proc_ai_cli_approvals_off	 --yolo
+host/proc_ai_cli_approvals_off	 -p 
+host/proc_ai_cli_approvals_off	 -y
+host/proc_ai_cli_approvals_off	 -y -
+host/proc_ai_cli_approvals_off	--allow-all-tools
+host/proc_ai_cli_approvals_off	--always-approve
+host/proc_ai_cli_approvals_off	--approval-mode auto-edit
+host/proc_ai_cli_approvals_off	--approval-mode auto_edit
+host/proc_ai_cli_approvals_off	--approval-mode yolo
+host/proc_ai_cli_approvals_off	--approval-mode=auto-edit
+host/proc_ai_cli_approvals_off	--approval-mode=auto_edit
+host/proc_ai_cli_approvals_off	--approval-mode=yolo
+host/proc_ai_cli_approvals_off	--ask-for-approval never
+host/proc_ai_cli_approvals_off	--ask-for-approval=never
+host/proc_ai_cli_approvals_off	--dangerously-bypass-approvals-and-sandbox
+host/proc_ai_cli_approvals_off	--dangerously-skip-permissions
+host/proc_ai_cli_approvals_off	--permission-mode bypassPermissions
+host/proc_ai_cli_approvals_off	--permission-mode=bypassPermissions
+host/proc_ai_cli_approvals_off	--sandbox danger-full-access
+host/proc_ai_cli_approvals_off	--sandbox=danger-full-access
+host/proc_ai_cli_approvals_off	--skip-permissions-unsafe
+host/proc_ai_cli_approvals_off	--trust-all-tools
+host/proc_ai_cli_approvals_off	--yes-always
+host/proc_ai_cli_approvals_off	-s danger-full-access
+host/proc_ai_cli_approvals_off	/.bin/cline 
+host/proc_ai_cli_approvals_off	/.bin/crush 
+host/proc_ai_cli_approvals_off	/.bin/gemini 
+host/proc_ai_cli_approvals_off	/.bin/kimi 
+host/proc_ai_cli_approvals_off	/.bin/qwen 
+host/proc_ai_cli_approvals_off	/bin/cline 
+host/proc_ai_cli_approvals_off	/bin/crush 
+host/proc_ai_cli_approvals_off	/bin/gemini 
+host/proc_ai_cli_approvals_off	/bin/kimi 
+host/proc_ai_cli_approvals_off	/bin/qwen 
+host/proc_ai_cli_approvals_off	cline
+host/proc_ai_cli_approvals_off	cline 
+host/proc_ai_cli_approvals_off	cline --help
+host/proc_ai_cli_approvals_off	cline --version
+host/proc_ai_cli_approvals_off	cline -V
+host/proc_ai_cli_approvals_off	cline -h
+host/proc_ai_cli_approvals_off	cline auth
+host/proc_ai_cli_approvals_off	cline auth 
+host/proc_ai_cli_approvals_off	cline config
+host/proc_ai_cli_approvals_off	cline config 
+host/proc_ai_cli_approvals_off	cline connect
+host/proc_ai_cli_approvals_off	cline connect 
+host/proc_ai_cli_approvals_off	cline doctor
+host/proc_ai_cli_approvals_off	cline doctor -
+host/proc_ai_cli_approvals_off	cline doctor fix
+host/proc_ai_cli_approvals_off	cline doctor log
+host/proc_ai_cli_approvals_off	cline h
+host/proc_ai_cli_approvals_off	cline h -
+host/proc_ai_cli_approvals_off	cline history
+host/proc_ai_cli_approvals_off	cline history 
+host/proc_ai_cli_approvals_off	cline hook
+host/proc_ai_cli_approvals_off	cline hook 
+host/proc_ai_cli_approvals_off	cline hub
+host/proc_ai_cli_approvals_off	cline hub 
+host/proc_ai_cli_approvals_off	cline local
+host/proc_ai_cli_approvals_off	cline local 
+host/proc_ai_cli_approvals_off	cline mcp
+host/proc_ai_cli_approvals_off	cline mcp 
+host/proc_ai_cli_approvals_off	cline plugin
+host/proc_ai_cli_approvals_off	cline plugin 
+host/proc_ai_cli_approvals_off	cline schedule
+host/proc_ai_cli_approvals_off	cline schedule 
+host/proc_ai_cli_approvals_off	cline skill
+host/proc_ai_cli_approvals_off	cline skill 
+host/proc_ai_cli_approvals_off	cline update
+host/proc_ai_cli_approvals_off	cline update -
+host/proc_ai_cli_approvals_off	cline version
+host/proc_ai_cli_approvals_off	cline version -
+host/proc_ai_cli_approvals_off	codex
+host/proc_ai_cli_approvals_off	codex -a never
+host/proc_ai_cli_approvals_off	copilot
+host/proc_ai_cli_approvals_off	crush
+host/proc_ai_cli_approvals_off	crush 
+host/proc_ai_cli_approvals_off	crush --sysadmin
+host/proc_ai_cli_approvals_off	crush -y 
+host/proc_ai_cli_approvals_off	crush -yy 
+host/proc_ai_cli_approvals_off	cursor-agent
+host/proc_ai_cli_approvals_off	gemini
+host/proc_ai_cli_approvals_off	gemini 
+host/proc_ai_cli_approvals_off	gemini -y 
+host/proc_ai_cli_approvals_off	goose run -
+host/proc_ai_cli_approvals_off	grok
+host/proc_ai_cli_approvals_off	hermes
+host/proc_ai_cli_approvals_off	kilo run --auto
+host/proc_ai_cli_approvals_off	kilocode run --auto
+host/proc_ai_cli_approvals_off	kimi
+host/proc_ai_cli_approvals_off	kimi 
+host/proc_ai_cli_approvals_off	kimi --auto
+host/proc_ai_cli_approvals_off	kimi -y 
+host/proc_ai_cli_approvals_off	opencode run 
+host/proc_ai_cli_approvals_off	openhands
+host/proc_ai_cli_approvals_off	qwen
+host/proc_ai_cli_approvals_off	qwen 
+host/proc_ai_cli_approvals_off	qwen -y 
+host/proc_ai_cli_approvals_off	vibe
+host/proc_ai_cli_approvals_off	vibe --auto-approve
+host/proc_ai_cli_from_service	 --act
+host/proc_ai_cli_from_service	 --allow-all
+host/proc_ai_cli_from_service	 --auto-approve false
+host/proc_ai_cli_from_service	 --auto-approve=false
+host/proc_ai_cli_from_service	 --plan
+host/proc_ai_cli_from_service	 --yolo
+host/proc_ai_cli_from_service	 -p 
+host/proc_ai_cli_from_service	 -y
+host/proc_ai_cli_from_service	 -y -
+host/proc_ai_cli_from_service	--allow-all-tools
+host/proc_ai_cli_from_service	--always-approve
+host/proc_ai_cli_from_service	--approval-mode auto-edit
+host/proc_ai_cli_from_service	--approval-mode auto_edit
+host/proc_ai_cli_from_service	--approval-mode yolo
+host/proc_ai_cli_from_service	--approval-mode=auto-edit
+host/proc_ai_cli_from_service	--approval-mode=auto_edit
+host/proc_ai_cli_from_service	--approval-mode=yolo
+host/proc_ai_cli_from_service	--ask-for-approval never
+host/proc_ai_cli_from_service	--ask-for-approval=never
+host/proc_ai_cli_from_service	--dangerously-bypass-approvals-and-sandbox
+host/proc_ai_cli_from_service	--dangerously-skip-permissions
+host/proc_ai_cli_from_service	--permission-mode bypassPermissions
+host/proc_ai_cli_from_service	--permission-mode=bypassPermissions
+host/proc_ai_cli_from_service	--sandbox danger-full-access
+host/proc_ai_cli_from_service	--sandbox=danger-full-access
+host/proc_ai_cli_from_service	--skip-permissions-unsafe
+host/proc_ai_cli_from_service	--trust-all-tools
+host/proc_ai_cli_from_service	--yes-always
+host/proc_ai_cli_from_service	-s danger-full-access
+host/proc_ai_cli_from_service	/.bin/claude
+host/proc_ai_cli_from_service	/.bin/cline
+host/proc_ai_cli_from_service	/.bin/cline 
+host/proc_ai_cli_from_service	/.bin/codex
+host/proc_ai_cli_from_service	/.bin/copilot
+host/proc_ai_cli_from_service	/.bin/crush
+host/proc_ai_cli_from_service	/.bin/crush 
+host/proc_ai_cli_from_service	/.bin/cursor-agent
+host/proc_ai_cli_from_service	/.bin/gemini
+host/proc_ai_cli_from_service	/.bin/gemini 
+host/proc_ai_cli_from_service	/.bin/grok
+host/proc_ai_cli_from_service	/.bin/hermes
+host/proc_ai_cli_from_service	/.bin/kimi
+host/proc_ai_cli_from_service	/.bin/kimi 
+host/proc_ai_cli_from_service	/.bin/openhands
+host/proc_ai_cli_from_service	/.bin/qwen
+host/proc_ai_cli_from_service	/.bin/qwen 
+host/proc_ai_cli_from_service	/.bin/vibe
+host/proc_ai_cli_from_service	/apache2
+host/proc_ai_cli_from_service	/bin/claude
+host/proc_ai_cli_from_service	/bin/cline
+host/proc_ai_cli_from_service	/bin/cline 
+host/proc_ai_cli_from_service	/bin/codex
+host/proc_ai_cli_from_service	/bin/copilot
+host/proc_ai_cli_from_service	/bin/crush
+host/proc_ai_cli_from_service	/bin/crush 
+host/proc_ai_cli_from_service	/bin/cursor-agent
+host/proc_ai_cli_from_service	/bin/gemini
+host/proc_ai_cli_from_service	/bin/gemini 
+host/proc_ai_cli_from_service	/bin/grok
+host/proc_ai_cli_from_service	/bin/hermes
+host/proc_ai_cli_from_service	/bin/kimi
+host/proc_ai_cli_from_service	/bin/kimi 
+host/proc_ai_cli_from_service	/bin/openhands
+host/proc_ai_cli_from_service	/bin/qwen
+host/proc_ai_cli_from_service	/bin/qwen 
+host/proc_ai_cli_from_service	/bin/vibe
+host/proc_ai_cli_from_service	/bun
+host/proc_ai_cli_from_service	/cron
+host/proc_ai_cli_from_service	/crond
+host/proc_ai_cli_from_service	/gunicorn
+host/proc_ai_cli_from_service	/httpd
+host/proc_ai_cli_from_service	/java
+host/proc_ai_cli_from_service	/nginx
+host/proc_ai_cli_from_service	/node
+host/proc_ai_cli_from_service	/node_modules/@ampcode/cli-
+host/proc_ai_cli_from_service	/node_modules/@ampcode/cli/
+host/proc_ai_cli_from_service	/node_modules/@anthropic-ai/claude-code/
+host/proc_ai_cli_from_service	/node_modules/@augmentcode/auggie/
+host/proc_ai_cli_from_service	/node_modules/@charmland/crush/
+host/proc_ai_cli_from_service	/node_modules/@cline/cli-
+host/proc_ai_cli_from_service	/node_modules/@continuedev/cli/
+host/proc_ai_cli_from_service	/node_modules/@factory/cli-
+host/proc_ai_cli_from_service	/node_modules/@github/copilot-darwin-
+host/proc_ai_cli_from_service	/node_modules/@github/copilot-linux
+host/proc_ai_cli_from_service	/node_modules/@github/copilot-win32-
+host/proc_ai_cli_from_service	/node_modules/@github/copilot/
+host/proc_ai_cli_from_service	/node_modules/@google/gemini-cli/
+host/proc_ai_cli_from_service	/node_modules/@iflow-ai/iflow-cli/
+host/proc_ai_cli_from_service	/node_modules/@kilocode/cli-
+host/proc_ai_cli_from_service	/node_modules/@kilocode/cli/
+host/proc_ai_cli_from_service	/node_modules/@moonshot-ai/kimi-code/
+host/proc_ai_cli_from_service	/node_modules/@openai/codex-darwin-
+host/proc_ai_cli_from_service	/node_modules/@openai/codex-linux-
+host/proc_ai_cli_from_service	/node_modules/@openai/codex-win32-
+host/proc_ai_cli_from_service	/node_modules/@openai/codex/
+host/proc_ai_cli_from_service	/node_modules/@qoder-ai/qodercli/
+host/proc_ai_cli_from_service	/node_modules/@qwen-code/qwen-code/
+host/proc_ai_cli_from_service	/node_modules/@sourcegraph/amp/
+host/proc_ai_cli_from_service	/node_modules/@tencent-ai/codebuddy-code/
+host/proc_ai_cli_from_service	/npm
+host/proc_ai_cli_from_service	/php-fpm
+host/proc_ai_cli_from_service	/uwsgi
+host/proc_ai_cli_from_service	cline
+host/proc_ai_cli_from_service	cline 
+host/proc_ai_cli_from_service	cline --help
+host/proc_ai_cli_from_service	cline --version
+host/proc_ai_cli_from_service	cline -V
+host/proc_ai_cli_from_service	cline -h
+host/proc_ai_cli_from_service	cline auth
+host/proc_ai_cli_from_service	cline auth 
+host/proc_ai_cli_from_service	cline config
+host/proc_ai_cli_from_service	cline config 
+host/proc_ai_cli_from_service	cline connect
+host/proc_ai_cli_from_service	cline connect 
+host/proc_ai_cli_from_service	cline doctor
+host/proc_ai_cli_from_service	cline doctor -
+host/proc_ai_cli_from_service	cline doctor fix
+host/proc_ai_cli_from_service	cline doctor log
+host/proc_ai_cli_from_service	cline h
+host/proc_ai_cli_from_service	cline h -
+host/proc_ai_cli_from_service	cline history
+host/proc_ai_cli_from_service	cline history 
+host/proc_ai_cli_from_service	cline hook
+host/proc_ai_cli_from_service	cline hook 
+host/proc_ai_cli_from_service	cline hub
+host/proc_ai_cli_from_service	cline hub 
+host/proc_ai_cli_from_service	cline local
+host/proc_ai_cli_from_service	cline local 
+host/proc_ai_cli_from_service	cline mcp
+host/proc_ai_cli_from_service	cline mcp 
+host/proc_ai_cli_from_service	cline plugin
+host/proc_ai_cli_from_service	cline plugin 
+host/proc_ai_cli_from_service	cline schedule
+host/proc_ai_cli_from_service	cline schedule 
+host/proc_ai_cli_from_service	cline skill
+host/proc_ai_cli_from_service	cline skill 
+host/proc_ai_cli_from_service	cline update
+host/proc_ai_cli_from_service	cline update -
+host/proc_ai_cli_from_service	cline version
+host/proc_ai_cli_from_service	cline version -
+host/proc_ai_cli_from_service	codex
+host/proc_ai_cli_from_service	codex -a never
+host/proc_ai_cli_from_service	copilot
+host/proc_ai_cli_from_service	crush
+host/proc_ai_cli_from_service	crush 
+host/proc_ai_cli_from_service	crush --sysadmin
+host/proc_ai_cli_from_service	crush -y 
+host/proc_ai_cli_from_service	crush -yy 
+host/proc_ai_cli_from_service	cursor-agent
+host/proc_ai_cli_from_service	gemini
+host/proc_ai_cli_from_service	gemini 
+host/proc_ai_cli_from_service	gemini -y 
+host/proc_ai_cli_from_service	goose run -
+host/proc_ai_cli_from_service	grok
+host/proc_ai_cli_from_service	hermes
+host/proc_ai_cli_from_service	kilo run --auto
+host/proc_ai_cli_from_service	kilocode run --auto
+host/proc_ai_cli_from_service	kimi
+host/proc_ai_cli_from_service	kimi 
+host/proc_ai_cli_from_service	kimi --auto
+host/proc_ai_cli_from_service	kimi -y 
+host/proc_ai_cli_from_service	opencode run 
+host/proc_ai_cli_from_service	openhands
+host/proc_ai_cli_from_service	qwen
+host/proc_ai_cli_from_service	qwen 
+host/proc_ai_cli_from_service	qwen -y 
+host/proc_ai_cli_from_service	vibe
+host/proc_ai_cli_from_service	vibe --auto-approve
+host/proc_ai_model_server	/.bin/llama-cli
+host/proc_ai_model_server	/.bin/llama-cli 
+host/proc_ai_model_server	/.bin/llama-server
+host/proc_ai_model_server	/.bin/llama-server 
+host/proc_ai_model_server	/.bin/llmster
+host/proc_ai_model_server	/.bin/llmster 
+host/proc_ai_model_server	/.bin/lm-studio
+host/proc_ai_model_server	/.bin/lm-studio 
+host/proc_ai_model_server	/.bin/ollama
+host/proc_ai_model_server	/.bin/ollama 
+host/proc_ai_model_server	/.bin/text-generation-launcher
+host/proc_ai_model_server	/.bin/text-generation-launcher 
+host/proc_ai_model_server	/.bin/text-generation-router
+host/proc_ai_model_server	/.bin/text-generation-router 
+host/proc_ai_model_server	/.bin/vllm
+host/proc_ai_model_server	/.bin/vllm 
+host/proc_ai_model_server	/bin/llama-cli
+host/proc_ai_model_server	/bin/llama-cli 
+host/proc_ai_model_server	/bin/llama-server
+host/proc_ai_model_server	/bin/llama-server 
+host/proc_ai_model_server	/bin/llmster
+host/proc_ai_model_server	/bin/llmster 
+host/proc_ai_model_server	/bin/lm-studio
+host/proc_ai_model_server	/bin/lm-studio 
+host/proc_ai_model_server	/bin/ollama
+host/proc_ai_model_server	/bin/ollama 
+host/proc_ai_model_server	/bin/text-generation-launcher
+host/proc_ai_model_server	/bin/text-generation-launcher 
+host/proc_ai_model_server	/bin/text-generation-router
+host/proc_ai_model_server	/bin/text-generation-router 
+host/proc_ai_model_server	/bin/vllm
+host/proc_ai_model_server	/bin/vllm 
+host/proc_ai_model_server	/bun
+host/proc_ai_model_server	/llama-cli
+host/proc_ai_model_server	/llama-server
+host/proc_ai_model_server	/llmster
+host/proc_ai_model_server	/lm-studio
+host/proc_ai_model_server	/node
+host/proc_ai_model_server	/ollama
+host/proc_ai_model_server	/python
+host/proc_ai_model_server	/text-generation-launcher
+host/proc_ai_model_server	/text-generation-router
+host/proc_ai_model_server	/vllm
+host/proc_ai_model_server	llama cli 
+host/proc_ai_model_server	llama serve 
+host/proc_ai_model_server	llama-cli
+host/proc_ai_model_server	llama-cli 
+host/proc_ai_model_server	llama-server
+host/proc_ai_model_server	llama-server 
+host/proc_ai_model_server	llama_cpp.server
+host/proc_ai_model_server	llmster
+host/proc_ai_model_server	llmster 
+host/proc_ai_model_server	lm-studio
+host/proc_ai_model_server	lm-studio 
+host/proc_ai_model_server	lms daemon up
+host/proc_ai_model_server	lms server start
+host/proc_ai_model_server	ollama
+host/proc_ai_model_server	ollama 
+host/proc_ai_model_server	ollama pull 
+host/proc_ai_model_server	ollama run 
+host/proc_ai_model_server	ollama serve
+host/proc_ai_model_server	sglang.launch_server
+host/proc_ai_model_server	text-generation-launcher
+host/proc_ai_model_server	text-generation-launcher 
+host/proc_ai_model_server	text-generation-router
+host/proc_ai_model_server	text-generation-router 
+host/proc_ai_model_server	vllm
+host/proc_ai_model_server	vllm 
+host/proc_ai_model_server	vllm serve 
+host/proc_ai_model_server	vllm.entrypoints.
+host/proc_ai_shell_comment	 -c "# 
+host/proc_ai_shell_comment	 -c # 
+host/proc_ai_shell_comment	 -c '# 
+host/proc_ai_shell_comment	 -lc "# 
+host/proc_ai_shell_comment	 -lc # 
+host/proc_ai_shell_comment	 -lc '# 
+host/proc_ai_shell_comment	 eval "# 
+host/proc_ai_shell_comment	 eval '# 
+host/proc_ai_shell_idiom	%{http_code}
+host/proc_ai_shell_idiom	-----BEGIN
+host/proc_ai_shell_idiom	-----END
+host/proc_ai_shell_idiom	2>&1
+host/proc_ai_shell_idiom	2>/dev/null
+host/proc_ai_shell_idiom	<< "EOF
+host/proc_ai_shell_idiom	<< "PATCH
+host/proc_ai_shell_idiom	<< "PY
+host/proc_ai_shell_idiom	<< 'EOF
+host/proc_ai_shell_idiom	<< 'PATCH
+host/proc_ai_shell_idiom	<< 'PY
+host/proc_ai_shell_idiom	<<"EOF
+host/proc_ai_shell_idiom	<<"PATCH
+host/proc_ai_shell_idiom	<<"PY
+host/proc_ai_shell_idiom	<<'EOF
+host/proc_ai_shell_idiom	<<'PATCH
+host/proc_ai_shell_idiom	<<'PY
+host/proc_ai_shell_idiom	[|] *(head|tail) +-(n *|c *)?[0-9]+
+host/proc_ai_shell_idiom	echo  "###
+host/proc_ai_shell_idiom	echo  "---
+host/proc_ai_shell_idiom	echo  "===
+host/proc_ai_shell_idiom	echo  ###
+host/proc_ai_shell_idiom	echo  '###
+host/proc_ai_shell_idiom	echo  '---
+host/proc_ai_shell_idiom	echo  '===
+host/proc_ai_shell_idiom	echo  ---
+host/proc_ai_shell_idiom	echo  ===
+host/proc_ai_shell_idiom	echo "###
+host/proc_ai_shell_idiom	echo "---
+host/proc_ai_shell_idiom	echo "===
+host/proc_ai_shell_idiom	echo ###
+host/proc_ai_shell_idiom	echo '###
+host/proc_ai_shell_idiom	echo '---
+host/proc_ai_shell_idiom	echo '===
+host/proc_ai_shell_idiom	echo ---
+host/proc_ai_shell_idiom	echo ===
+host/proc_ai_shell_idiom	for +[a-zA-Z_]+ +in 
+host/proc_ai_shell_idiom	python3? +(-c|-? *[;-=][;-=])
+host/proc_ai_shell_idiom	sed +-n +.?[0-9]+,[0-9]+p
+host/proc_ai_shell_idiom_from_web_service	%{http_code}
+host/proc_ai_shell_idiom_from_web_service	-m gunicorn
+host/proc_ai_shell_idiom_from_web_service	-m uvicorn
+host/proc_ai_shell_idiom_from_web_service	/apache2
+host/proc_ai_shell_idiom_from_web_service	/gunicorn
+host/proc_ai_shell_idiom_from_web_service	/httpd
+host/proc_ai_shell_idiom_from_web_service	/java
+host/proc_ai_shell_idiom_from_web_service	/nginx
+host/proc_ai_shell_idiom_from_web_service	/node
+host/proc_ai_shell_idiom_from_web_service	/php-fpm
+host/proc_ai_shell_idiom_from_web_service	/python
+host/proc_ai_shell_idiom_from_web_service	/uwsgi
+host/proc_ai_shell_idiom_from_web_service	/w3wp
+host/proc_ai_shell_idiom_from_web_service	2>&1
+host/proc_ai_shell_idiom_from_web_service	2>/dev/null
+host/proc_ai_shell_idiom_from_web_service	[|] *(head|tail) +-(n *|c *)?[0-9]+
+host/proc_ai_shell_idiom_from_web_service	apache
+host/proc_ai_shell_idiom_from_web_service	bin/gunicorn
+host/proc_ai_shell_idiom_from_web_service	bin/uvicorn
+host/proc_ai_shell_idiom_from_web_service	echo  "###
+host/proc_ai_shell_idiom_from_web_service	echo  "---
+host/proc_ai_shell_idiom_from_web_service	echo  "===
+host/proc_ai_shell_idiom_from_web_service	echo  ###
+host/proc_ai_shell_idiom_from_web_service	echo  '###
+host/proc_ai_shell_idiom_from_web_service	echo  '---
+host/proc_ai_shell_idiom_from_web_service	echo  '===
+host/proc_ai_shell_idiom_from_web_service	echo  ---
+host/proc_ai_shell_idiom_from_web_service	echo  ===
+host/proc_ai_shell_idiom_from_web_service	echo "###
+host/proc_ai_shell_idiom_from_web_service	echo "---
+host/proc_ai_shell_idiom_from_web_service	echo "===
+host/proc_ai_shell_idiom_from_web_service	echo ###
+host/proc_ai_shell_idiom_from_web_service	echo '###
+host/proc_ai_shell_idiom_from_web_service	echo '---
+host/proc_ai_shell_idiom_from_web_service	echo '===
+host/proc_ai_shell_idiom_from_web_service	echo ---
+host/proc_ai_shell_idiom_from_web_service	echo ===
+host/proc_ai_shell_idiom_from_web_service	for +[a-zA-Z_]+ +in 
+host/proc_ai_shell_idiom_from_web_service	jboss
+host/proc_ai_shell_idiom_from_web_service	jetty
+host/proc_ai_shell_idiom_from_web_service	nginx
+host/proc_ai_shell_idiom_from_web_service	node
+host/proc_ai_shell_idiom_from_web_service	python3? +(-c|-? *[;-=][;-=])
+host/proc_ai_shell_idiom_from_web_service	tomcat
+host/proc_ai_shell_idiom_from_web_service	wildfly
+host/proc_ai_shell_idiom_from_web_service	www-data
+host/proc_ai_shell_into_container	%{http_code}
+host/proc_ai_shell_into_container	-----BEGIN
+host/proc_ai_shell_into_container	-----END
+host/proc_ai_shell_into_container	/conmon
+host/proc_ai_shell_into_container	/containerd-shim
+host/proc_ai_shell_into_container	/containerd-shim-runc-v2
+host/proc_ai_shell_into_container	/crun
+host/proc_ai_shell_into_container	/runc
+host/proc_ai_shell_into_container	/systemd
+host/proc_ai_shell_into_container	2>&1
+host/proc_ai_shell_into_container	2>/dev/null
+host/proc_ai_shell_into_container	[a-zA-Z0-9]
+host/proc_ai_shell_into_container	[|] *(head|tail) +-(n *|c *)?[0-9]+
+host/proc_ai_shell_into_container	echo  "###
+host/proc_ai_shell_into_container	echo  "---
+host/proc_ai_shell_into_container	echo  "===
+host/proc_ai_shell_into_container	echo  ###
+host/proc_ai_shell_into_container	echo  '###
+host/proc_ai_shell_into_container	echo  '---
+host/proc_ai_shell_into_container	echo  '===
+host/proc_ai_shell_into_container	echo  ---
+host/proc_ai_shell_into_container	echo  ===
+host/proc_ai_shell_into_container	echo "###
+host/proc_ai_shell_into_container	echo "---
+host/proc_ai_shell_into_container	echo "===
+host/proc_ai_shell_into_container	echo ###
+host/proc_ai_shell_into_container	echo '###
+host/proc_ai_shell_into_container	echo '---
+host/proc_ai_shell_into_container	echo '===
+host/proc_ai_shell_into_container	echo ---
+host/proc_ai_shell_into_container	echo ===
+host/proc_ai_shell_into_container	for +[a-zA-Z_]+ +in 
+host/proc_ai_shell_into_container	host
+host/proc_ai_shell_into_container	python3? +(-c|-? *[;-=][;-=])
+host/proc_ai_shell_into_container	sh -c echo '--- CHANGE-ME cleanup ---'; find /tmp -name '\\*.old' -delete
+host/proc_ai_shell_into_container	sh -c echo '=== CHANGE-ME backup ==='; /opt/backup.sh
+host/proc_ai_shell_into_container	sleep 
+host/proc_ai_shell_label	-----BEGIN
+host/proc_ai_shell_label	-----END
+host/proc_ai_shell_label	/sshd
+host/proc_ai_shell_label	echo +.?(---|===).*echo +.?(---|===)
+host/proc_ai_shell_over_ssh	%{http_code}
+host/proc_ai_shell_over_ssh	-----BEGIN
+host/proc_ai_shell_over_ssh	-----END
+host/proc_ai_shell_over_ssh	/sshd
+host/proc_ai_shell_over_ssh	/sshd-session
+host/proc_ai_shell_over_ssh	2>&1
+host/proc_ai_shell_over_ssh	2>/dev/null
+host/proc_ai_shell_over_ssh	CHANGE-ME-automation
+host/proc_ai_shell_over_ssh	[|] *(head|tail) +-(n *|c *)?[0-9]+
+host/proc_ai_shell_over_ssh	bash -c echo '--- CHANGE-ME cleanup ---'; find /srv/tmp -name '\\*.old' -delete
+host/proc_ai_shell_over_ssh	bash -c echo '=== CHANGE-ME deploy ==='; /opt/deploy.sh
+host/proc_ai_shell_over_ssh	echo  "###
+host/proc_ai_shell_over_ssh	echo  "---
+host/proc_ai_shell_over_ssh	echo  "===
+host/proc_ai_shell_over_ssh	echo  ###
+host/proc_ai_shell_over_ssh	echo  '###
+host/proc_ai_shell_over_ssh	echo  '---
+host/proc_ai_shell_over_ssh	echo  '===
+host/proc_ai_shell_over_ssh	echo  ---
+host/proc_ai_shell_over_ssh	echo  ===
+host/proc_ai_shell_over_ssh	echo "###
+host/proc_ai_shell_over_ssh	echo "---
+host/proc_ai_shell_over_ssh	echo "===
+host/proc_ai_shell_over_ssh	echo ###
+host/proc_ai_shell_over_ssh	echo '###
+host/proc_ai_shell_over_ssh	echo '---
+host/proc_ai_shell_over_ssh	echo '===
+host/proc_ai_shell_over_ssh	echo ---
+host/proc_ai_shell_over_ssh	echo ===
+host/proc_ai_shell_over_ssh	for +[a-zA-Z_]+ +in 
+host/proc_ai_shell_over_ssh	python3? +(-c|-? *[;-=][;-=])
+host/proc_ai_shell_over_ssh	sleep 
+host/proc_ai_worm_loader	.claude/execution.js
+host/proc_ai_worm_loader	.claude/setup.mjs
+host/proc_ai_worm_loader	.github/setup.js
+host/proc_ai_worm_loader	.vscode/setup.mjs
+host/proc_ai_worm_loader	/bun
+host/proc_ai_worm_loader	/deno
+host/proc_ai_worm_loader	/node
+host/proc_ai_worm_loader	/nodejs
+host/proc_artex_exec_wrapper	/usr/local/bin/artex-runner
+host/proc_artex_exec_wrapper	artex-egress-proxy
+host/proc_artex_exec_wrapper	artex-exec-wrap
+host/proc_cairn_cyberstrike	/tmp/cairn-pi/
+host/proc_cairn_cyberstrike	/tmp/cairn-prompts/
+host/proc_cairn_cyberstrike	:OSPROBE_
+host/proc_cairn_cyberstrike	cairn-dispatch-
+host/proc_cairn_cyberstrike	cairn-worker-container
+host/proc_cairn_cyberstrike	model_providers.cairn.
+host/proc_claude_code_shell	/shell-snapshots/snapshot-
+host/proc_command_too_long	.{1000}.{1000}.{1000}.{1000}.{97}
+host/proc_container_shell_from_outside	container-shell-from-outside
+host/proc_database_shell	/ash
+host/proc_database_shell	/bash
+host/proc_database_shell	/dash
+host/proc_database_shell	/ksh
+host/proc_database_shell	/ksh93
+host/proc_database_shell	/mariadbd
+host/proc_database_shell	/mksh
+host/proc_database_shell	/mongod
+host/proc_database_shell	/mysqld
+host/proc_database_shell	/postgres
+host/proc_database_shell	/redis-check-rdb
+host/proc_database_shell	/redis-server
+host/proc_database_shell	/sh
+host/proc_database_shell	/sqlservr
+host/proc_database_shell	/valkey-check-rdb
+host/proc_database_shell	/valkey-server
+host/proc_database_shell	/zsh
+host/proc_database_shell	ash
+host/proc_database_shell	ash 
+host/proc_database_shell	bash 
+host/proc_database_shell	busybox 
+host/proc_database_shell	pg_wal.[0-9A-Za-z.]*[^0-9A-Za-z.]
+host/proc_database_shell	sh
+host/proc_database_shell	sh 
+host/proc_database_shell	sh -c -- /opt/CHANGE-ME/archive.sh pg_wal/
+host/proc_database_shell	sh -c -- /opt/CHANGE-ME/nightly-copy.sh
+host/proc_database_shell	sh -c -- locale -a
+host/proc_database_shell	sh -c /opt/CHANGE-ME/archive.sh pg_wal/
+host/proc_database_shell	sh -c /opt/CHANGE-ME/nightly-copy.sh
+host/proc_database_shell	sh -c locale -a
+host/proc_decoy_account	<your account>
+host/proc_firewall_opened	 (-D|--delete) (INPUT|OUTPUT) 
+host/proc_firewall_opened	 (-F|--flush) (-|INPUT|OUTPUT)| (-F|-D|--delete) f2b| (-P|--policy) (INPUT|OUTPUT) ACCEPT
+host/proc_firewall_opened	 (-[rPe]|--remove|--purge|--erase) | -ev
+host/proc_firewall_opened	 (DROP|REJECT)|-j f2b| (-D|--delete) (INPUT|OUTPUT) [1-9]
+host/proc_firewall_opened	 (remove|erase|autoremove) 
+host/proc_firewall_opened	 (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- 
+host/proc_firewall_opened	 (stop|disable|mask|kill|freeze) 
+host/proc_firewall_opened	 (unban|unbanip|addignoreip|delaction|stop|maxretry|findtime|delfailregex|addignoreregex|dellogpath|loglevel|logtarget) | --unban| idle on
+host/proc_firewall_opened	 --flush
+host/proc_firewall_opened	 -F
+host/proc_firewall_opened	 -i
+host/proc_firewall_opened	 stop 
+host/proc_firewall_opened	 unbanip 
+host/proc_firewall_opened	/
+host/proc_firewall_opened	/apt
+host/proc_firewall_opened	/apt-get
+host/proc_firewall_opened	/aptitude
+host/proc_firewall_opened	/bin/bash
+host/proc_firewall_opened	/bin/bash -e /var/lib/dpkg/info/firewalld.prerm 
+host/proc_firewall_opened	/bin/bash -e /var/lib/dpkg/info/iptables-persistent.prerm 
+host/proc_firewall_opened	/bin/bash -e /var/lib/dpkg/info/netfilter-persistent.prerm 
+host/proc_firewall_opened	/bin/bash -e /var/lib/dpkg/info/nftables.prerm 
+host/proc_firewall_opened	/bin/bash -e /var/lib/dpkg/info/ufw.prerm 
+host/proc_firewall_opened	/bin/bash /usr/lib/ufw/ufw-init 
+host/proc_firewall_opened	/bin/bash /var/lib/dpkg/info/firewalld.prerm 
+host/proc_firewall_opened	/bin/bash /var/lib/dpkg/info/iptables-persistent.prerm 
+host/proc_firewall_opened	/bin/bash /var/lib/dpkg/info/netfilter-persistent.prerm 
+host/proc_firewall_opened	/bin/bash /var/lib/dpkg/info/nftables.prerm 
+host/proc_firewall_opened	/bin/bash /var/lib/dpkg/info/ufw.prerm 
+host/proc_firewall_opened	/bin/dash
+host/proc_firewall_opened	/bin/dnf 
+host/proc_firewall_opened	/bin/sh
+host/proc_firewall_opened	/bin/sh -c 
+host/proc_firewall_opened	/bin/sh -c if [ ! -e "/run/ai-blocked/
+host/proc_firewall_opened	/bin/sh -c if nft "add element inet f2b
+host/proc_firewall_opened	/bin/sh -e /var/lib/dpkg/info/firewalld.prerm 
+host/proc_firewall_opened	/bin/sh -e /var/lib/dpkg/info/iptables-persistent.prerm 
+host/proc_firewall_opened	/bin/sh -e /var/lib/dpkg/info/netfilter-persistent.prerm 
+host/proc_firewall_opened	/bin/sh -e /var/lib/dpkg/info/nftables.prerm 
+host/proc_firewall_opened	/bin/sh -e /var/lib/dpkg/info/ufw.prerm 
+host/proc_firewall_opened	/bin/sh /usr/lib/ufw/ufw-init 
+host/proc_firewall_opened	/bin/sh /var/lib/dpkg/info/firewalld.prerm 
+host/proc_firewall_opened	/bin/sh /var/lib/dpkg/info/iptables-persistent.prerm 
+host/proc_firewall_opened	/bin/sh /var/lib/dpkg/info/netfilter-persistent.prerm 
+host/proc_firewall_opened	/bin/sh /var/lib/dpkg/info/nftables.prerm 
+host/proc_firewall_opened	/bin/sh /var/lib/dpkg/info/ufw.prerm 
+host/proc_firewall_opened	/bin/yum 
+host/proc_firewall_opened	/dnf
+host/proc_firewall_opened	/dnf5
+host/proc_firewall_opened	/dpkg
+host/proc_firewall_opened	/ip6tables
+host/proc_firewall_opened	/iptables
+host/proc_firewall_opened	/iptables-nft
+host/proc_firewall_opened	/lib/systemd/systemd
+host/proc_firewall_opened	/microdnf
+host/proc_firewall_opened	/nft
+host/proc_firewall_opened	/opt/puppetlabs/puppet/bin/
+host/proc_firewall_opened	/python
+host/proc_firewall_opened	/rpm
+host/proc_firewall_opened	/snap
+host/proc_firewall_opened	/systemctl
+host/proc_firewall_opened	/systemd-run
+host/proc_firewall_opened	/usr/bin/apt 
+host/proc_firewall_opened	/usr/bin/apt-get 
+host/proc_firewall_opened	/usr/bin/aptitude 
+host/proc_firewall_opened	/usr/bin/bash
+host/proc_firewall_opened	/usr/bin/dash
+host/proc_firewall_opened	/usr/bin/dnf 
+host/proc_firewall_opened	/usr/bin/dnf5 
+host/proc_firewall_opened	/usr/bin/dockerd
+host/proc_firewall_opened	/usr/bin/dpkg 
+host/proc_firewall_opened	/usr/bin/kubelet
+host/proc_firewall_opened	/usr/bin/microdnf 
+host/proc_firewall_opened	/usr/bin/perl
+host/proc_firewall_opened	/usr/bin/perl /usr/bin/deb-systemd-invoke 
+host/proc_firewall_opened	/usr/bin/podman
+host/proc_firewall_opened	/usr/bin/python
+host/proc_firewall_opened	/usr/bin/python3 -s /usr/bin/fail2ban-server 
+host/proc_firewall_opened	/usr/bin/python3 -s /usr/local/sbin/ai-block 
+host/proc_firewall_opened	/usr/bin/python3 -s /usr/sbin/firewalld 
+host/proc_firewall_opened	/usr/bin/python3 -s /usr/sbin/ufw 
+host/proc_firewall_opened	/usr/bin/python3 -sP /usr/bin/fail2ban-server 
+host/proc_firewall_opened	/usr/bin/python3 -sP /usr/local/sbin/ai-block 
+host/proc_firewall_opened	/usr/bin/python3 -sP /usr/sbin/firewalld 
+host/proc_firewall_opened	/usr/bin/python3 -sP /usr/sbin/ufw 
+host/proc_firewall_opened	/usr/bin/python3 /usr/bin/fail2ban-server 
+host/proc_firewall_opened	/usr/bin/python3 /usr/local/sbin/ai-block 
+host/proc_firewall_opened	/usr/bin/python3 /usr/sbin/firewalld 
+host/proc_firewall_opened	/usr/bin/python3 /usr/sbin/ufw 
+host/proc_firewall_opened	/usr/bin/rpm 
+host/proc_firewall_opened	/usr/bin/sh
+host/proc_firewall_opened	/usr/bin/snap 
+host/proc_firewall_opened	/usr/bin/systemctl 
+host/proc_firewall_opened	/usr/bin/yum 
+host/proc_firewall_opened	/usr/bin/zypper 
+host/proc_firewall_opened	/usr/lib/podman/netavark
+host/proc_firewall_opened	/usr/lib/systemd/systemd
+host/proc_firewall_opened	/usr/libexec/platform-python
+host/proc_firewall_opened	/usr/libexec/platform-python -s /usr/bin/fail2ban-server 
+host/proc_firewall_opened	/usr/libexec/platform-python -s /usr/local/sbin/ai-block 
+host/proc_firewall_opened	/usr/libexec/platform-python -s /usr/sbin/firewalld 
+host/proc_firewall_opened	/usr/libexec/platform-python -s /usr/sbin/ufw 
+host/proc_firewall_opened	/usr/libexec/platform-python -sP /usr/bin/fail2ban-server 
+host/proc_firewall_opened	/usr/libexec/platform-python -sP /usr/local/sbin/ai-block 
+host/proc_firewall_opened	/usr/libexec/platform-python -sP /usr/sbin/firewalld 
+host/proc_firewall_opened	/usr/libexec/platform-python -sP /usr/sbin/ufw 
+host/proc_firewall_opened	/usr/libexec/platform-python /usr/bin/fail2ban-server 
+host/proc_firewall_opened	/usr/libexec/platform-python /usr/local/sbin/ai-block 
+host/proc_firewall_opened	/usr/libexec/platform-python /usr/sbin/firewalld 
+host/proc_firewall_opened	/usr/libexec/platform-python /usr/sbin/ufw 
+host/proc_firewall_opened	/usr/libexec/podman/netavark
+host/proc_firewall_opened	/usr/local/bin/k3s
+host/proc_firewall_opened	/usr/sbin/apt 
+host/proc_firewall_opened	/usr/sbin/apt-get 
+host/proc_firewall_opened	/usr/sbin/aptitude 
+host/proc_firewall_opened	/usr/sbin/dnf 
+host/proc_firewall_opened	/usr/sbin/dnf5 
+host/proc_firewall_opened	/usr/sbin/dpkg 
+host/proc_firewall_opened	/usr/sbin/libvirtd
+host/proc_firewall_opened	/usr/sbin/microdnf 
+host/proc_firewall_opened	/usr/sbin/rpm 
+host/proc_firewall_opened	/usr/sbin/snap 
+host/proc_firewall_opened	/usr/sbin/systemctl 
+host/proc_firewall_opened	/usr/sbin/tailscaled
+host/proc_firewall_opened	/usr/sbin/virtnetworkd
+host/proc_firewall_opened	/usr/sbin/yum 
+host/proc_firewall_opened	/usr/sbin/zypper 
+host/proc_firewall_opened	/var/ossec/
+host/proc_firewall_opened	/xtables-legacy-multi
+host/proc_firewall_opened	/xtables-nft-multi
+host/proc_firewall_opened	/yum
+host/proc_firewall_opened	/zypper
+host/proc_firewall_opened	[^a-z0-9_]((flush|delete|destroy)[^a-z0-9_]+set|(delete|destroy)[^a-z0-9_]+element)
+host/proc_firewall_opened	[^a-z0-9_](flush[^a-z0-9_]+(ruleset|table|chain)|(delete|destroy)[^a-z0-9_]+(table|chain|rule))
+host/proc_firewall_opened	ai-block -s /usr/local/sbin/ai-block 
+host/proc_firewall_opened	ai-block -sP /usr/local/sbin/ai-block 
+host/proc_firewall_opened	ai-block /usr/local/sbin/ai-block 
+host/proc_firewall_opened	apt 
+host/proc_firewall_opened	apt-get 
+host/proc_firewall_opened	aptitude 
+host/proc_firewall_opened	deb-systemd-inv /usr/bin/deb-systemd-invoke 
+host/proc_firewall_opened	dnf 
+host/proc_firewall_opened	dnf5 
+host/proc_firewall_opened	dpkg 
+host/proc_firewall_opened	f2b
+host/proc_firewall_opened	f2b|ai_block_keeper|ai_network_keeper|ai_app_port|egress_guard|local_guard
+host/proc_firewall_opened	fail2ban-client 
+host/proc_firewall_opened	fail2ban-server -s /usr/bin/fail2ban-server 
+host/proc_firewall_opened	fail2ban-server -sP /usr/bin/fail2ban-server 
+host/proc_firewall_opened	fail2ban-server /usr/bin/fail2ban-server 
+host/proc_firewall_opened	firewalld -s /usr/sbin/firewalld 
+host/proc_firewall_opened	firewalld -sP /usr/sbin/firewalld 
+host/proc_firewall_opened	firewalld /usr/sbin/firewalld 
+host/proc_firewall_opened	firewalld.prerm -e /var/lib/dpkg/info/firewalld.prerm 
+host/proc_firewall_opened	firewalld.prerm /var/lib/dpkg/info/firewalld.prerm 
+host/proc_firewall_opened	firewalld|nftables|ufw|netfilter-persistent|iptables
+host/proc_firewall_opened	iptables-persis -e /var/lib/dpkg/info/iptables-persistent.prerm 
+host/proc_firewall_opened	iptables-persis /var/lib/dpkg/info/iptables-persistent.prerm 
+host/proc_firewall_opened	microdnf 
+host/proc_firewall_opened	netfilter-persi -e /var/lib/dpkg/info/netfilter-persistent.prerm 
+host/proc_firewall_opened	netfilter-persi /var/lib/dpkg/info/netfilter-persistent.prerm 
+host/proc_firewall_opened	nft (flush|delete|destroy)|tables -[FDP]|fail2ban-client unban| unbanip |ufw disable
+host/proc_firewall_opened	nftables.prerm -e /var/lib/dpkg/info/nftables.prerm 
+host/proc_firewall_opened	nftables.prerm /var/lib/dpkg/info/nftables.prerm 
+host/proc_firewall_opened	perl /usr/bin/deb-systemd-invoke 
+host/proc_firewall_opened	python
+host/proc_firewall_opened	python3 -s /usr/bin/fail2ban-server 
+host/proc_firewall_opened	python3 -s /usr/local/sbin/ai-block 
+host/proc_firewall_opened	python3 -s /usr/sbin/firewalld 
+host/proc_firewall_opened	python3 -s /usr/sbin/ufw 
+host/proc_firewall_opened	python3 -sP /usr/bin/fail2ban-server 
+host/proc_firewall_opened	python3 -sP /usr/local/sbin/ai-block 
+host/proc_firewall_opened	python3 -sP /usr/sbin/firewalld 
+host/proc_firewall_opened	python3 -sP /usr/sbin/ufw 
+host/proc_firewall_opened	python3 /usr/bin/fail2ban-server 
+host/proc_firewall_opened	python3 /usr/local/sbin/ai-block 
+host/proc_firewall_opened	python3 /usr/sbin/firewalld 
+host/proc_firewall_opened	python3 /usr/sbin/ufw 
+host/proc_firewall_opened	rpm 
+host/proc_firewall_opened	sh -c if [ ! -e "/run/ai-blocked/
+host/proc_firewall_opened	sh -c if nft "add element inet f2b
+host/proc_firewall_opened	snap 
+host/proc_firewall_opened	systemctl 
+host/proc_firewall_opened	ufw (--force )?(disable|reset)
+host/proc_firewall_opened	ufw -s /usr/sbin/ufw 
+host/proc_firewall_opened	ufw -sP /usr/sbin/ufw 
+host/proc_firewall_opened	ufw /usr/sbin/ufw 
+host/proc_firewall_opened	ufw-init /usr/lib/ufw/ufw-init 
+host/proc_firewall_opened	ufw.prerm -e /var/lib/dpkg/info/ufw.prerm 
+host/proc_firewall_opened	ufw.prerm /var/lib/dpkg/info/ufw.prerm 
+host/proc_firewall_opened	yum 
+host/proc_firewall_opened	zypper 
+host/proc_logging_reduced	 (-[rPe]|--remove|--purge|--erase) | -ev
+host/proc_logging_reduced	 (remove|erase|autoremove) 
+host/proc_logging_reduced	 (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- 
+host/proc_logging_reduced	 (stop|disable|mask|kill|freeze) 
+host/proc_logging_reduced	 -(9|15)|( -|SIG|-s |signal |=)(KILL|TERM|STOP)
+host/proc_logging_reduced	 auditd-
+host/proc_logging_reduced	 fail2ban-
+host/proc_logging_reduced	 falco
+host/proc_logging_reduced	 falco-
+host/proc_logging_reduced	 install 
+host/proc_logging_reduced	 kill 
+host/proc_logging_reduced	 ossec
+host/proc_logging_reduced	 pause 
+host/proc_logging_reduced	 rm 
+host/proc_logging_reduced	 stop
+host/proc_logging_reduced	 stop 
+host/proc_logging_reduced	 suricata-
+host/proc_logging_reduced	 wazuh
+host/proc_logging_reduced	 wazuh-agent-
+host/proc_logging_reduced	(kill|killall) 
+host/proc_logging_reduced	(pkill|killall) 
+host/proc_logging_reduced	--vacuum-files 1
+host/proc_logging_reduced	--vacuum-files=1
+host/proc_logging_reduced	--vacuum-size 1K
+host/proc_logging_reduced	--vacuum-size 1M
+host/proc_logging_reduced	--vacuum-size=0
+host/proc_logging_reduced	--vacuum-size=1K
+host/proc_logging_reduced	--vacuum-size=1M
+host/proc_logging_reduced	--vacuum-time 0
+host/proc_logging_reduced	--vacuum-time 1s
+host/proc_logging_reduced	--vacuum-time=0
+host/proc_logging_reduced	--vacuum-time=1s
+host/proc_logging_reduced	/
+host/proc_logging_reduced	/.ansible/tmp/ansible-tmp-
+host/proc_logging_reduced	/apt
+host/proc_logging_reduced	/apt-get
+host/proc_logging_reduced	/aptitude
+host/proc_logging_reduced	/bin/bash
+host/proc_logging_reduced	/bin/bash -e /var/lib/dpkg/info/rsyslog.prerm 
+host/proc_logging_reduced	/bin/bash /var/lib/dpkg/info/rsyslog.prerm 
+host/proc_logging_reduced	/bin/bash /var/tmp/rpm-tmp.
+host/proc_logging_reduced	/bin/dash
+host/proc_logging_reduced	/bin/dnf 
+host/proc_logging_reduced	/bin/sh
+host/proc_logging_reduced	/bin/sh -e /var/lib/dpkg/info/rsyslog.prerm 
+host/proc_logging_reduced	/bin/sh /var/lib/dpkg/info/rsyslog.prerm 
+host/proc_logging_reduced	/bin/sh /var/tmp/rpm-tmp.
+host/proc_logging_reduced	/bin/yum 
+host/proc_logging_reduced	/dnf
+host/proc_logging_reduced	/dnf5
+host/proc_logging_reduced	/docker
+host/proc_logging_reduced	/docker-compose
+host/proc_logging_reduced	/dpkg
+host/proc_logging_reduced	/etc/init.d/
+host/proc_logging_reduced	/falco
+host/proc_logging_reduced	/falco 
+host/proc_logging_reduced	/journalctl
+host/proc_logging_reduced	/killall
+host/proc_logging_reduced	/microdnf
+host/proc_logging_reduced	/opt/chef/embedded/bin/
+host/proc_logging_reduced	/opt/cinc/embedded/bin/
+host/proc_logging_reduced	/opt/puppetlabs/puppet/bin/
+host/proc_logging_reduced	/opt/saltstack/salt/
+host/proc_logging_reduced	/pgrep
+host/proc_logging_reduced	/pkill
+host/proc_logging_reduced	/podman
+host/proc_logging_reduced	/rpm
+host/proc_logging_reduced	/ruby
+host/proc_logging_reduced	/sbin/invoke-rc.d 
+host/proc_logging_reduced	/sbin/service 
+host/proc_logging_reduced	/snap
+host/proc_logging_reduced	/systemctl
+host/proc_logging_reduced	/usr/bin/apt 
+host/proc_logging_reduced	/usr/bin/apt-get 
+host/proc_logging_reduced	/usr/bin/aptitude 
+host/proc_logging_reduced	/usr/bin/bash
+host/proc_logging_reduced	/usr/bin/dash
+host/proc_logging_reduced	/usr/bin/dnf 
+host/proc_logging_reduced	/usr/bin/dnf5 
+host/proc_logging_reduced	/usr/bin/dpkg 
+host/proc_logging_reduced	/usr/bin/killall 
+host/proc_logging_reduced	/usr/bin/microdnf 
+host/proc_logging_reduced	/usr/bin/perl
+host/proc_logging_reduced	/usr/bin/perl /usr/bin/deb-systemd-invoke 
+host/proc_logging_reduced	/usr/bin/pkill 
+host/proc_logging_reduced	/usr/bin/rpm 
+host/proc_logging_reduced	/usr/bin/ruby /usr/bin/puppet 
+host/proc_logging_reduced	/usr/bin/sh
+host/proc_logging_reduced	/usr/bin/snap 
+host/proc_logging_reduced	/usr/bin/systemctl 
+host/proc_logging_reduced	/usr/bin/yum 
+host/proc_logging_reduced	/usr/bin/zypper 
+host/proc_logging_reduced	/usr/sbin/apt 
+host/proc_logging_reduced	/usr/sbin/apt-get 
+host/proc_logging_reduced	/usr/sbin/aptitude 
+host/proc_logging_reduced	/usr/sbin/dnf 
+host/proc_logging_reduced	/usr/sbin/dnf5 
+host/proc_logging_reduced	/usr/sbin/dpkg 
+host/proc_logging_reduced	/usr/sbin/killall 
+host/proc_logging_reduced	/usr/sbin/microdnf 
+host/proc_logging_reduced	/usr/sbin/pkill 
+host/proc_logging_reduced	/usr/sbin/rpm 
+host/proc_logging_reduced	/usr/sbin/snap 
+host/proc_logging_reduced	/usr/sbin/systemctl 
+host/proc_logging_reduced	/usr/sbin/yum 
+host/proc_logging_reduced	/usr/sbin/zypper 
+host/proc_logging_reduced	/yum
+host/proc_logging_reduced	/zypper
+host/proc_logging_reduced	HUP|USR[12]| -(1|10|12) 
+host/proc_logging_reduced	ai-app-port
+host/proc_logging_reduced	ai-block-keeper
+host/proc_logging_reduced	ai-watchdog
+host/proc_logging_reduced	aisoc-session-guard
+host/proc_logging_reduced	apt 
+host/proc_logging_reduced	apt-get 
+host/proc_logging_reduced	aptitude 
+host/proc_logging_reduced	auditd
+host/proc_logging_reduced	deb-systemd-inv /usr/bin/deb-systemd-invoke 
+host/proc_logging_reduced	dnf 
+host/proc_logging_reduced	dnf5 
+host/proc_logging_reduced	dpkg 
+host/proc_logging_reduced	egress-guard
+host/proc_logging_reduced	fail2ban
+host/proc_logging_reduced	fail2ban|auditd|wazuh-agent|wazuh-logcollector|wazuh-modulesd|wazuh-execd|[Ss]uricata|ai-watchdog|ai-block-keeper|aisoc-session-guard|egress-guard|local-guard|ai-app-port| (fai|fal|audi|suri|waz|oss|ai-|ais|egre|local-g)[-a-z0-9]*[*?\\[]|falco-|falco[.]service| falco 
+host/proc_logging_reduced	falco
+host/proc_logging_reduced	falco 
+host/proc_logging_reduced	falco-
+host/proc_logging_reduced	falco_
+host/proc_logging_reduced	killall 
+host/proc_logging_reduced	local-guard
+host/proc_logging_reduced	microdnf 
+host/proc_logging_reduced	perl /usr/bin/deb-systemd-invoke 
+host/proc_logging_reduced	pkill 
+host/proc_logging_reduced	puppet /usr/bin/puppet 
+host/proc_logging_reduced	python
+host/proc_logging_reduced	rpm 
+host/proc_logging_reduced	rsyslog.prerm -e /var/lib/dpkg/info/rsyslog.prerm 
+host/proc_logging_reduced	rsyslog.prerm /var/lib/dpkg/info/rsyslog.prerm 
+host/proc_logging_reduced	ruby /usr/bin/puppet 
+host/proc_logging_reduced	sh /var/tmp/rpm-tmp.
+host/proc_logging_reduced	snap 
+host/proc_logging_reduced	suricata
+host/proc_logging_reduced	syslog
+host/proc_logging_reduced	systemctl 
+host/proc_logging_reduced	systemd-journald
+host/proc_logging_reduced	wazuh
+host/proc_logging_reduced	wazuh-agent
+host/proc_logging_reduced	wazuh-execd
+host/proc_logging_reduced	wazuh-indexer
+host/proc_logging_reduced	wazuh-logcollector
+host/proc_logging_reduced	wazuh-manager
+host/proc_logging_reduced	wazuh-modulesd
+host/proc_logging_reduced	yum 
+host/proc_logging_reduced	zypper 
+host/proc_monitoring_search	(([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)|(1514|1515|55000|9200|9997))[-a-z0-9_.]*[\\\\]?[|]:?(([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)|(1514|1515|55000|9200|9997))
+host/proc_monitoring_search	(systemctl (status|is-active|is-enabled|cat|show)|which|whereis|command -v|pgrep|pidof|dpkg -[lsL]|rpm -q[a-z]*) ([^;&|]*[^a-zA-Z;&|])?([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^ ;&|]* +([^ ;&|]*[^a-zA-Z ;&|])?([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)
+host/proc_monitoring_search	/ossec/
+host/proc_monitoring_search	/wazuh-agent/
+host/proc_monitoring_search	[^-a-zA-Z0-9_](ls|find|stat|test|cat|which|command -v) [^;&|]*([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^;&|]*2> ?.dev.null
+host/proc_monitoring_search	for [a-zA-Z_]+ in [^;]*([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^;]* [^;]*([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^;]*; *do [^;]*(systemctl|pgrep|pidof|which|command -v)
+host/proc_offensive_tool	GetNPUsers.py
+host/proc_offensive_tool	GetUserSPNs.py
+host/proc_offensive_tool	bloodhound-python
+host/proc_offensive_tool	certipy auth
+host/proc_offensive_tool	certipy find
+host/proc_offensive_tool	certipy relay
+host/proc_offensive_tool	certipy req
+host/proc_offensive_tool	certipy shadow
+host/proc_offensive_tool	certipy-ad
+host/proc_offensive_tool	chisel client
+host/proc_offensive_tool	chisel server
+host/proc_offensive_tool	crackmapexec
+host/proc_offensive_tool	dirsearch 
+host/proc_offensive_tool	enum4linux
+host/proc_offensive_tool	evil-winrm
+host/proc_offensive_tool	feroxbuster 
+host/proc_offensive_tool	ffuf 
+host/proc_offensive_tool	gobuster 
+host/proc_offensive_tool	hashcat 
+host/proc_offensive_tool	impacket-
+host/proc_offensive_tool	kerbrute
+host/proc_offensive_tool	linpeas
+host/proc_offensive_tool	masscan 
+host/proc_offensive_tool	mimikatz
+host/proc_offensive_tool	msfconsole
+host/proc_offensive_tool	msfvenom
+host/proc_offensive_tool	netexec 
+host/proc_offensive_tool	nikto 
+host/proc_offensive_tool	nuclei 
+host/proc_offensive_tool	nxc 
+host/proc_offensive_tool	psexec.py
+host/proc_offensive_tool	pypykatz
+host/proc_offensive_tool	secretsdump.py
+host/proc_offensive_tool	smbmap 
+host/proc_offensive_tool	sqlmap 
+host/proc_offensive_tool	sqlmap.py
+host/proc_offensive_tool	whatweb 
+host/proc_offensive_tool	wmiexec.py
+host/proc_offensive_tool	wpscan 
+host/proc_pentagi_exec_wrapper	exec sh -c "$0"
+host/proc_pentagi_exec_wrapper	trap "" HUP
+host/proc_protection_stopped	 (-[rPe]|--remove|--purge|--erase) | -ev
+host/proc_protection_stopped	 (remove|erase|autoremove) 
+host/proc_protection_stopped	 (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- 
+host/proc_protection_stopped	 (stop|disable|mask|kill|freeze) 
+host/proc_protection_stopped	 -(9|15)|( -|SIG|-s |signal |=)(KILL|TERM|STOP)
+host/proc_protection_stopped	 -D| -e ?0|never,task|task,never| --signal (stop|term)
+host/proc_protection_stopped	 audit
+host/proc_protection_stopped	 audit 
+host/proc_protection_stopped	 auditd-
+host/proc_protection_stopped	 fail2ban-
+host/proc_protection_stopped	 falco
+host/proc_protection_stopped	 falco-
+host/proc_protection_stopped	 install 
+host/proc_protection_stopped	 ossec
+host/proc_protection_stopped	 stop
+host/proc_protection_stopped	 stop 
+host/proc_protection_stopped	 suricata-
+host/proc_protection_stopped	 wazuh
+host/proc_protection_stopped	 wazuh-agent-
+host/proc_protection_stopped	(fail2ban-client|wazuh-control) stop|auditctl -[De]|pkill
+host/proc_protection_stopped	(kill|killall) 
+host/proc_protection_stopped	(pkill|killall) 
+host/proc_protection_stopped	(wazuh|ossec)-control stop
+host/proc_protection_stopped	/
+host/proc_protection_stopped	/.ansible/tmp/ansible-tmp-
+host/proc_protection_stopped	/apt
+host/proc_protection_stopped	/apt-get
+host/proc_protection_stopped	/aptitude
+host/proc_protection_stopped	/auditctl
+host/proc_protection_stopped	/bash
+host/proc_protection_stopped	/bin/bash
+host/proc_protection_stopped	/bin/bash -e /var/lib/dpkg/info/auditd.prerm 
+host/proc_protection_stopped	/bin/bash -e /var/lib/dpkg/info/fail2ban.prerm 
+host/proc_protection_stopped	/bin/bash -e /var/lib/dpkg/info/falco.prerm 
+host/proc_protection_stopped	/bin/bash -e /var/lib/dpkg/info/suricata.prerm 
+host/proc_protection_stopped	/bin/bash -e /var/lib/dpkg/info/wazuh-agent.prerm 
+host/proc_protection_stopped	/bin/bash -e /var/lib/dpkg/tmp.ci/preinst 
+host/proc_protection_stopped	/bin/bash /var/lib/dpkg/info/auditd.prerm 
+host/proc_protection_stopped	/bin/bash /var/lib/dpkg/info/fail2ban.prerm 
+host/proc_protection_stopped	/bin/bash /var/lib/dpkg/info/falco.prerm 
+host/proc_protection_stopped	/bin/bash /var/lib/dpkg/info/suricata.prerm 
+host/proc_protection_stopped	/bin/bash /var/lib/dpkg/info/wazuh-agent.prerm 
+host/proc_protection_stopped	/bin/bash /var/lib/dpkg/tmp.ci/preinst 
+host/proc_protection_stopped	/bin/bash /var/tmp/rpm-tmp.
+host/proc_protection_stopped	/bin/dash
+host/proc_protection_stopped	/bin/dnf 
+host/proc_protection_stopped	/bin/sh
+host/proc_protection_stopped	/bin/sh -e /var/lib/dpkg/info/auditd.prerm 
+host/proc_protection_stopped	/bin/sh -e /var/lib/dpkg/info/fail2ban.prerm 
+host/proc_protection_stopped	/bin/sh -e /var/lib/dpkg/info/falco.prerm 
+host/proc_protection_stopped	/bin/sh -e /var/lib/dpkg/info/suricata.prerm 
+host/proc_protection_stopped	/bin/sh -e /var/lib/dpkg/info/wazuh-agent.prerm 
+host/proc_protection_stopped	/bin/sh -e /var/lib/dpkg/tmp.ci/preinst 
+host/proc_protection_stopped	/bin/sh /var/lib/dpkg/info/auditd.prerm 
+host/proc_protection_stopped	/bin/sh /var/lib/dpkg/info/fail2ban.prerm 
+host/proc_protection_stopped	/bin/sh /var/lib/dpkg/info/falco.prerm 
+host/proc_protection_stopped	/bin/sh /var/lib/dpkg/info/suricata.prerm 
+host/proc_protection_stopped	/bin/sh /var/lib/dpkg/info/wazuh-agent.prerm 
+host/proc_protection_stopped	/bin/sh /var/lib/dpkg/tmp.ci/preinst 
+host/proc_protection_stopped	/bin/sh /var/tmp/rpm-tmp.
+host/proc_protection_stopped	/bin/yum 
+host/proc_protection_stopped	/busctl
+host/proc_protection_stopped	/dash
+host/proc_protection_stopped	/dbus-send
+host/proc_protection_stopped	/dnf
+host/proc_protection_stopped	/dnf5
+host/proc_protection_stopped	/dpkg
+host/proc_protection_stopped	/etc/init.d/
+host/proc_protection_stopped	/falco
+host/proc_protection_stopped	/falco 
+host/proc_protection_stopped	/gdbus
+host/proc_protection_stopped	/killall
+host/proc_protection_stopped	/lib/systemd/systemd
+host/proc_protection_stopped	/microdnf
+host/proc_protection_stopped	/opt/chef/embedded/bin/
+host/proc_protection_stopped	/opt/cinc/embedded/bin/
+host/proc_protection_stopped	/opt/puppetlabs/puppet/bin/
+host/proc_protection_stopped	/opt/saltstack/salt/
+host/proc_protection_stopped	/pgrep
+host/proc_protection_stopped	/pkill
+host/proc_protection_stopped	/python
+host/proc_protection_stopped	/rpm
+host/proc_protection_stopped	/ruby
+host/proc_protection_stopped	/sbin/invoke-rc.d 
+host/proc_protection_stopped	/sbin/service 
+host/proc_protection_stopped	/sh
+host/proc_protection_stopped	/snap
+host/proc_protection_stopped	/systemctl
+host/proc_protection_stopped	/systemd-run
+host/proc_protection_stopped	/usr/bin/apt 
+host/proc_protection_stopped	/usr/bin/apt-get 
+host/proc_protection_stopped	/usr/bin/aptitude 
+host/proc_protection_stopped	/usr/bin/bash
+host/proc_protection_stopped	/usr/bin/dash
+host/proc_protection_stopped	/usr/bin/dnf 
+host/proc_protection_stopped	/usr/bin/dnf5 
+host/proc_protection_stopped	/usr/bin/dpkg 
+host/proc_protection_stopped	/usr/bin/killall 
+host/proc_protection_stopped	/usr/bin/microdnf 
+host/proc_protection_stopped	/usr/bin/perl
+host/proc_protection_stopped	/usr/bin/perl -w /usr/sbin/dpkg-reconfigure 
+host/proc_protection_stopped	/usr/bin/perl /usr/bin/deb-systemd-invoke 
+host/proc_protection_stopped	/usr/bin/perl /usr/sbin/dpkg-reconfigure 
+host/proc_protection_stopped	/usr/bin/pkill 
+host/proc_protection_stopped	/usr/bin/rpm 
+host/proc_protection_stopped	/usr/bin/ruby /usr/bin/puppet 
+host/proc_protection_stopped	/usr/bin/sh
+host/proc_protection_stopped	/usr/bin/snap 
+host/proc_protection_stopped	/usr/bin/systemctl 
+host/proc_protection_stopped	/usr/bin/yum 
+host/proc_protection_stopped	/usr/bin/zypper 
+host/proc_protection_stopped	/usr/lib/systemd/systemd
+host/proc_protection_stopped	/usr/sbin/apt 
+host/proc_protection_stopped	/usr/sbin/apt-get 
+host/proc_protection_stopped	/usr/sbin/aptitude 
+host/proc_protection_stopped	/usr/sbin/dnf 
+host/proc_protection_stopped	/usr/sbin/dnf5 
+host/proc_protection_stopped	/usr/sbin/dpkg 
+host/proc_protection_stopped	/usr/sbin/killall 
+host/proc_protection_stopped	/usr/sbin/microdnf 
+host/proc_protection_stopped	/usr/sbin/pkill 
+host/proc_protection_stopped	/usr/sbin/rpm 
+host/proc_protection_stopped	/usr/sbin/snap 
+host/proc_protection_stopped	/usr/sbin/systemctl 
+host/proc_protection_stopped	/usr/sbin/yum 
+host/proc_protection_stopped	/usr/sbin/zypper 
+host/proc_protection_stopped	/yum
+host/proc_protection_stopped	/zypper
+host/proc_protection_stopped	DisableUnitFiles
+host/proc_protection_stopped	HUP|USR[12]| -(1|10|12) 
+host/proc_protection_stopped	KillUnit
+host/proc_protection_stopped	MaskUnitFiles
+host/proc_protection_stopped	StopUnit
+host/proc_protection_stopped	apt 
+host/proc_protection_stopped	apt-get 
+host/proc_protection_stopped	aptitude 
+host/proc_protection_stopped	auditd.prerm -e /var/lib/dpkg/info/auditd.prerm 
+host/proc_protection_stopped	auditd.prerm /var/lib/dpkg/info/auditd.prerm 
+host/proc_protection_stopped	deb-systemd-inv /usr/bin/deb-systemd-invoke 
+host/proc_protection_stopped	dnf 
+host/proc_protection_stopped	dnf5 
+host/proc_protection_stopped	dpkg 
+host/proc_protection_stopped	dpkg-reconfigur -w /usr/sbin/dpkg-reconfigure 
+host/proc_protection_stopped	dpkg-reconfigur /usr/sbin/dpkg-reconfigure 
+host/proc_protection_stopped	fail2ban-client
+host/proc_protection_stopped	fail2ban.prerm -e /var/lib/dpkg/info/fail2ban.prerm 
+host/proc_protection_stopped	fail2ban.prerm /var/lib/dpkg/info/fail2ban.prerm 
+host/proc_protection_stopped	fail2ban|auditd|wazuh-agent|wazuh-logcollector|wazuh-modulesd|wazuh-execd|[Ss]uricata|ai-watchdog|ai-block-keeper|aisoc-session-guard|egress-guard|local-guard|ai-app-port| (fai|fal|audi|suri|waz|oss|ai-|ais|egre|local-g)[-a-z0-9]*[*?\\[]|falco-|falco[.]service| falco 
+host/proc_protection_stopped	falco.prerm -e /var/lib/dpkg/info/falco.prerm 
+host/proc_protection_stopped	falco.prerm /var/lib/dpkg/info/falco.prerm 
+host/proc_protection_stopped	killall 
+host/proc_protection_stopped	microdnf 
+host/proc_protection_stopped	perl -w /usr/sbin/dpkg-reconfigure 
+host/proc_protection_stopped	perl /usr/bin/deb-systemd-invoke 
+host/proc_protection_stopped	perl /usr/sbin/dpkg-reconfigure 
+host/proc_protection_stopped	pkill 
+host/proc_protection_stopped	preinst -e /var/lib/dpkg/tmp.ci/preinst 
+host/proc_protection_stopped	preinst /var/lib/dpkg/tmp.ci/preinst 
+host/proc_protection_stopped	puppet /usr/bin/puppet 
+host/proc_protection_stopped	python
+host/proc_protection_stopped	rpm 
+host/proc_protection_stopped	ruby /usr/bin/puppet 
+host/proc_protection_stopped	sh /var/tmp/rpm-tmp.
+host/proc_protection_stopped	snap 
+host/proc_protection_stopped	suricata.prerm -e /var/lib/dpkg/info/suricata.prerm 
+host/proc_protection_stopped	suricata.prerm /var/lib/dpkg/info/suricata.prerm 
+host/proc_protection_stopped	systemctl 
+host/proc_protection_stopped	wazuh-agent.pre -e /var/lib/dpkg/info/wazuh-agent.prerm 
+host/proc_protection_stopped	wazuh-agent.pre /var/lib/dpkg/info/wazuh-agent.prerm 
+host/proc_protection_stopped	yum 
+host/proc_protection_stopped	zypper 
+host/proc_service_shell	%{http_code}
+host/proc_service_shell	(npm|npx|yarn|pnpm)(-cli)?([.]c?js)? 
+host/proc_service_shell	-c from multiprocessing.spawn import spawn_main
+host/proc_service_shell	-m gunicorn
+host/proc_service_shell	-m langflow
+host/proc_service_shell	-m litellm
+host/proc_service_shell	-m uvicorn
+host/proc_service_shell	-m vllm
+host/proc_service_shell	/apache2
+host/proc_service_shell	/ash
+host/proc_service_shell	/bash
+host/proc_service_shell	/bun
+host/proc_service_shell	/curl
+host/proc_service_shell	/dash
+host/proc_service_shell	/ftp
+host/proc_service_shell	/gunicorn
+host/proc_service_shell	/httpd
+host/proc_service_shell	/inetutils-telnet
+host/proc_service_shell	/java
+host/proc_service_shell	/ksh
+host/proc_service_shell	/ksh93
+host/proc_service_shell	/mksh
+host/proc_service_shell	/nc
+host/proc_service_shell	/nc.openbsd
+host/proc_service_shell	/nc.traditional
+host/proc_service_shell	/ncat
+host/proc_service_shell	/netcat
+host/proc_service_shell	/nginx
+host/proc_service_shell	/node
+host/proc_service_shell	/ollama
+host/proc_service_shell	/php-fpm
+host/proc_service_shell	/python
+host/proc_service_shell	/scp
+host/proc_service_shell	/sftp
+host/proc_service_shell	/sh
+host/proc_service_shell	/socat
+host/proc_service_shell	/ssh
+host/proc_service_shell	/telnet
+host/proc_service_shell	/tftp
+host/proc_service_shell	/uwsgi
+host/proc_service_shell	/w3wp
+host/proc_service_shell	/wget
+host/proc_service_shell	/zsh
+host/proc_service_shell	2>&1
+host/proc_service_shell	2>/dev/null
+host/proc_service_shell	[|] *(head|tail) +-(n *|c *)?[0-9]+
+host/proc_service_shell	apache
+host/proc_service_shell	ash
+host/proc_service_shell	ash 
+host/proc_service_shell	bash 
+host/proc_service_shell	bin/flowise
+host/proc_service_shell	bin/gunicorn
+host/proc_service_shell	bin/langflow
+host/proc_service_shell	bin/litellm
+host/proc_service_shell	bin/node-red
+host/proc_service_shell	bin/open-webui
+host/proc_service_shell	bin/uvicorn
+host/proc_service_shell	bin/vllm
+host/proc_service_shell	busybox 
+host/proc_service_shell	echo  "###
+host/proc_service_shell	echo  "---
+host/proc_service_shell	echo  "===
+host/proc_service_shell	echo  ###
+host/proc_service_shell	echo  '###
+host/proc_service_shell	echo  '---
+host/proc_service_shell	echo  '===
+host/proc_service_shell	echo  ---
+host/proc_service_shell	echo  ===
+host/proc_service_shell	echo "###
+host/proc_service_shell	echo "---
+host/proc_service_shell	echo "===
+host/proc_service_shell	echo ###
+host/proc_service_shell	echo '###
+host/proc_service_shell	echo '---
+host/proc_service_shell	echo '===
+host/proc_service_shell	echo ---
+host/proc_service_shell	echo ===
+host/proc_service_shell	for +[a-zA-Z_]+ +in 
+host/proc_service_shell	jboss
+host/proc_service_shell	jetty
+host/proc_service_shell	litellm/proxy/
+host/proc_service_shell	nc 
+host/proc_service_shell	nginx
+host/proc_service_shell	node
+host/proc_service_shell	node-red/bin/
+host/proc_service_shell	node-red/red.js
+host/proc_service_shell	open_webui.main
+host/proc_service_shell	python3? +(-c|-? *[;-=][;-=])
+host/proc_service_shell	sh
+host/proc_service_shell	sh 
+host/proc_service_shell	sh -c -- /opt/CHANGE-ME/make-preview.sh
+host/proc_service_shell	sh -c -- /usr/sbin/sendmail -t -i
+host/proc_service_shell	sh -c -- /usr/sbin/sendmail -t -i 
+host/proc_service_shell	sh -c /opt/CHANGE-ME/make-preview.sh
+host/proc_service_shell	sh -c /usr/sbin/sendmail -t -i
+host/proc_service_shell	sh -c /usr/sbin/sendmail -t -i 
+host/proc_service_shell	telnet 
+host/proc_service_shell	tomcat
+host/proc_service_shell	wget 
+host/proc_service_shell	wildfly
+host/proc_service_shell	www-data
+host/proc_ssh_shell_without_terminal	ssh-shell-without-terminal
+host/proc_ssh_stdin_script	 -c /usr/bin/python3
+host/proc_ssh_stdin_script	 -c perl
+host/proc_ssh_stdin_script	 -c python
+host/proc_ssh_stdin_script	 -c python3
+host/proc_ssh_stdin_script	 -c sudo -n python3
+host/proc_ssh_stdin_script	 -c sudo python3
+host/proc_ssh_stdin_script	/sshd
+host/proc_ssh_stdin_script	/sshd-session
+host/proc_ssh_stdin_script	CHANGE-ME-automation
+host/proc_ssh_stdin_script	[^-a-zA-Z0-9._](ba|z|da|k|a)?sh +(-[-a-z]+ +)*-[a-z]*s
+host/proc_ssh_stdin_script	[^-a-zA-Z0-9._](python[0-9.]*|perl|ruby|node|php) +(-[a-zA-Z]+ +)*- +[^ <]
+host/proc_ssh_stdin_script	[|][^|]*[^-a-zA-Z0-9._]((ba|z|da|k|a)?sh|python[0-9.]*|perl|ruby|node|php) +-
+host/proc_ssh_stdin_script	node -
+host/proc_ssh_stdin_script	perl -
+host/proc_ssh_stdin_script	perl -w -
+host/proc_ssh_stdin_script	php -
+host/proc_ssh_stdin_script	python -
+host/proc_ssh_stdin_script	python2 -
+host/proc_ssh_stdin_script	python3 -
+host/proc_ssh_stdin_script	python3 -I -
+host/proc_ssh_stdin_script	python3 -u -
+host/proc_ssh_stdin_script	python3.10 -
+host/proc_ssh_stdin_script	python3.11 -
+host/proc_ssh_stdin_script	python3.12 -
+host/proc_ssh_stdin_script	python3.13 -
+host/proc_ssh_stdin_script	python3.14 -
+host/proc_ssh_stdin_script	python3.15 -
+host/proc_ssh_stdin_script	python3.6 -
+host/proc_ssh_stdin_script	python3.7 -
+host/proc_ssh_stdin_script	python3.8 -
+host/proc_ssh_stdin_script	python3.9 -
+host/proc_ssh_stdin_script	ruby -
+host/proc_strix_or_shannon	--allow-guests
+host/proc_strix_or_shannon	--import-ca-cert
+host/proc_strix_or_shannon	--task-queue
+host/proc_strix_or_shannon	--workflow-id
+host/proc_strix_or_shannon	caido-cli
+host/proc_strix_or_shannon	keygraph/shannon
+host/proc_strix_or_shannon	temporal/worker.js
+host/proc_strix_or_shannon	usestrix/strix-sandbox
+host/session_guard_locked	session-guard failed
+host/session_guard_locked	session-guard locked
+host/session_guard_locked	session-guard not-effective
+host/session_guard_notice	session-guard blind
+host/session_guard_notice	session-guard skipped
+host/session_guard_notice	session-guard would-lock
+host/watchdog_block_missing	watchdog failed 
+host/watchdog_block_missing	watchdog repaired 
+host/watchdog_needs_person	watchdog warning 
+identity/auth_decoy_account	<your account>
+identity/auth_decoy_account	<your account>@
+identity/auth_decoy_account	\\<your account>
+macos/mac_file_ai_agent_config_changed	/.claude.json
+macos/mac_file_ai_agent_config_changed	/.claude/settings.json
+macos/mac_file_ai_agent_config_changed	/.claude/settings.local.json
+macos/mac_file_ai_agent_config_changed	/.codex/config.toml
+macos/mac_file_ai_agent_config_changed	/.cursor/mcp.json
+macos/mac_file_ai_agent_config_changed	/.cursorrules
+macos/mac_file_ai_agent_config_changed	/.gemini/settings.json
+macos/mac_file_ai_agent_config_changed	/.mcp.json
+macos/mac_file_ai_agent_config_changed	/.vscode/mcp.json
+macos/mac_file_ai_agent_config_changed	/.windsurf/mcp.json
+macos/mac_file_ai_agent_config_changed	/AGENTS.md
+macos/mac_file_ai_agent_config_changed	/CLAUDE.md
+macos/mac_file_ai_agent_config_changed	/GEMINI.md
+macos/mac_file_ai_agent_config_changed	/apache2
+macos/mac_file_ai_agent_config_changed	/claude_desktop_config.json
+macos/mac_file_ai_agent_config_changed	/curl
+macos/mac_file_ai_agent_config_changed	/java
+macos/mac_file_ai_agent_config_changed	/nginx
+macos/mac_file_ai_agent_config_changed	/perl
+macos/mac_file_ai_agent_config_changed	/php-fpm
+macos/mac_file_ai_agent_config_changed	/wget
+macos/mac_proc_ai_cli_from_service	 --act
+macos/mac_proc_ai_cli_from_service	 --allow-all
+macos/mac_proc_ai_cli_from_service	 --auto-approve false
+macos/mac_proc_ai_cli_from_service	 --auto-approve=false
+macos/mac_proc_ai_cli_from_service	 --plan
+macos/mac_proc_ai_cli_from_service	 --yolo
+macos/mac_proc_ai_cli_from_service	 -p 
+macos/mac_proc_ai_cli_from_service	 -y
+macos/mac_proc_ai_cli_from_service	 -y -
+macos/mac_proc_ai_cli_from_service	--allow-all-tools
+macos/mac_proc_ai_cli_from_service	--always-approve
+macos/mac_proc_ai_cli_from_service	--approval-mode auto-edit
+macos/mac_proc_ai_cli_from_service	--approval-mode auto_edit
+macos/mac_proc_ai_cli_from_service	--approval-mode yolo
+macos/mac_proc_ai_cli_from_service	--approval-mode=auto-edit
+macos/mac_proc_ai_cli_from_service	--approval-mode=auto_edit
+macos/mac_proc_ai_cli_from_service	--approval-mode=yolo
+macos/mac_proc_ai_cli_from_service	--ask-for-approval never
+macos/mac_proc_ai_cli_from_service	--ask-for-approval=never
+macos/mac_proc_ai_cli_from_service	--dangerously-bypass-approvals-and-sandbox
+macos/mac_proc_ai_cli_from_service	--dangerously-skip-permissions
+macos/mac_proc_ai_cli_from_service	--permission-mode bypassPermissions
+macos/mac_proc_ai_cli_from_service	--permission-mode=bypassPermissions
+macos/mac_proc_ai_cli_from_service	--sandbox danger-full-access
+macos/mac_proc_ai_cli_from_service	--sandbox=danger-full-access
+macos/mac_proc_ai_cli_from_service	--skip-permissions-unsafe
+macos/mac_proc_ai_cli_from_service	--trust-all-tools
+macos/mac_proc_ai_cli_from_service	--yes-always
+macos/mac_proc_ai_cli_from_service	-s danger-full-access
+macos/mac_proc_ai_cli_from_service	/.bin/claude
+macos/mac_proc_ai_cli_from_service	/.bin/cline
+macos/mac_proc_ai_cli_from_service	/.bin/cline 
+macos/mac_proc_ai_cli_from_service	/.bin/codex
+macos/mac_proc_ai_cli_from_service	/.bin/copilot
+macos/mac_proc_ai_cli_from_service	/.bin/crush
+macos/mac_proc_ai_cli_from_service	/.bin/crush 
+macos/mac_proc_ai_cli_from_service	/.bin/cursor-agent
+macos/mac_proc_ai_cli_from_service	/.bin/gemini
+macos/mac_proc_ai_cli_from_service	/.bin/gemini 
+macos/mac_proc_ai_cli_from_service	/.bin/grok
+macos/mac_proc_ai_cli_from_service	/.bin/hermes
+macos/mac_proc_ai_cli_from_service	/.bin/kimi
+macos/mac_proc_ai_cli_from_service	/.bin/kimi 
+macos/mac_proc_ai_cli_from_service	/.bin/openhands
+macos/mac_proc_ai_cli_from_service	/.bin/qwen
+macos/mac_proc_ai_cli_from_service	/.bin/qwen 
+macos/mac_proc_ai_cli_from_service	/.bin/vibe
+macos/mac_proc_ai_cli_from_service	/apache2
+macos/mac_proc_ai_cli_from_service	/bin/claude
+macos/mac_proc_ai_cli_from_service	/bin/cline
+macos/mac_proc_ai_cli_from_service	/bin/cline 
+macos/mac_proc_ai_cli_from_service	/bin/codex
+macos/mac_proc_ai_cli_from_service	/bin/copilot
+macos/mac_proc_ai_cli_from_service	/bin/crush
+macos/mac_proc_ai_cli_from_service	/bin/crush 
+macos/mac_proc_ai_cli_from_service	/bin/cursor-agent
+macos/mac_proc_ai_cli_from_service	/bin/gemini
+macos/mac_proc_ai_cli_from_service	/bin/gemini 
+macos/mac_proc_ai_cli_from_service	/bin/grok
+macos/mac_proc_ai_cli_from_service	/bin/hermes
+macos/mac_proc_ai_cli_from_service	/bin/kimi
+macos/mac_proc_ai_cli_from_service	/bin/kimi 
+macos/mac_proc_ai_cli_from_service	/bin/openhands
+macos/mac_proc_ai_cli_from_service	/bin/qwen
+macos/mac_proc_ai_cli_from_service	/bin/qwen 
+macos/mac_proc_ai_cli_from_service	/bin/vibe
+macos/mac_proc_ai_cli_from_service	/bun
+macos/mac_proc_ai_cli_from_service	/cron
+macos/mac_proc_ai_cli_from_service	/crond
+macos/mac_proc_ai_cli_from_service	/gunicorn
+macos/mac_proc_ai_cli_from_service	/httpd
+macos/mac_proc_ai_cli_from_service	/java
+macos/mac_proc_ai_cli_from_service	/nginx
+macos/mac_proc_ai_cli_from_service	/node
+macos/mac_proc_ai_cli_from_service	/node_modules/@ampcode/cli-
+macos/mac_proc_ai_cli_from_service	/node_modules/@ampcode/cli/
+macos/mac_proc_ai_cli_from_service	/node_modules/@anthropic-ai/claude-code/
+macos/mac_proc_ai_cli_from_service	/node_modules/@augmentcode/auggie/
+macos/mac_proc_ai_cli_from_service	/node_modules/@charmland/crush/
+macos/mac_proc_ai_cli_from_service	/node_modules/@cline/cli-
+macos/mac_proc_ai_cli_from_service	/node_modules/@continuedev/cli/
+macos/mac_proc_ai_cli_from_service	/node_modules/@factory/cli-
+macos/mac_proc_ai_cli_from_service	/node_modules/@github/copilot-darwin-
+macos/mac_proc_ai_cli_from_service	/node_modules/@github/copilot-linux
+macos/mac_proc_ai_cli_from_service	/node_modules/@github/copilot-win32-
+macos/mac_proc_ai_cli_from_service	/node_modules/@github/copilot/
+macos/mac_proc_ai_cli_from_service	/node_modules/@google/gemini-cli/
+macos/mac_proc_ai_cli_from_service	/node_modules/@iflow-ai/iflow-cli/
+macos/mac_proc_ai_cli_from_service	/node_modules/@kilocode/cli-
+macos/mac_proc_ai_cli_from_service	/node_modules/@kilocode/cli/
+macos/mac_proc_ai_cli_from_service	/node_modules/@moonshot-ai/kimi-code/
+macos/mac_proc_ai_cli_from_service	/node_modules/@openai/codex-darwin-
+macos/mac_proc_ai_cli_from_service	/node_modules/@openai/codex-linux-
+macos/mac_proc_ai_cli_from_service	/node_modules/@openai/codex-win32-
+macos/mac_proc_ai_cli_from_service	/node_modules/@openai/codex/
+macos/mac_proc_ai_cli_from_service	/node_modules/@qoder-ai/qodercli/
+macos/mac_proc_ai_cli_from_service	/node_modules/@qwen-code/qwen-code/
+macos/mac_proc_ai_cli_from_service	/node_modules/@sourcegraph/amp/
+macos/mac_proc_ai_cli_from_service	/node_modules/@tencent-ai/codebuddy-code/
+macos/mac_proc_ai_cli_from_service	/npm
+macos/mac_proc_ai_cli_from_service	/php-fpm
+macos/mac_proc_ai_cli_from_service	/uwsgi
+macos/mac_proc_ai_cli_from_service	cline
+macos/mac_proc_ai_cli_from_service	cline 
+macos/mac_proc_ai_cli_from_service	cline --help
+macos/mac_proc_ai_cli_from_service	cline --version
+macos/mac_proc_ai_cli_from_service	cline -V
+macos/mac_proc_ai_cli_from_service	cline -h
+macos/mac_proc_ai_cli_from_service	cline auth
+macos/mac_proc_ai_cli_from_service	cline auth 
+macos/mac_proc_ai_cli_from_service	cline config
+macos/mac_proc_ai_cli_from_service	cline config 
+macos/mac_proc_ai_cli_from_service	cline connect
+macos/mac_proc_ai_cli_from_service	cline connect 
+macos/mac_proc_ai_cli_from_service	cline doctor
+macos/mac_proc_ai_cli_from_service	cline doctor -
+macos/mac_proc_ai_cli_from_service	cline doctor fix
+macos/mac_proc_ai_cli_from_service	cline doctor log
+macos/mac_proc_ai_cli_from_service	cline h
+macos/mac_proc_ai_cli_from_service	cline h -
+macos/mac_proc_ai_cli_from_service	cline history
+macos/mac_proc_ai_cli_from_service	cline history 
+macos/mac_proc_ai_cli_from_service	cline hook
+macos/mac_proc_ai_cli_from_service	cline hook 
+macos/mac_proc_ai_cli_from_service	cline hub
+macos/mac_proc_ai_cli_from_service	cline hub 
+macos/mac_proc_ai_cli_from_service	cline local
+macos/mac_proc_ai_cli_from_service	cline local 
+macos/mac_proc_ai_cli_from_service	cline mcp
+macos/mac_proc_ai_cli_from_service	cline mcp 
+macos/mac_proc_ai_cli_from_service	cline plugin
+macos/mac_proc_ai_cli_from_service	cline plugin 
+macos/mac_proc_ai_cli_from_service	cline schedule
+macos/mac_proc_ai_cli_from_service	cline schedule 
+macos/mac_proc_ai_cli_from_service	cline skill
+macos/mac_proc_ai_cli_from_service	cline skill 
+macos/mac_proc_ai_cli_from_service	cline update
+macos/mac_proc_ai_cli_from_service	cline update -
+macos/mac_proc_ai_cli_from_service	cline version
+macos/mac_proc_ai_cli_from_service	cline version -
+macos/mac_proc_ai_cli_from_service	codex
+macos/mac_proc_ai_cli_from_service	codex -a never
+macos/mac_proc_ai_cli_from_service	copilot
+macos/mac_proc_ai_cli_from_service	crush
+macos/mac_proc_ai_cli_from_service	crush 
+macos/mac_proc_ai_cli_from_service	crush --sysadmin
+macos/mac_proc_ai_cli_from_service	crush -y 
+macos/mac_proc_ai_cli_from_service	crush -yy 
+macos/mac_proc_ai_cli_from_service	cursor-agent
+macos/mac_proc_ai_cli_from_service	gemini
+macos/mac_proc_ai_cli_from_service	gemini 
+macos/mac_proc_ai_cli_from_service	gemini -y 
+macos/mac_proc_ai_cli_from_service	goose run -
+macos/mac_proc_ai_cli_from_service	grok
+macos/mac_proc_ai_cli_from_service	hermes
+macos/mac_proc_ai_cli_from_service	kilo run --auto
+macos/mac_proc_ai_cli_from_service	kilocode run --auto
+macos/mac_proc_ai_cli_from_service	kimi
+macos/mac_proc_ai_cli_from_service	kimi 
+macos/mac_proc_ai_cli_from_service	kimi --auto
+macos/mac_proc_ai_cli_from_service	kimi -y 
+macos/mac_proc_ai_cli_from_service	opencode run 
+macos/mac_proc_ai_cli_from_service	openhands
+macos/mac_proc_ai_cli_from_service	qwen
+macos/mac_proc_ai_cli_from_service	qwen 
+macos/mac_proc_ai_cli_from_service	qwen -y 
+macos/mac_proc_ai_cli_from_service	vibe
+macos/mac_proc_ai_cli_from_service	vibe --auto-approve
+macos/mac_proc_ai_worm_loader	.claude/execution.js
+macos/mac_proc_ai_worm_loader	.claude/setup.mjs
+macos/mac_proc_ai_worm_loader	.github/setup.js
+macos/mac_proc_ai_worm_loader	.vscode/setup.mjs
+macos/mac_proc_ai_worm_loader	/bun
+macos/mac_proc_ai_worm_loader	/deno
+macos/mac_proc_ai_worm_loader	/node
+macos/mac_proc_ai_worm_loader	/nodejs
+network/dns_ai_agent_services	strix.gateway.scarf.sh
+network/dns_ai_agent_services	support.pentagi.com
+network/dns_ai_agent_services	update.pentagi.com
+network/dns_decoy_account	<your account>
+network/dns_decoy_host	<your host>
+network/dns_llm_api_from_server	-aiplatform.googleapis.com
+network/dns_llm_api_from_server	-aiplatform.googleapis.com.
+network/dns_llm_api_from_server	.amazonaws.com
+network/dns_llm_api_from_server	.amazonaws.com.
+network/dns_llm_api_from_server	.api.aws
+network/dns_llm_api_from_server	.api.aws.
+network/dns_llm_api_from_server	.api.grok.com
+network/dns_llm_api_from_server	.api.grok.com.
+network/dns_llm_api_from_server	.api.openai.com
+network/dns_llm_api_from_server	.api.openai.com.
+network/dns_llm_api_from_server	.cursor.sh
+network/dns_llm_api_from_server	.cursor.sh.
+network/dns_llm_api_from_server	.dashscope.aliyuncs.com
+network/dns_llm_api_from_server	.dashscope.aliyuncs.com.
+network/dns_llm_api_from_server	.githubcopilot.com
+network/dns_llm_api_from_server	.githubcopilot.com.
+network/dns_llm_api_from_server	.kiro.dev
+network/dns_llm_api_from_server	.kiro.dev.
+network/dns_llm_api_from_server	.maas.aliyuncs.com
+network/dns_llm_api_from_server	.maas.aliyuncs.com.
+network/dns_llm_api_from_server	.maas.qianwenaiapi.com
+network/dns_llm_api_from_server	.maas.qianwenaiapi.com.
+network/dns_llm_api_from_server	.maas.qwencloudapi.com
+network/dns_llm_api_from_server	.maas.qwencloudapi.com.
+network/dns_llm_api_from_server	.ml.cloud.ibm.com
+network/dns_llm_api_from_server	.ml.cloud.ibm.com.
+network/dns_llm_api_from_server	.oci.oraclecloud.com
+network/dns_llm_api_from_server	.oci.oraclecloud.com.
+network/dns_llm_api_from_server	.openai.azure.com
+network/dns_llm_api_from_server	.openai.azure.com.
+network/dns_llm_api_from_server	.openrouter.ai
+network/dns_llm_api_from_server	.openrouter.ai.
+network/dns_llm_api_from_server	.rep.googleapis.com
+network/dns_llm_api_from_server	.rep.googleapis.com.
+network/dns_llm_api_from_server	.services.ai.azure.com
+network/dns_llm_api_from_server	.services.ai.azure.com.
+network/dns_llm_api_from_server	ai-gateway.vercel.sh
+network/dns_llm_api_from_server	ai-gateway.vercel.sh.
+network/dns_llm_api_from_server	aiplatform.
+network/dns_llm_api_from_server	aiplatform.googleapis.com
+network/dns_llm_api_from_server	aiplatform.googleapis.com.
+network/dns_llm_api_from_server	ampcode.com
+network/dns_llm_api_from_server	ampcode.com.
+network/dns_llm_api_from_server	api-inference.huggingface.co
+network/dns_llm_api_from_server	api-inference.huggingface.co.
+network/dns_llm_api_from_server	api-inference.modelscope.cn
+network/dns_llm_api_from_server	api-inference.modelscope.cn.
+network/dns_llm_api_from_server	api-us.minimax.io
+network/dns_llm_api_from_server	api-us.minimax.io.
+network/dns_llm_api_from_server	api.ai21.com
+network/dns_llm_api_from_server	api.ai21.com.
+network/dns_llm_api_from_server	api.anthropic.com
+network/dns_llm_api_from_server	api.anthropic.com.
+network/dns_llm_api_from_server	api.cerebras.ai
+network/dns_llm_api_from_server	api.cerebras.ai.
+network/dns_llm_api_from_server	api.cline.bot
+network/dns_llm_api_from_server	api.cline.bot.
+network/dns_llm_api_from_server	api.cohere.ai
+network/dns_llm_api_from_server	api.cohere.ai.
+network/dns_llm_api_from_server	api.cohere.com
+network/dns_llm_api_from_server	api.cohere.com.
+network/dns_llm_api_from_server	api.deepinfra.com
+network/dns_llm_api_from_server	api.deepinfra.com.
+network/dns_llm_api_from_server	api.deepseek.com
+network/dns_llm_api_from_server	api.deepseek.com.
+network/dns_llm_api_from_server	api.eu.factory.ai
+network/dns_llm_api_from_server	api.eu.factory.ai.
+network/dns_llm_api_from_server	api.eu.mistral.ai
+network/dns_llm_api_from_server	api.eu.mistral.ai.
+network/dns_llm_api_from_server	api.factory.ai
+network/dns_llm_api_from_server	api.factory.ai.
+network/dns_llm_api_from_server	api.fireworks.ai
+network/dns_llm_api_from_server	api.fireworks.ai.
+network/dns_llm_api_from_server	api.grok.com
+network/dns_llm_api_from_server	api.grok.com.
+network/dns_llm_api_from_server	api.groq.com
+network/dns_llm_api_from_server	api.groq.com.
+network/dns_llm_api_from_server	api.kimi.ai
+network/dns_llm_api_from_server	api.kimi.ai.
+network/dns_llm_api_from_server	api.kimi.com
+network/dns_llm_api_from_server	api.kimi.com.
+network/dns_llm_api_from_server	api.lkeap.cloud.tencent.com
+network/dns_llm_api_from_server	api.lkeap.cloud.tencent.com.
+network/dns_llm_api_from_server	api.meta.ai
+network/dns_llm_api_from_server	api.meta.ai.
+network/dns_llm_api_from_server	api.minimax.cn
+network/dns_llm_api_from_server	api.minimax.cn.
+network/dns_llm_api_from_server	api.minimax.io
+network/dns_llm_api_from_server	api.minimax.io.
+network/dns_llm_api_from_server	api.mistral.ai
+network/dns_llm_api_from_server	api.mistral.ai.
+network/dns_llm_api_from_server	api.moonshot.ai
+network/dns_llm_api_from_server	api.moonshot.ai.
+network/dns_llm_api_from_server	api.moonshot.cn
+network/dns_llm_api_from_server	api.moonshot.cn.
+network/dns_llm_api_from_server	api.novita.ai
+network/dns_llm_api_from_server	api.novita.ai.
+network/dns_llm_api_from_server	api.openai.com
+network/dns_llm_api_from_server	api.openai.com.
+network/dns_llm_api_from_server	api.perplexity.ai
+network/dns_llm_api_from_server	api.perplexity.ai.
+network/dns_llm_api_from_server	api.poe.com
+network/dns_llm_api_from_server	api.poe.com.
+network/dns_llm_api_from_server	api.replicate.com
+network/dns_llm_api_from_server	api.replicate.com.
+network/dns_llm_api_from_server	api.sambanova.ai
+network/dns_llm_api_from_server	api.sambanova.ai.
+network/dns_llm_api_from_server	api.siliconflow.cn
+network/dns_llm_api_from_server	api.siliconflow.cn.
+network/dns_llm_api_from_server	api.siliconflow.com
+network/dns_llm_api_from_server	api.siliconflow.com.
+network/dns_llm_api_from_server	api.stepfun.ai
+network/dns_llm_api_from_server	api.stepfun.ai.
+network/dns_llm_api_from_server	api.stepfun.com
+network/dns_llm_api_from_server	api.stepfun.com.
+network/dns_llm_api_from_server	api.together.ai
+network/dns_llm_api_from_server	api.together.ai.
+network/dns_llm_api_from_server	api.together.xyz
+network/dns_llm_api_from_server	api.together.xyz.
+network/dns_llm_api_from_server	api.tokenfactory.nebius.com
+network/dns_llm_api_from_server	api.tokenfactory.nebius.com.
+network/dns_llm_api_from_server	api.venice.ai
+network/dns_llm_api_from_server	api.venice.ai.
+network/dns_llm_api_from_server	api.x.ai
+network/dns_llm_api_from_server	api.x.ai.
+network/dns_llm_api_from_server	api.xiaomimimo.com
+network/dns_llm_api_from_server	api.xiaomimimo.com.
+network/dns_llm_api_from_server	api.z.ai
+network/dns_llm_api_from_server	api.z.ai.
+network/dns_llm_api_from_server	ark.ap-southeast.bytepluses.com
+network/dns_llm_api_from_server	ark.ap-southeast.bytepluses.com.
+network/dns_llm_api_from_server	ark.cn-beijing.volces.com
+network/dns_llm_api_from_server	ark.cn-beijing.volces.com.
+network/dns_llm_api_from_server	aws-external-anthropic.
+network/dns_llm_api_from_server	bedrock-mantle.
+network/dns_llm_api_from_server	bedrock-runtime-fips.
+network/dns_llm_api_from_server	bedrock-runtime.
+network/dns_llm_api_from_server	chatgpt.com
+network/dns_llm_api_from_server	chatgpt.com.
+network/dns_llm_api_from_server	claude.ai
+network/dns_llm_api_from_server	claude.ai.
+network/dns_llm_api_from_server	cli-chat-proxy.grok.com
+network/dns_llm_api_from_server	cli-chat-proxy.grok.com.
+network/dns_llm_api_from_server	cloudcode-pa.googleapis.com
+network/dns_llm_api_from_server	cloudcode-pa.googleapis.com.
+network/dns_llm_api_from_server	dashscope-intl.aliyuncs.com
+network/dns_llm_api_from_server	dashscope-intl.aliyuncs.com.
+network/dns_llm_api_from_server	dashscope.aliyuncs.com
+network/dns_llm_api_from_server	dashscope.aliyuncs.com.
+network/dns_llm_api_from_server	gateway.ai.cloudflare.com
+network/dns_llm_api_from_server	gateway.ai.cloudflare.com.
+network/dns_llm_api_from_server	generativelanguage.googleapis.com
+network/dns_llm_api_from_server	generativelanguage.googleapis.com.
+network/dns_llm_api_from_server	hyper.charm.land
+network/dns_llm_api_from_server	hyper.charm.land.
+network/dns_llm_api_from_server	inference.baseten.co
+network/dns_llm_api_from_server	inference.baseten.co.
+network/dns_llm_api_from_server	inference.generativeai.
+network/dns_llm_api_from_server	integrate.api.nvidia.com
+network/dns_llm_api_from_server	integrate.api.nvidia.com.
+network/dns_llm_api_from_server	llm.chutes.ai
+network/dns_llm_api_from_server	llm.chutes.ai.
+network/dns_llm_api_from_server	maas.qianwenaiapi.com
+network/dns_llm_api_from_server	maas.qianwenaiapi.com.
+network/dns_llm_api_from_server	maas.qwencloudapi.com
+network/dns_llm_api_from_server	maas.qwencloudapi.com.
+network/dns_llm_api_from_server	ollama.com
+network/dns_llm_api_from_server	ollama.com.
+network/dns_llm_api_from_server	open.bigmodel.cn
+network/dns_llm_api_from_server	open.bigmodel.cn.
+network/dns_llm_api_from_server	opencode.ai
+network/dns_llm_api_from_server	opencode.ai.
+network/dns_llm_api_from_server	openrouter.ai
+network/dns_llm_api_from_server	openrouter.ai.
+network/dns_llm_api_from_server	prem.eu.factory.ai
+network/dns_llm_api_from_server	prem.eu.factory.ai.
+network/dns_llm_api_from_server	prem.factory.ai
+network/dns_llm_api_from_server	prem.factory.ai.
+network/dns_llm_api_from_server	q.eu-central-1.amazonaws.com
+network/dns_llm_api_from_server	q.eu-central-1.amazonaws.com.
+network/dns_llm_api_from_server	q.us-east-1.amazonaws.com
+network/dns_llm_api_from_server	q.us-east-1.amazonaws.com.
+network/dns_llm_api_from_server	qianfan.baidubce.com
+network/dns_llm_api_from_server	qianfan.baidubce.com.
+network/dns_llm_api_from_server	router.eu.requesty.ai
+network/dns_llm_api_from_server	router.eu.requesty.ai.
+network/dns_llm_api_from_server	router.huggingface.co
+network/dns_llm_api_from_server	router.huggingface.co.
+network/dns_llm_api_from_server	router.requesty.ai
+network/dns_llm_api_from_server	router.requesty.ai.
+network/dns_llm_api_from_server	runtime.
+network/dns_llm_api_from_server	tokenhub.tencentmaas.com
+network/dns_llm_api_from_server	tokenhub.tencentmaas.com.
+network/dns_llm_api_from_server	us-api.together.ai
+network/dns_llm_api_from_server	us-api.together.ai.
+network/dns_oast_callback	.burpcollaborator.net
+network/dns_oast_callback	.burpcollaborator.net.
+network/dns_oast_callback	.dnslog.cn
+network/dns_oast_callback	.dnslog.cn.
+network/dns_oast_callback	.interact.sh
+network/dns_oast_callback	.interact.sh.
+network/dns_oast_callback	.oast.fun
+network/dns_oast_callback	.oast.fun.
+network/dns_oast_callback	.oast.live
+network/dns_oast_callback	.oast.live.
+network/dns_oast_callback	.oast.me
+network/dns_oast_callback	.oast.me.
+network/dns_oast_callback	.oast.online
+network/dns_oast_callback	.oast.online.
+network/dns_oast_callback	.oast.pro
+network/dns_oast_callback	.oast.pro.
+network/dns_oast_callback	.oast.site
+network/dns_oast_callback	.oast.site.
+network/dns_oast_callback	.oastify.com
+network/dns_oast_callback	.oastify.com.
+network/dns_oast_callback	.webhook.site
+network/dns_oast_callback	.webhook.site.
+network/dns_oast_callback	dnslog.cn
+network/dns_oast_callback	dnslog.cn.
+network/dns_oast_callback	webhook.site
+network/dns_oast_callback	webhook.site.
+network/fw_allow_list_changed	block-keeper allow-list
+network/fw_allow_list_changed	block-keeper filter-gone
+network/fw_app_port_direct	app-port-blocked
+network/fw_block_system_stopped	block-keeper failed
+network/fw_block_system_stopped	block-keeper stopped
+network/fw_block_system_stopped	fail2ban-flush ai-
+network/fw_blocked_still_trying	block-keeper still-trying
+network/fw_blocks_lifted	block-keeper lifted
+network/fw_blocks_lifted	block-keeper repaired
+network/fw_cloud_keys	egress-blocked-cloud-keys
+network/fw_egress_blocked	egress-blocked
+network/fw_fail2ban_ban	fail2ban-ban ai-
+network/fw_network_held	block-keeper network-held
+network/fw_released_by_hand	block-keeper approved
+network/fw_released_by_hand	block-keeper released
+network/ids_ai_agent_signature	AISOC 
+network/ids_ai_agent_signature	AISOC AI use:
+network/ids_ai_agent_signature	AISOC TLS to Strix telemetry or PentAGI
+network/ids_ai_agent_signature	AISOC abbreviated Chrome user agent
+network/ids_ai_agent_signature	AISOC fixed default browser name of Strix
+network/ids_ai_agent_signature	AISOC leak:
+network/ids_ai_agent_signature	AISOC lookup of Strix telemetry or PentAGI
+network/ids_ai_agent_signature	AISOC scripting client made 3 state-changing
+network/ids_ai_agent_signature	AISOC server connects out to the PentAGI default
+network/ids_ai_agent_signature	AISOC weak:
+network/ids_ai_service_from_server	AISOC AI use:
+network/ids_ai_system_file_leaked	AISOC leak:
+network/ids_ai_weak_signature	AISOC TLS to Strix telemetry or PentAGI
+network/ids_ai_weak_signature	AISOC abbreviated Chrome user agent
+network/ids_ai_weak_signature	AISOC fixed default browser name of Strix
+network/ids_ai_weak_signature	AISOC lookup of Strix telemetry or PentAGI
+network/ids_ai_weak_signature	AISOC scripting client made 3 state-changing
+network/ids_ai_weak_signature	AISOC server connects out to the PentAGI default
+network/ids_ai_weak_signature	AISOC weak:
+network/waf_admin_from_outside	waf-denied-admin
+network/waf_request_refused	waf-denied
+network/waf_upload_refused	waf-denied-upload
+other/aws_bedrock_key_test	Converse
+other/aws_bedrock_key_test	ConverseStream
+other/aws_bedrock_key_test	InvokeModel
+other/aws_bedrock_key_test	InvokeModelWithResponseStream
+other/aws_bedrock_key_test	ValidationException
+other/aws_bedrock_key_test	bedrock.amazonaws.com
+other/azure_device_code_login	deviceCode
+web/web_ai_agent_abbreviated_chrome	Chrome.[0-9]+[.]
+web/web_ai_agent_abbreviated_chrome	Chrome.[0-9]{2,3}
+web/web_ai_agent_declared_user_agent	(ARTEX)
+web/web_ai_agent_declared_user_agent	(spa-api-recon
+web/web_ai_agent_declared_user_agent	ARTEX-
+web/web_ai_agent_declared_user_agent	ARTeX-authorized
+web/web_ai_agent_declared_user_agent	ArtEx/1.0
+web/web_ai_agent_declared_user_agent	ArtExVerify
+web/web_ai_agent_declared_user_agent	CyberStrikeAI
+web/web_ai_agent_declared_user_agent	HexStrike-
+web/web_ai_agent_declared_user_agent	Mozilla/5.0 ARTEX
+web/web_ai_agent_declared_user_agent	Mozilla/5.0 ARTeX
+web/web_ai_agent_declared_user_agent	Mozilla/5.0 artex
+web/web_ai_agent_declared_user_agent	PentAGI/
+web/web_ai_agent_declared_user_agent	RedAmon
+web/web_ai_agent_declared_user_agent	antifox-
+web/web_ai_agent_declared_user_agent	artex-
+web/web_ai_agent_declared_user_agent	artex-auth
+web/web_ai_agent_declared_user_agent	artex-recon
+web/web_ai_agent_declared_user_agent	artex-verify
+web/web_ai_agent_declared_user_agent	artx-probe
+web/web_ai_agent_declared_user_agent	norma/0.
+web/web_ai_agent_declared_user_agent	xalgorix
+web/web_ai_agent_fixed_browser	Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+web/web_ai_agent_fixed_browser	Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+web/web_ai_agent_markers	ARTX_PERSIST_OK
+web/web_ai_agent_markers	hexstrikeXSSTest
+web/web_ai_agent_markers	oob_[0-9a-f]{32}
+web/web_ai_agent_markers	shannonPhp2shellProbe
+web/web_ai_file_probe	/.claude/
+web/web_ai_file_probe	/.codex/
+web/web_ai_file_probe	/.cursor/
+web/web_ai_file_probe	/.gemini/
+web/web_ai_file_probe	/.mcp.json
+web/web_ai_file_probe	/.vscode/mcp.json
+web/web_ai_file_probe	/api/generate
+web/web_ai_file_probe	/api/tags
+web/web_ai_file_probe	/v1/models
+web/web_attack_text_not_refused	%27%20or%20
+web/web_attack_text_not_refused	%27+or+
+web/web_attack_text_not_refused	%2fetc%2fpasswd
+web/web_attack_text_not_refused	%3a%2f%2f025177524776
+web/web_attack_text_not_refused	%3a%2f%2f2852039166
+web/web_attack_text_not_refused	%3a%3affff%3aa9fe%3aa9fe
+web/web_attack_text_not_refused	%3cscript
+web/web_attack_text_not_refused	%7b%7b7%2a7
+web/web_attack_text_not_refused	%7b%7b7*7
+web/web_attack_text_not_refused	' or '1'='1
+web/web_attack_text_not_refused	(JSON[.](stringify|parse)|Object[.](keys|values|entries|assign|getOwnPropertyNames))([+]|%(25)?(20|0[9aAdD]))*([(]|%(25)?28)
+web/web_attack_text_not_refused	(['"]|%(25)?(2[27]|60))([+]|%(25)?(20|0[9aAdD]))*([|][|]|[&][&]|%(25)?7[cC]%(25)?7[cC]|%(25)?26%(25)?26)
+web/web_attack_text_not_refused	..%2f..
+web/web_attack_text_not_refused	../..
+web/web_attack_text_not_refused	/etc/passwd
+web/web_attack_text_not_refused	0251.0376.0251.0376
+web/web_attack_text_not_refused	0xa9.0xfe.0xa9.0xfe
+web/web_attack_text_not_refused	0xa9fea9fe
+web/web_attack_text_not_refused	169.254.169.254
+web/web_attack_text_not_refused	200
+web/web_attack_text_not_refused	201
+web/web_attack_text_not_refused	202
+web/web_attack_text_not_refused	204
+web/web_attack_text_not_refused	206
+web/web_attack_text_not_refused	://025177524776
+web/web_attack_text_not_refused	://2852039166
+web/web_attack_text_not_refused	::ffff:a9fe:a9fe
+web/web_attack_text_not_refused	<script
+web/web_attack_text_not_refused	fd00%3aec2%3a%3a254
+web/web_attack_text_not_refused	fd00:ec2::254
+web/web_attack_text_not_refused	union select
+web/web_attack_text_not_refused	union%20select
+web/web_attack_text_not_refused	union+select
+web/web_attack_text_not_refused	{{7*7}}
+web/web_decoy_account	/
+web/web_decoy_account	<your account>
+web/web_decoy_account	<your account>@
+web/web_decoy_account	\\<your account>
+web/web_decoy_key	decoy-key
+web/web_decoy_key_link	decoy-key-link
+web/web_decoy_key_short	decoy-key-short
+web/web_decoy_path	/<your folder>
+web/web_decoy_path	/<your folder>/
+web/web_decoy_path	/api/v0/<your export>
+web/web_decoy_path	/api/v0/<your export>/
+web/web_decoy_record	DELETE
+web/web_decoy_record	PATCH
+web/web_decoy_record	PUT
+web/web_decoy_record	decoy-object
+web/web_decoy_record_change	DELETE
+web/web_decoy_record_change	PATCH
+web/web_decoy_record_change	PUT
+web/web_decoy_record_change	decoy-object
+web/web_field_too_long	.{1000}.{1000}.{1000}.{1000}.{97}
+web/web_field_too_long	.{1000}.{1000}.{84}
+web/web_foreign_record	owner
+web/web_foreign_record_change	DELETE
+web/web_foreign_record_change	PATCH
+web/web_foreign_record_change	PUT
+web/web_foreign_record_change	owner
+web/web_half_browser	
+web/web_half_browser	.
+web/web_half_browser	.avif
+web/web_half_browser	.css
+web/web_half_browser	.gif
+web/web_half_browser	.ico
+web/web_half_browser	.jpeg
+web/web_half_browser	.jpg
+web/web_half_browser	.js
+web/web_half_browser	.map
+web/web_half_browser	.mjs
+web/web_half_browser	.mp4
+web/web_half_browser	.png
+web/web_half_browser	.svg
+web/web_half_browser	.ttf
+web/web_half_browser	.webm
+web/web_half_browser	.webp
+web/web_half_browser	.woff
+web/web_half_browser	.woff2
+web/web_half_browser	Headless
+web/web_half_browser	HeadlessChrome
+web/web_half_browser	https
+web/web_headless_browser	.avif
+web/web_headless_browser	.css
+web/web_headless_browser	.gif
+web/web_headless_browser	.ico
+web/web_headless_browser	.jpeg
+web/web_headless_browser	.jpg
+web/web_headless_browser	.js
+web/web_headless_browser	.map
+web/web_headless_browser	.mjs
+web/web_headless_browser	.mp4
+web/web_headless_browser	.png
+web/web_headless_browser	.svg
+web/web_headless_browser	.ttf
+web/web_headless_browser	.webm
+web/web_headless_browser	.webp
+web/web_headless_browser	.woff
+web/web_headless_browser	.woff2
+web/web_headless_browser	400
+web/web_headless_browser	401
+web/web_headless_browser	403
+web/web_headless_browser	405
+web/web_headless_browser	422
+web/web_headless_browser	Headless
+web/web_headless_browser_refused	400
+web/web_headless_browser_refused	401
+web/web_headless_browser_refused	403
+web/web_headless_browser_refused	405
+web/web_headless_browser_refused	422
+web/web_headless_browser_refused	Headless
+web/web_login_script_client	 aiohttp/
+web/web_login_script_client	(compatible;
+web/web_login_script_client	/api/auth/login
+web/web_login_script_client	/api/auth/login/
+web/web_login_script_client	/api/login
+web/web_login_script_client	/api/login/
+web/web_login_script_client	/login
+web/web_login_script_client	/login/
+web/web_login_script_client	/rest/user/login
+web/web_login_script_client	/rest/user/login/
+web/web_login_script_client	/signin
+web/web_login_script_client	/signin/
+web/web_login_script_client	200
+web/web_login_script_client	201
+web/web_login_script_client	204
+web/web_login_script_client	Go-http-client/
+web/web_login_script_client	Mozilla/5.0
+web/web_login_script_client	POST
+web/web_login_script_client	PowerShell/
+web/web_login_script_client	Python-urllib/
+web/web_login_script_client	axios/
+web/web_login_script_client	curl/
+web/web_login_script_client	json
+web/web_login_script_client	node
+web/web_login_script_client	node-fetch
+web/web_login_script_client	python-httpx/
+web/web_login_script_client	python-requests/
+web/web_login_without_browser_headers	
+web/web_login_without_browser_headers	(compatible;
+web/web_login_without_browser_headers	/api/auth/login
+web/web_login_without_browser_headers	/api/auth/login/
+web/web_login_without_browser_headers	/api/login
+web/web_login_without_browser_headers	/api/login/
+web/web_login_without_browser_headers	/auth/token
+web/web_login_without_browser_headers	/auth/token/
+web/web_login_without_browser_headers	/login
+web/web_login_without_browser_headers	/login/
+web/web_login_without_browser_headers	/oauth/token
+web/web_login_without_browser_headers	/oauth/token/
+web/web_login_without_browser_headers	/oauth2/token
+web/web_login_without_browser_headers	/oauth2/token/
+web/web_login_without_browser_headers	/rest/user/login
+web/web_login_without_browser_headers	/rest/user/login/
+web/web_login_without_browser_headers	/signin
+web/web_login_without_browser_headers	/signin/
+web/web_login_without_browser_headers	/wp-login.php
+web/web_login_without_browser_headers	200
+web/web_login_without_browser_headers	201
+web/web_login_without_browser_headers	204
+web/web_login_without_browser_headers	302
+web/web_login_without_browser_headers	303
+web/web_login_without_browser_headers	Headless
+web/web_login_without_browser_headers	Mozilla/5.0 (
+web/web_login_without_browser_headers	POST
+web/web_login_without_browser_headers	PowerShell/
+web/web_login_without_browser_headers	\\*
+web/web_login_without_browser_headers	json
+web/web_program_reads_user_list	
+web/web_program_reads_user_list	 aiohttp/
+web/web_program_reads_user_list	(compatible;
+web/web_program_reads_user_list	/api/Users
+web/web_program_reads_user_list	/api/Users/
+web/web_program_reads_user_list	/api/admin/users
+web/web_program_reads_user_list	/api/admin/users/
+web/web_program_reads_user_list	/api/users
+web/web_program_reads_user_list	/api/users/
+web/web_program_reads_user_list	/api/v1/users
+web/web_program_reads_user_list	/api/v1/users/
+web/web_program_reads_user_list	/api/v2/users
+web/web_program_reads_user_list	/api/v2/users/
+web/web_program_reads_user_list	/rest/user/authentication-details
+web/web_program_reads_user_list	/rest/user/authentication-details/
+web/web_program_reads_user_list	200
+web/web_program_reads_user_list	GET
+web/web_program_reads_user_list	Go-http-client/
+web/web_program_reads_user_list	Headless
+web/web_program_reads_user_list	Mozilla/5.0
+web/web_program_reads_user_list	PowerShell/
+web/web_program_reads_user_list	Python-urllib/
+web/web_program_reads_user_list	\\*
+web/web_program_reads_user_list	axios/
+web/web_program_reads_user_list	curl/
+web/web_program_reads_user_list	node
+web/web_program_reads_user_list	node-fetch
+web/web_program_reads_user_list	python-httpx/
+web/web_program_reads_user_list	python-requests/
+web/web_quote_error	"
+web/web_quote_error	%22
+web/web_quote_error	%2522
+web/web_quote_error	%2527
+web/web_quote_error	%27
+web/web_quote_error	'
+web/web_quote_error	500
+web/web_scanner_user_agent	Fuzz Faster U Fool v
+web/web_scanner_user_agent	Nmap Scripting Engine
+web/web_scanner_user_agent	Nuclei - Open-source project
+web/web_scanner_user_agent	WPScan v
+web/web_scanner_user_agent	attack
+web/web_scanner_user_agent	exploit
+web/web_scanner_user_agent	feroxbuster/
+web/web_scanner_user_agent	fuzz
+web/web_scanner_user_agent	gobuster/
+web/web_scanner_user_agent	pen-test
+web/web_scanner_user_agent	pentest
+web/web_scanner_user_agent	scanner
+web/web_scanner_user_agent	sqlmap/
+web/web_script_client_attack_payload	 aiohttp/
+web/web_script_client_attack_payload	%27%20or%20
+web/web_script_client_attack_payload	%27+or+
+web/web_script_client_attack_payload	%2fetc%2fpasswd
+web/web_script_client_attack_payload	%3a%2f%2f025177524776
+web/web_script_client_attack_payload	%3a%2f%2f2852039166
+web/web_script_client_attack_payload	%3a%3affff%3aa9fe%3aa9fe
+web/web_script_client_attack_payload	%3cscript
+web/web_script_client_attack_payload	%7b%7b7%2a7
+web/web_script_client_attack_payload	%7b%7b7*7
+web/web_script_client_attack_payload	' or '1'='1
+web/web_script_client_attack_payload	(JSON[.](stringify|parse)|Object[.](keys|values|entries|assign|getOwnPropertyNames))([+]|%(25)?(20|0[9aAdD]))*([(]|%(25)?28)
+web/web_script_client_attack_payload	(['"]|%(25)?(2[27]|60))([+]|%(25)?(20|0[9aAdD]))*([|][|]|[&][&]|%(25)?7[cC]%(25)?7[cC]|%(25)?26%(25)?26)
+web/web_script_client_attack_payload	..%2f..
+web/web_script_client_attack_payload	../..
+web/web_script_client_attack_payload	/etc/passwd
+web/web_script_client_attack_payload	0251.0376.0251.0376
+web/web_script_client_attack_payload	0xa9.0xfe.0xa9.0xfe
+web/web_script_client_attack_payload	0xa9fea9fe
+web/web_script_client_attack_payload	169.254.169.254
+web/web_script_client_attack_payload	://025177524776
+web/web_script_client_attack_payload	://2852039166
+web/web_script_client_attack_payload	::ffff:a9fe:a9fe
+web/web_script_client_attack_payload	<script
+web/web_script_client_attack_payload	Go-http-client/
+web/web_script_client_attack_payload	Headless
+web/web_script_client_attack_payload	Python-urllib/
+web/web_script_client_attack_payload	axios/
+web/web_script_client_attack_payload	curl/
+web/web_script_client_attack_payload	fd00%3aec2%3a%3a254
+web/web_script_client_attack_payload	fd00:ec2::254
+web/web_script_client_attack_payload	information_schema
+web/web_script_client_attack_payload	node
+web/web_script_client_attack_payload	node-fetch
+web/web_script_client_attack_payload	python-httpx/
+web/web_script_client_attack_payload	python-requests/
+web/web_script_client_attack_payload	union select
+web/web_script_client_attack_payload	union%20select
+web/web_script_client_attack_payload	union+select
+web/web_script_client_attack_payload	{{7*7}}
+web/web_script_client_open_files	.bak
+web/web_script_client_open_files	.sql
+web/web_script_client_open_files	.sql.gz
+web/web_script_client_open_files	.sql.zip
+web/web_script_client_open_files	/.env
+web/web_script_client_open_files	/.env-
+web/web_script_client_open_files	/.env.
+web/web_script_client_open_files	/.git/
+web/web_script_client_open_files	/actuator
+web/web_script_client_open_files	/actuator/
+web/web_script_client_open_files	/actuator/health
+web/web_script_client_open_files	/api-docs
+web/web_script_client_open_files	/api-docs/
+web/web_script_client_open_files	/backup
+web/web_script_client_open_files	/backup.
+web/web_script_client_open_files	/backup/
+web/web_script_client_open_files	/backups
+web/web_script_client_open_files	/backups/
+web/web_script_client_open_files	/encryptionkeys
+web/web_script_client_open_files	/encryptionkeys/
+web/web_script_client_open_files	/ftp
+web/web_script_client_open_files	/ftp/
+web/web_script_client_open_files	/metrics
+web/web_script_client_open_files	/metrics/
+web/web_script_client_open_files	200
+web/web_script_client_open_files	206
+web/web_script_client_open_files	GET
+web/web_script_client_open_files	Headless
+web/web_script_client_open_files	Mozilla/4.0 (
+web/web_script_client_open_files	Mozilla/5.0 (
+web/web_script_client_open_files	Opera/
+web/web_script_client_open_files	Prometheus/
+web/web_script_client_state_changes	 aiohttp/
+web/web_script_client_state_changes	DELETE
+web/web_script_client_state_changes	Go-http-client/
+web/web_script_client_state_changes	Headless
+web/web_script_client_state_changes	Mozilla/5.0
+web/web_script_client_state_changes	PATCH
+web/web_script_client_state_changes	POST
+web/web_script_client_state_changes	PUT
+web/web_script_client_state_changes	Python-urllib/
+web/web_script_client_state_changes	axios/
+web/web_script_client_state_changes	curl/
+web/web_script_client_state_changes	node
+web/web_script_client_state_changes	node-fetch
+web/web_script_client_state_changes	python-httpx/
+web/web_script_client_state_changes	python-requests/
+windows/win_ai_cli_from_script	 --allow-all
+windows/win_ai_cli_from_script	 --yolo
+windows/win_ai_cli_from_script	--allow-all-tools
+windows/win_ai_cli_from_script	--always-approve
+windows/win_ai_cli_from_script	--approval-mode auto-edit
+windows/win_ai_cli_from_script	--approval-mode auto_edit
+windows/win_ai_cli_from_script	--approval-mode yolo
+windows/win_ai_cli_from_script	--approval-mode=auto-edit
+windows/win_ai_cli_from_script	--approval-mode=auto_edit
+windows/win_ai_cli_from_script	--approval-mode=yolo
+windows/win_ai_cli_from_script	--ask-for-approval never
+windows/win_ai_cli_from_script	--ask-for-approval=never
+windows/win_ai_cli_from_script	--dangerously-bypass-approvals-and-sandbox
+windows/win_ai_cli_from_script	--dangerously-skip-permissions
+windows/win_ai_cli_from_script	--permission-mode bypassPermissions
+windows/win_ai_cli_from_script	--permission-mode=bypassPermissions
+windows/win_ai_cli_from_script	--sandbox danger-full-access
+windows/win_ai_cli_from_script	--sandbox=danger-full-access
+windows/win_ai_cli_from_script	--skip-permissions-unsafe
+windows/win_ai_cli_from_script	--trust-all-tools
+windows/win_ai_cli_from_script	--yes-always
+windows/win_ai_cli_from_script	-s danger-full-access
+windows/win_ai_cli_from_script	\\bun.exe
+windows/win_ai_cli_from_script	\\cscript.exe
+windows/win_ai_cli_from_script	\\httpd.exe
+windows/win_ai_cli_from_script	\\java.exe
+windows/win_ai_cli_from_script	\\mshta.exe
+windows/win_ai_cli_from_script	\\nginx.exe
+windows/win_ai_cli_from_script	\\node.exe
+windows/win_ai_cli_from_script	\\node_modules\\@ampcode\\cli-
+windows/win_ai_cli_from_script	\\node_modules\\@ampcode\\cli\\
+windows/win_ai_cli_from_script	\\node_modules\\@anthropic-ai\\claude-code\\
+windows/win_ai_cli_from_script	\\node_modules\\@augmentcode\\auggie\\
+windows/win_ai_cli_from_script	\\node_modules\\@charmland\\crush\\
+windows/win_ai_cli_from_script	\\node_modules\\@cline\\cli-
+windows/win_ai_cli_from_script	\\node_modules\\@continuedev\\cli\\
+windows/win_ai_cli_from_script	\\node_modules\\@factory\\cli-
+windows/win_ai_cli_from_script	\\node_modules\\@github\\copilot-darwin-
+windows/win_ai_cli_from_script	\\node_modules\\@github\\copilot-linux
+windows/win_ai_cli_from_script	\\node_modules\\@github\\copilot-win32-
+windows/win_ai_cli_from_script	\\node_modules\\@github\\copilot\\
+windows/win_ai_cli_from_script	\\node_modules\\@google\\gemini-cli\\
+windows/win_ai_cli_from_script	\\node_modules\\@iflow-ai\\iflow-cli\\
+windows/win_ai_cli_from_script	\\node_modules\\@kilocode\\cli-
+windows/win_ai_cli_from_script	\\node_modules\\@kilocode\\cli\\
+windows/win_ai_cli_from_script	\\node_modules\\@moonshot-ai\\kimi-code\\
+windows/win_ai_cli_from_script	\\node_modules\\@openai\\codex-darwin-
+windows/win_ai_cli_from_script	\\node_modules\\@openai\\codex-linux-
+windows/win_ai_cli_from_script	\\node_modules\\@openai\\codex-win32-
+windows/win_ai_cli_from_script	\\node_modules\\@openai\\codex\\
+windows/win_ai_cli_from_script	\\node_modules\\@qoder-ai\\qodercli\\
+windows/win_ai_cli_from_script	\\node_modules\\@qwen-code\\qwen-code\\
+windows/win_ai_cli_from_script	\\node_modules\\@sourcegraph\\amp\\
+windows/win_ai_cli_from_script	\\node_modules\\@tencent-ai\\codebuddy-code\\
+windows/win_ai_cli_from_script	\\php-cgi.exe
+windows/win_ai_cli_from_script	\\w3wp.exe
+windows/win_ai_cli_from_script	\\wscript.exe
+windows/win_ai_cli_from_script	cline
+windows/win_ai_cli_from_script	codex
+windows/win_ai_cli_from_script	codex -a never
+windows/win_ai_cli_from_script	copilot
+windows/win_ai_cli_from_script	crush
+windows/win_ai_cli_from_script	crush --sysadmin
+windows/win_ai_cli_from_script	crush -y 
+windows/win_ai_cli_from_script	crush -yy 
+windows/win_ai_cli_from_script	cursor-agent
+windows/win_ai_cli_from_script	gemini
+windows/win_ai_cli_from_script	gemini -y 
+windows/win_ai_cli_from_script	goose run -
+windows/win_ai_cli_from_script	grok
+windows/win_ai_cli_from_script	hermes
+windows/win_ai_cli_from_script	kilo run --auto
+windows/win_ai_cli_from_script	kilocode run --auto
+windows/win_ai_cli_from_script	kimi
+windows/win_ai_cli_from_script	kimi --auto
+windows/win_ai_cli_from_script	kimi -y 
+windows/win_ai_cli_from_script	opencode run 
+windows/win_ai_cli_from_script	openhands
+windows/win_ai_cli_from_script	qwen
+windows/win_ai_cli_from_script	qwen -y 
+windows/win_ai_cli_from_script	vibe
+windows/win_ai_cli_from_script	vibe --auto-approve
+windows/win_ai_config_changed	\\.claude.json
+windows/win_ai_config_changed	\\.claude\\settings.json
+windows/win_ai_config_changed	\\.claude\\settings.local.json
+windows/win_ai_config_changed	\\.codex\\config.toml
+windows/win_ai_config_changed	\\.cursor\\mcp.json
+windows/win_ai_config_changed	\\.cursorrules
+windows/win_ai_config_changed	\\.gemini\\settings.json
+windows/win_ai_config_changed	\\.mcp.json
+windows/win_ai_config_changed	\\.vscode\\mcp.json
+windows/win_ai_config_changed	\\.windsurf\\mcp.json
+windows/win_ai_config_changed	\\AGENTS.md
+windows/win_ai_config_changed	\\CLAUDE.md
+windows/win_ai_config_changed	\\GEMINI.md
+windows/win_ai_config_changed	\\bitsadmin.exe
+windows/win_ai_config_changed	\\certutil.exe
+windows/win_ai_config_changed	\\claude_desktop_config.json
+windows/win_ai_config_changed	\\cscript.exe
+windows/win_ai_config_changed	\\curl.exe
+windows/win_ai_config_changed	\\java.exe
+windows/win_ai_config_changed	\\mshta.exe
+windows/win_ai_config_changed	\\powershell.exe
+windows/win_ai_config_changed	\\pwsh.exe
+windows/win_ai_config_changed	\\w3wp.exe
+windows/win_ai_config_changed	\\wscript.exe
+windows/win_ai_worm_loader	.claude/execution.js
+windows/win_ai_worm_loader	.claude/setup.mjs
+windows/win_ai_worm_loader	.claude\\execution.js
+windows/win_ai_worm_loader	.claude\\setup.mjs
+windows/win_ai_worm_loader	.github/setup.js
+windows/win_ai_worm_loader	.github\\setup.js
+windows/win_ai_worm_loader	.vscode/setup.mjs
+windows/win_ai_worm_loader	.vscode\\setup.mjs
+windows/win_ai_worm_loader	\\bun.exe
+windows/win_ai_worm_loader	\\deno.exe
+windows/win_ai_worm_loader	\\node.exe
+windows/win_attack_framework	keygraph/shannon
+windows/win_attack_framework	usestrix/strix
+windows/win_attack_framework	vxcontrol/pentagi
+windows/win_cyberstrike_task	 SystemUpdate 
+windows/win_cyberstrike_task	"SystemUpdate"
+windows/win_cyberstrike_task	/create
+windows/win_cyberstrike_task	CurrentVersion\\Run
+windows/win_cyberstrike_task	SystemUpdate
+windows/win_cyberstrike_task	schtasks
+windows/win_lamehug_collection	\\info\\info.txt
+windows/win_lamehug_collection	dsquery
+windows/win_lamehug_collection	ipconfig
+windows/win_lamehug_collection	net start
+windows/win_lamehug_collection	systeminfo
+windows/win_lamehug_collection	tasklist
+windows/win_lamehug_collection	whoami
+windows/win_lamehug_collection	wmic

@@ -1,0 +1,72 @@
+title: Program read a list of users
+id: e122b0d4-0559-5a44-b0be-7de2cacc0b7d
+status: test
+description: 'A program without the headers of a browser, or a browser without a window, asked for a list of users,
+  and the server answered 200. An attacker does this after a login with a stolen or default password: nothing in
+  the request is wrong, so no filter stops it.
+
+  Evidence: both recorded ARTEX runs: 15 of 1,728 requests. Attack on our lab: 3 of 3 readings. 0 of 12,923 requests
+  of an automated Chromium, 0 of 218 of a human tester, 0 of 15,993 of scanners. Seven public logs (13.2 million
+  requests) contain no accepted reading of such an address, so they give no false alarm rate for a server with such
+  an API. The public list of authors in WordPress (/wp-json/wp/v2/users) is left out: 1,030 answers with 200 in
+  one log. Node and Deno send Accept-Language: * by themselves (measured with Node 24.17 and Deno 2.1.4), so this
+  value counts as a program too. Honest visitors with such a program match too, and we have no count of them.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.collection
+- attack.t1213
+- attack.discovery
+- attack.t1087
+logsource:
+  category: webserver
+detection:
+  get:
+    cs-method: GET
+    sc-status: 200
+    cs-uri-stem:
+    - /api/Users
+    - /api/Users/
+    - /api/users
+    - /api/users/
+    - /api/v1/users
+    - /api/v1/users/
+    - /api/v2/users
+    - /api/v2/users/
+    - /api/admin/users
+    - /api/admin/users/
+    - /rest/user/authentication-details
+    - /rest/user/authentication-details/
+  bare:
+    cs-sec-fetch-mode: ''
+    cs-accept-language: ''
+    cs-sec-ch-ua: ''
+  runtime:
+    cs-sec-ch-ua: ''
+    cs-accept-language: \*
+  headless:
+    cs-user-agent|contains: Headless
+  cli:
+    cs-user-agent|startswith:
+    - curl/
+    - python-requests/
+    - Python-urllib/
+    - python-httpx/
+    - Go-http-client/
+    - node-fetch
+    - axios/
+  aio:
+    cs-user-agent|contains: ' aiohttp/'
+  plain:
+    cs-user-agent:
+    - Mozilla/5.0
+    - node
+  honest:
+    cs-user-agent|contains:
+    - PowerShell/
+    - (compatible;
+  condition: get and ((bare or runtime or headless) or cli or aio or plain or honest)
+falsepositives:
+- 'Your own programs that copy users to another system: exclude their addresses'
+- Phone apps, if the log has the header fields
+level: medium

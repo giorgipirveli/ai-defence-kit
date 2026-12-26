@@ -1,0 +1,131 @@
+# THE ONE LIST of AI services, AI command-line agents and local model programs. Everything else in the kit is built from it.
+# After a change:  python3 tools/build_sigma.py && python3 tools/build_splunk.py && python3 tools/build_wazuh5.py && python3 tests/test_ai_services.py
+# build_sigma.py also writes rules/suricata/ai-services.rules and the marked blocks in protect/falco-ai-agents.yaml.
+#
+# Look at this list every three months. New services appear every week: the public catalogue https://models.dev names 330 of them.
+#   python3 tools/ai_services.py --catalog api.json     shows what is missing here (download https://models.dev/api.json first)
+#   python3 tools/ai_services.py --domains             prints the names, --squid prints them as patterns for a proxy
+# This list can never be complete. It finds careless use. The protection is the outbound filter: docs/ai-models-inside.md
+#
+# host names: "api.example.com" is exactly this name. "*.example.com" is everything below it. One star in the middle stands for a region.
+# We looked up all exact names and one example for most patterns: all have an address, except one that is marked.
+# source: the page or source file of the maker that names the address.
+#         "catalogue" means: only in models.dev, not found on a page of the maker.
+# servers: whom the signatures in rules/suricata/ai-services.rules watch. CHANGE-ME: your servers that need NO AI service, for example ["10.20.0.0/24", "!10.20.0.80"].
+# The example is an address range for documents (RFC 5737). No computer has it, so the signatures load everywhere and are silent until you change this line.
+# If your sensors already have a variable for these servers, write ["$NAME"]. Then every sensor must know it, or Suricata refuses the rules.
+servers: ["192.0.2.0/24"]
+
+# agents: programs = the name alone is enough. through = the name counts only if node or bun runs it, because another program has the same name.
+# commands = beginnings of a command that only this agent uses. noask = it then runs commands without asking. short = "-y" at the end of the command means the same.
+services:
+  - {name: OpenAI, hosts: [api.openai.com, "*.api.openai.com", chatgpt.com], source: "developers.openai.com data-residency (eu., us., jp. ...); chatgpt.com: codex-rs/model-provider-info (Codex with a ChatGPT login)"}
+  - {name: Anthropic Claude, hosts: [api.anthropic.com, claude.ai, "aws-external-anthropic.*.api.aws"], source: "code.claude.com network-config, claude-platform-on-aws"}
+  - {name: Google Gemini, hosts: [generativelanguage.googleapis.com, cloudcode-pa.googleapis.com], source: "aistudio.google.com/docs; cloudcode-pa: gemini-cli code_assist/server.ts (login with a Google account)"}
+  - {name: Google Vertex AI, hosts: [aiplatform.googleapis.com, "*-aiplatform.googleapis.com", "aiplatform.*.rep.googleapis.com"], source: "docs.cloud.google.com gemini/platform/resources/locations"}
+  - {name: Amazon Bedrock, hosts: ["bedrock-runtime.*.amazonaws.com", "bedrock-runtime-fips.*.amazonaws.com", "bedrock-mantle.*.api.aws"], source: "docs.aws.amazon.com bedrock endpoints, general reference"}
+  - {name: Microsoft Azure OpenAI and Foundry, hosts: ["*.openai.azure.com", "*.services.ai.azure.com"], source: "learn.microsoft.com azure/foundry/foundry-models/concepts/endpoints"}
+  - {name: GitHub Copilot, hosts: ["*.githubcopilot.com"], source: "docs.github.com copilot-allowlist-reference"}
+  - {name: xAI Grok, hosts: [api.grok.com, "*.api.grok.com", api.x.ai, cli-chat-proxy.grok.com], source: "docs.grok.com developers/quickstart, regions, build/enterprise"}
+  - {name: Cursor, hosts: ["*.cursor.sh"], source: "docs.grok.com build/agents-window/enterprise/network-configuration"}
+  - {name: Meta, hosts: [api.meta.ai], source: "dev.meta.ai/docs/overview"}
+  - {name: Mistral, hosts: [api.mistral.ai, api.eu.mistral.ai], source: "docs.mistral.ai/llms-full.txt"}
+  - {name: DeepSeek, hosts: [api.deepseek.com], source: "api-docs.deepseek.com"}
+  - {name: Alibaba Qwen, hosts: [dashscope.aliyuncs.com, dashscope-intl.aliyuncs.com, "*.dashscope.aliyuncs.com", "*.maas.aliyuncs.com", maas.qwencloudapi.com, "*.maas.qwencloudapi.com", maas.qianwenaiapi.com, "*.maas.qianwenaiapi.com"], source: "alibabacloud.com model-studio regions; qwen-code docs/users/configuration/auth.md"}
+  - {name: Moonshot Kimi, hosts: [api.moonshot.ai, api.moonshot.cn, api.kimi.ai, api.kimi.com], source: "platform.kimi.ai, platform.kimi.com, kimi.com/code/docs"}
+  - {name: Zhipu and Z.ai GLM, hosts: [api.z.ai, open.bigmodel.cn], source: "docs.z.ai, docs.bigmodel.cn"}
+  - {name: MiniMax, hosts: [api.minimax.io, api-us.minimax.io, api.minimax.cn], source: "platform.minimax.io, platform.minimax.cn"}
+  - {name: ByteDance Ark, hosts: [ark.cn-beijing.volces.com, ark.ap-southeast.bytepluses.com], source: "docs.volcengine.com, docs.byteplus.com base-url-and-authentication"}
+  - {name: Baidu Qianfan, hosts: [qianfan.baidubce.com], source: "cloud.baidu.com/doc/qianfan-api"}
+  - {name: Tencent, hosts: [tokenhub.tencentmaas.com, api.lkeap.cloud.tencent.com], source: catalogue}
+  - {name: StepFun, hosts: [api.stepfun.ai, api.stepfun.com], source: "platform.stepfun.ai; .com: catalogue"}
+  - {name: Xiaomi MiMo, hosts: [api.xiaomimimo.com], source: catalogue}
+  - {name: SiliconFlow, hosts: [api.siliconflow.com, api.siliconflow.cn], source: "docs.siliconflow.com, docs.siliconflow.cn"}
+  - {name: ModelScope, hosts: [api-inference.modelscope.cn], source: "modelscope.cn/docs/model-service/API-Inference"}
+  - {name: Hugging Face, hosts: [router.huggingface.co, api-inference.huggingface.co], source: "huggingface.co/docs/inference-providers; api-inference: older address that has no IP address any more, kept because old malware asks for it"}
+  - {name: Groq, hosts: [api.groq.com], source: "console.groq.com/docs/openai"}
+  - {name: Together, hosts: [api.together.ai, us-api.together.ai, api.together.xyz], source: "docs.together.ai openai-compatibility; .xyz: older address, not found on the page any more"}
+  - {name: Fireworks, hosts: [api.fireworks.ai], source: "docs.fireworks.ai"}
+  - {name: Cerebras, hosts: [api.cerebras.ai], source: "inference-docs.cerebras.ai/resources/openai"}
+  - {name: DeepInfra, hosts: [api.deepinfra.com], source: "docs.deepinfra.com/chat/overview"}
+  - {name: NVIDIA, hosts: [integrate.api.nvidia.com], source: "docs.api.nvidia.com/nim"}
+  - {name: SambaNova, hosts: [api.sambanova.ai], source: "docs.sambanova.ai anthropic-compatibility"}
+  - {name: Nebius, hosts: [api.tokenfactory.nebius.com], source: "docs.tokenfactory.nebius.com/quickstart"}
+  - {name: Novita, hosts: [api.novita.ai], source: "docs.novita.ai/guides/llm-api"}
+  - {name: Baseten, hosts: [inference.baseten.co], source: "docs.baseten.co/inference/model-apis"}
+  - {name: Replicate, hosts: [api.replicate.com], source: "replicate.com/docs/reference/http"}
+  - {name: Chutes, hosts: [llm.chutes.ai], source: catalogue}
+  - {name: Perplexity, hosts: [api.perplexity.ai], source: "docs.perplexity.ai"}
+  - {name: Cohere, hosts: [api.cohere.com, api.cohere.ai], source: "docs.cohere.com/docs/compatibility-api"}
+  - {name: AI21, hosts: [api.ai21.com], source: "docs.ai21.com/reference"}
+  - {name: Venice, hosts: [api.venice.ai], source: "docs.venice.ai"}
+  - {name: IBM watsonx, hosts: ["*.ml.cloud.ibm.com"], source: "cloud.ibm.com/docs/apis/watsonx-ai"}
+  - {name: Oracle, hosts: ["inference.generativeai.*.oci.oraclecloud.com"], source: "docs.oracle.com generative-ai/openai-compatible-api"}
+  - {name: Ollama cloud, hosts: [ollama.com], source: "docs.ollama.com/cloud/api"}
+  # One key for many models. The name of the model never reaches your network
+  - {name: OpenRouter, hosts: [openrouter.ai, "*.openrouter.ai"], source: "openrouter.ai/docs/quickstart"}
+  - {name: Vercel AI Gateway, hosts: [ai-gateway.vercel.sh], source: "vercel.com/docs/ai-gateway"}
+  - {name: Cloudflare AI Gateway, hosts: [gateway.ai.cloudflare.com], source: "developers.cloudflare.com/ai-gateway/usage/chat-completion"}
+  - {name: Requesty, hosts: [router.requesty.ai, router.eu.requesty.ai], source: "docs.requesty.ai/quickstart"}
+  - {name: Poe, hosts: [api.poe.com], source: "creator.poe.com/docs/external-applications/openai-compatible-api"}
+  # The maker of the agent passes the requests on
+  - {name: OpenCode, hosts: [opencode.ai], source: "opencode.ai/docs/console/models"}
+  - {name: Charm Hyper (Crush), hosts: [hyper.charm.land], source: "crush internal/agent/hyper/provider.go"}
+  - {name: Amp, hosts: [ampcode.com], source: "ampcode.com/docs"}
+  - {name: Factory Droid, hosts: [api.factory.ai, api.eu.factory.ai, prem.factory.ai, prem.eu.factory.ai], source: "docs.factory.com enterprise/network-and-deployment"}
+  - {name: Kiro, hosts: ["runtime.*.kiro.dev", q.us-east-1.amazonaws.com, q.eu-central-1.amazonaws.com], source: "kiro.dev/docs/privacy-and-security/firewalls"}
+  - {name: Cline, hosts: [api.cline.bot], source: catalogue}
+
+# programs: names that are rare enough to alert on. A name that other software uses too is only in "note". packages: text in the path of an installed copy.
+# noask: options that switch the questions off, or the way to start a task if the tool never asks. word: "WORD ... --yolo" or "WORD ... --allow-all" also counts.
+# shell: text that the tool puts in front of its commands. It stays the same if somebody renames the program.
+# asks: does the tool ask before it runs a command, if nobody changes the settings?
+# folders: where it writes its sessions. env: it sets this variable in every command that it starts (for a check by hand, see the playbook. No rule uses it).
+agents:
+  - {name: Claude Code, programs: [claude], packages: ["/@anthropic-ai/claude-code/", "/share/claude/versions/"], noask: ["--dangerously-skip-permissions", "--permission-mode bypassPermissions", "--permission-mode=bypassPermissions"], asks: "yes", folders: ["/.claude/projects/"], env: "CLAUDECODE=1", source: "code.claude.com cli-reference, claude-directory, env-vars"}
+  - {name: Codex, programs: [codex], packages: ["/@openai/codex/", "/@openai/codex-linux-", "/@openai/codex-darwin-", "/@openai/codex-win32-"], word: codex, noask: ["--dangerously-bypass-approvals-and-sandbox", "--sandbox danger-full-access", "--sandbox=danger-full-access", "-s danger-full-access", "--ask-for-approval never", "--ask-for-approval=never", "codex -a never"], asks: "outside its sandbox", folders: ["/.codex/sessions/"], env: "CODEX_THREAD_ID", source: "learn.chatgpt.com docs/enterprise/managed-configuration; codex-rs utils/cli/shared_options.rs, core/exec_env.rs"}
+  - {name: Gemini CLI, programs: [], through: [gemini], commands: ["gemini -p ", "gemini --prompt", "gemini --approval-mode", "gemini --yolo", "gemini -y"], packages: ["/@google/gemini-cli/"], word: gemini, short: "-y", noask: ["--approval-mode yolo", "--approval-mode=yolo", "--approval-mode auto_edit", "--approval-mode=auto_edit", "gemini -y "], asks: "yes", folders: ["/.gemini/tmp/"], shell: ["shopt -u promptvars nullglob extglob nocaseglob dotglob;"], env: "GEMINI_CLI=1", note: "a program for genome data has the name gemini too (github.com/arq5x/gemini), so the name alone is not used", source: "gemini-cli docs/cli/cli-reference.md, core/src/config/storage.ts, shellExecutionService.ts"}
+  - {name: Antigravity CLI, programs: [agy], packages: [], noask: ["--dangerously-skip-permissions"], asks: "own check first", folders: ["/.gemini/antigravity-cli/"], note: "the option is not in its documentation, but 3 commands of a recording use it", source: "antigravity.google/docs/cli/reference"}
+  - {name: Qwen Code, programs: [qwen], packages: ["/@qwen-code/qwen-code/"], word: qwen, short: "-y", noask: ["--approval-mode yolo", "--approval-mode=yolo", "--approval-mode auto-edit", "--approval-mode=auto-edit", "qwen -y "], asks: "a second model decides", folders: ["/.qwen/projects/"], env: "QWEN_CODE=1", source: "qwen-code docs/users/features/approval-mode.md, core/src/config/storage.ts, shellExecutionService.ts"}
+  - {name: Copilot CLI, programs: [], packages: ["/@github/copilot/", "/@github/copilot-linux", "/@github/copilot-darwin-", "/@github/copilot-win32-"], word: copilot, noask: ["--allow-all-tools"], asks: "yes", folders: ["/.copilot/session-state/"], note: "AWS had a program with the name copilot too, so the name alone is not used", source: "docs.github.com copilot-cli-reference"}
+  - {name: OpenCode, programs: [opencode], packages: ["/opencode-ai/", "/.opencode/bin/"], noask: ["opencode run "], asks: "no", folders: ["/.local/share/opencode/"], source: "opencode.ai/docs/permissions (base policy: allow everything), troubleshooting; opencode.ai/install"}
+  - {name: Aider, programs: [aider], packages: ["/aider-chat/"], noask: ["--yes-always"], asks: "yes", folders: ["/.aider.chat.history.md"], source: "aider.chat/docs/config/options.html"}
+  - {name: Goose, programs: [], packages: [], noask: ["goose run -"], asks: "no", folders: ["/.local/share/goose/sessions/"], env: "GOOSE_TERMINAL=1", note: "a well-known database tool has the name goose too, so the name alone is not used", source: "goose-docs.ai goose-permissions (autonomous by default), logs; goose shell.rs"}
+  - {name: Cline, programs: [cline], packages: ["/@cline/cli-"], word: cline, asks: "no, if it is started with a task", folders: ["/.cline/data/"], source: "docs.cline.bot/cli/cli-reference, config"}
+  - {name: Crush, programs: [], packages: ["/@charmland/crush/"], word: crush, short: "-y", noask: ["crush -y ", "crush -yy ", "crush --sysadmin"], asks: "yes", folders: ["/.crush/crush.db", "/.local/share/crush/"], env: "CRUSH=1", note: "crush is a common word: 3 commands of a public recording started another program with this name, so the name alone is not used", source: "crush internal/cmd/root.go, internal/config, internal/db/connect.go, internal/shell/shell.go"}
+  - {name: Kimi Code, programs: [kimi, kimi-cli], packages: ["/@moonshot-ai/kimi-code/"], word: kimi, short: "-y", noask: ["kimi -y ", "kimi --auto"], asks: "yes", folders: ["/.kimi-code/sessions/", "/.kimi/sessions/"], source: "kimi.com/code/docs kimi-command, data-locations; moonshotai.github.io/kimi-cli"}
+  - {name: Cursor agent, programs: [cursor-agent], packages: ["/share/cursor-agent/versions/"], word: cursor-agent, asks: "not found in its documentation", folders: [], env: "CURSOR_AGENT", source: "cursor.com/install; docs.grok.com build/agents-window (worker-reference, terminal)"}
+  - {name: Grok Build, programs: [], packages: ["/.grok/downloads/", "/.grok/bin/"], word: grok, noask: ["--always-approve"], asks: "a second model decides", folders: [], note: "no exact folder for sessions confirmed. An old program that reads log files has the name grok too, so the name alone is not used", source: "docs.grok.com build/cli/reference, features/permissions; x.ai/cli/install.sh"}
+  - {name: Amp, programs: [], packages: ["/@ampcode/cli/", "/@ampcode/cli-", "/@sourcegraph/amp/", "/.amp/bin/"], asks: "no", folders: [], note: "no folder with sessions found in its documentation", source: "ampcode.com/docs/markdown/tools (does not ask before it runs tools), ampcode.com/install.sh"}
+  - {name: Kiro CLI, programs: [kiro-cli], packages: [], noask: ["--trust-all-tools"], asks: "yes", folders: [], note: "a project can hold a folder .kiro with documents, so it does not show that the agent ran", source: "kiro.dev/docs/reference/cli-commands"}
+  - {name: Factory Droid, programs: [], packages: ["/@factory/cli-"], noask: ["--skip-permissions-unsafe"], asks: "yes", folders: ["/.factory/sessions/"], note: "a project can hold .factory/droids and .factory/skills. droid is a common word, so the name alone is not used", source: "docs.factory.com/droid-cli/cli-reference, settings"}
+  - {name: Mistral Vibe, programs: [], packages: ["/mistral-vibe/"], word: vibe, noask: ["vibe --auto-approve"], asks: "yes", folders: ["/.vibe/logs/session/"], source: "docs.mistral.ai/vibe/code/safety-approvals-permissions; mistral-vibe vibe/core/paths"}
+  - {name: OpenHands, programs: [openhands], packages: [], word: openhands, noask: ["--always-approve"], asks: "yes", folders: ["/.openhands/conversations/"], source: "docs.openhands.dev usage/cli/command-reference"}
+  - {name: Kilo Code, programs: [kilocode], packages: ["/@kilocode/cli/", "/@kilocode/cli-"], noask: ["kilo run --auto", "kilocode run --auto"], asks: "yes", folders: [], note: "kilo is also a text editor", source: "kilo.ai/docs/code-with-ai/platforms/cli"}
+  - {name: Hermes Agent, programs: [], packages: ["/hermes-agent/"], word: hermes, asks: "only for dangerous commands", folders: ["/.hermes/state.db"], source: "hermesagent.com/docs/user-guide/sessions"}
+  - {name: Pi, programs: [], packages: ["/pi-coding-agent/"], asks: "no", folders: ["/.pi/agent/sessions/"], source: "earendil-works/pi packages/coding-agent/docs/security.md, sessions.md"}
+  - {name: "CodeBuddy, iFlow, Qoder, Auggie, Continue", programs: [codebuddy, iflow, qodercli, auggie], packages: ["/@tencent-ai/codebuddy-code/", "/@iflow-ai/iflow-cli/", "/@qoder-ai/qodercli/", "/@augmentcode/auggie/", "/@continuedev/cli/"], asks: "not checked", folders: [], source: "names of the npm packages, registry.npmjs.org"}
+
+# A server that runs a model itself. port: the default, only for people. Ports are easy to change and most of them belong to other software, so no rule uses them, except 11434.
+model_servers:
+  - {name: Ollama, programs: [ollama], commands: ["ollama serve", "ollama run ", "ollama pull "], port: 11434, source: "docs.ollama.com/faq, linux. IANA lists 11434/tcp as Ollama"}
+  - {name: llama.cpp, programs: [llama-server, llama-cli], commands: ["llama serve ", "llama cli ", "llama_cpp.server"], port: 9931, note: "older versions: 8080", source: "llama.cpp tools/server/README.md"}
+  - {name: vLLM, programs: [vllm], commands: ["vllm serve ", "vllm.entrypoints."], port: 8000, source: "docs.vllm.ai cli/serve"}
+  - {name: LM Studio, programs: [llmster, lm-studio], commands: ["lms server start", "lms daemon up"], port: 1234, source: "lmstudio.ai/docs/developer/core/headless; codex-rs/model-provider-info"}
+  - {name: SGLang, programs: [], commands: ["sglang.launch_server"], port: 0, source: "docs.sglang.io/docs/basic_usage/send_request"}
+  - {name: Text Generation Inference, programs: [text-generation-launcher, text-generation-router], commands: [], port: 0, source: "huggingface.co/docs/text-generation-inference"}
+
+# An application that uses AI and answers people over the network, on your own server. Break-ins into them look the same every time: the application starts a shell, or somebody reads the keys in its environment.
+# Two rules watch what such a program starts: "A web or AI service started a shell or a network tool" and "Program started by a service read the environment, where the keys are".
+# text: a part of the command line that only this application has. It counts only if python, node or bun runs it. programs: a program of its own.
+# Another application on your server? Add one line. Look at its command line first: ps -eo args. Do not take the bare name: an installation script has it in its command too.
+# The two web servers for Python programs stand here because many AI applications run behind them, also those that this list does not name.
+applications:
+  - {name: LiteLLM, text: ["bin/litellm", "-m litellm", "litellm/proxy/"], source: "BerriAI/litellm pyproject.toml, litellm/proxy/proxy_cli.py"}
+  - {name: Langflow, text: ["bin/langflow", "-m langflow"], source: "langflow-ai/langflow docker/build_and_push.Dockerfile: langflow run"}
+  - {name: Flowise, text: ["bin/flowise"], note: "the Dockerfile in the main folder of the project runs 'pnpm start', and then no name of the application is in the command line. Add your own text for it", source: "FlowiseAI/Flowise docker/Dockerfile: flowise start"}
+  - {name: Open WebUI, text: ["bin/open-webui", "open_webui.main"], source: "open-webui/open-webui backend/start.sh"}
+  - {name: vLLM, text: ["bin/vllm", "-m vllm"], source: "vllm-project/vllm docker/Dockerfile: vllm serve"}
+  - {name: Node-RED, text: ["bin/node-red", "node-red/red.js", "node-red/bin/"], source: "node-red/node-red-docker docker-custom/scripts/entrypoint.sh; node-red bin/node-red-pi"}
+  - {name: Ollama, programs: [ollama], source: "as in model_servers"}
+  - {name: Gunicorn and Uvicorn, text: ["bin/gunicorn", "-m gunicorn", "bin/uvicorn", "-m uvicorn"], source: "gunicorn and uvicorn install a Python script with this name"}

@@ -1,0 +1,30 @@
+# Goes to /etc/falco/config.d/ai-agents.yaml, next to the rules in protect/falco-ai-agents.yaml. Falco 0.40 or newer. How to use it: docs/ssh-inside.md
+json_output: true
+file_output:
+  enabled: true
+  keep_alive: false
+  # Command lines and the decoy account stand in this file. Close the folder for other users: install -d -m 750 /var/log/falco
+  filename: /var/log/falco/ai-agents.json
+# Two more fields for the session guard: who logged in (also after sudo or su), and who the program runs as. The rules and the Wazuh decoder stay the same
+append_output:
+  - match:
+      source: syscall
+    extra_fields: [user.uid, user.loginuid]
+# Against lost events on a busy server. Explained at the top of protect/falco-ai-agents.yaml
+base_syscalls:
+  repair: true
+# CHANGE-ME on old servers. This engine needs about kernel 5.8 or newer (from Falco's documentation). Look with: uname -r
+# If your Falco runs with the kernel module today, delete the whole block "engine". Otherwise Falco may not start, and then ALL alerts of this kit are gone.
+# After the restart always look: systemctl status 'falco*'
+engine:
+  kind: modern_ebpf
+  modern_ebpf:
+    buf_size_preset: 5
+syscall_event_drops:
+  threshold: 0
+# Sign of life: one line every 15 minutes, also when nothing happens. Without it, nobody notices that Falco has stopped.
+# The session guard writes "blind" after 30 minutes without any line. Needs "priority: debug" or "info" in falco.yaml (debug is the default)
+metrics:
+  enabled: true
+  interval: 15m
+  output_rule: true

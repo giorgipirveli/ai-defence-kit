@@ -1,0 +1,23 @@
+title: Claude Code runs shell commands on this machine
+id: 1cc65ee5-947f-5ea0-9eb5-fbb2b43dff9d
+status: test
+description: 'Claude Code loads a snapshot file of the shell before every command. The path is in the command line.
+  One event for each command: group them by machine.
+
+  Evidence: seen with Claude Code on Linux, with bash and with zsh. Proves the tool, not an attack. SERVERS ONLY.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains: /shell-snapshots/snapshot-
+  condition: sel
+falsepositives:
+- Developers and administrators who use Claude Code
+- A person who lists or deletes these files
+level: medium

@@ -1,0 +1,36 @@
+title: Suricata reported a weak sign that proves nothing alone
+id: ead36c7c-0cbf-5b6e-839f-187e62f3f38f
+status: test
+description: 'A signature fired that ordinary programs and mass scanners can also trigger. Look at the other alerts
+  of the same address. Never block or isolate because of this alone.
+
+  Evidence: all signatures tested with packets on Suricata 7 and 8. In our lab one random browser name of a mass
+  scan (about 75 requests) raised an alert about an AI attack agent, so weak signatures have this rule of their
+  own. Five requests with the old browser name (9100012) do not separate an old computer from a tool: one page often
+  loads more than five files. In recorded ordinary traffic 2 of 18 addresses with this name reached the limit on
+  one website, and 0 of 9 on another.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: ids
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the name of a Suricata signature (rules/suricata). Without them this
+    rule finds nothing.'
+detection:
+  weak:
+    Signature|startswith:
+    - 'AISOC weak:'
+    - AISOC abbreviated Chrome user agent
+    - AISOC scripting client made 3 state-changing
+    - AISOC lookup of Strix telemetry or PentAGI
+    - AISOC TLS to Strix telemetry or PentAGI
+    - AISOC server connects out to the PentAGI default
+    - AISOC fixed default browser name of Strix
+  condition: weak
+falsepositives:
+- Scanners that use random browser names
+- Old browsers, integrations and monitoring
+level: medium

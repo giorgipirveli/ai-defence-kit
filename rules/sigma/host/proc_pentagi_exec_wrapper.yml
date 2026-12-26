@@ -1,0 +1,26 @@
+title: PentAGI command wrapper
+id: 93f380c8-9ba9-5a50-8a66-70dd27479c72
+status: test
+description: 'PentAGI starts every command of an agent with this shell text, in task mode and in assistant mode.
+
+  Evidence: backend/pkg/docker/flow_commands.go:9-13 at commit bfe9bf1. The text is part of the program, so another
+  image, model, prompt or scanner should not change it (read in the source).'
+references:
+- https://github.com/vxcontrol/pentagi/tree/bfe9bf1
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains|all:
+    - trap "" HUP
+    - exec sh -c "$0"
+  condition: sel
+falsepositives:
+- None known
+level: high

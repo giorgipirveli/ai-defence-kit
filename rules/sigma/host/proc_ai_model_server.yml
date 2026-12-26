@@ -1,0 +1,107 @@
+title: Program that runs a language model started on a server
+id: 6e2cdfd9-fb51-5ee1-a7b5-ada63607eee4
+status: test
+description: 'Ollama, llama.cpp, vLLM, LM Studio or a similar program runs on this machine. With a model on the
+  machine itself, an agent needs no outbound connection.
+
+  Evidence: names from the documentation of each product: rules/ai-services.yaml. SERVERS ONLY. Ports are not used:
+  vLLM uses 8000 and llama.cpp changed from 8080 to 9931, and other software uses these ports too.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.impact
+- attack.t1496
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  name:
+    CommandLine:
+    - ollama
+    - llama-server
+    - llama-cli
+    - vllm
+    - llmster
+    - lm-studio
+    - text-generation-launcher
+    - text-generation-router
+  first:
+    CommandLine|startswith:
+    - 'ollama '
+    - 'llama-server '
+    - 'llama-cli '
+    - 'vllm '
+    - 'llmster '
+    - 'lm-studio '
+    - 'text-generation-launcher '
+    - 'text-generation-router '
+  file:
+    Image|endswith:
+    - /ollama
+    - /llama-server
+    - /llama-cli
+    - /vllm
+    - /llmster
+    - /lm-studio
+    - /text-generation-launcher
+    - /text-generation-router
+  via:
+    Image|contains:
+    - /node
+    - /bun
+    - /python
+  path:
+    CommandLine|contains:
+    - '/bin/ollama '
+    - '/bin/llama-server '
+    - '/bin/llama-cli '
+    - '/bin/vllm '
+    - '/bin/llmster '
+    - '/bin/lm-studio '
+    - '/bin/text-generation-launcher '
+    - '/bin/text-generation-router '
+    - '/.bin/ollama '
+    - '/.bin/llama-server '
+    - '/.bin/llama-cli '
+    - '/.bin/vllm '
+    - '/.bin/llmster '
+    - '/.bin/lm-studio '
+    - '/.bin/text-generation-launcher '
+    - '/.bin/text-generation-router '
+  last:
+    CommandLine|endswith:
+    - /bin/ollama
+    - /bin/llama-server
+    - /bin/llama-cli
+    - /bin/vllm
+    - /bin/llmster
+    - /bin/lm-studio
+    - /bin/text-generation-launcher
+    - /bin/text-generation-router
+    - /.bin/ollama
+    - /.bin/llama-server
+    - /.bin/llama-cli
+    - /.bin/vllm
+    - /.bin/llmster
+    - /.bin/lm-studio
+    - /.bin/text-generation-launcher
+    - /.bin/text-generation-router
+  text:
+    CommandLine|contains:
+    - ollama serve
+    - 'ollama run '
+    - 'ollama pull '
+    - 'llama serve '
+    - 'llama cli '
+    - llama_cpp.server
+    - 'vllm serve '
+    - vllm.entrypoints.
+    - lms server start
+    - lms daemon up
+    - sglang.launch_server
+  condition: name or first or file or (via and (path or last)) or text
+falsepositives:
+- 'Your own model servers: exclude them by name'
+level: medium

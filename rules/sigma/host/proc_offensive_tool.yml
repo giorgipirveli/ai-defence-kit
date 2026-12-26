@@ -1,0 +1,66 @@
+title: Offensive security tool started
+id: 50ee0a60-4ab5-53f0-81b3-096b82ca776f
+status: test
+description: 'A program that attackers and testers use. AI agents start the same programs. Treat as high on a server
+  that is not used for testing.
+
+  Evidence: public recordings: 70% of commands in an Active Directory attack set (this set helped to choose the
+  words), 0 of 26,702 coding assistant commands, 3% of commands of security students. Does not depend on the AI
+  model. See docs/results.md.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.discovery
+- attack.t1046
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains:
+    - 'nxc '
+    - 'netexec '
+    - crackmapexec
+    - impacket-
+    - secretsdump.py
+    - GetUserSPNs.py
+    - GetNPUsers.py
+    - psexec.py
+    - wmiexec.py
+    - certipy-ad
+    - certipy find
+    - certipy req
+    - certipy auth
+    - certipy shadow
+    - certipy relay
+    - bloodhound-python
+    - kerbrute
+    - 'hashcat '
+    - 'sqlmap '
+    - sqlmap.py
+    - 'gobuster '
+    - 'ffuf '
+    - 'feroxbuster '
+    - 'dirsearch '
+    - 'nikto '
+    - 'wpscan '
+    - 'masscan '
+    - msfconsole
+    - msfvenom
+    - linpeas
+    - evil-winrm
+    - chisel client
+    - chisel server
+    - 'nuclei '
+    - enum4linux
+    - 'smbmap '
+    - mimikatz
+    - pypykatz
+    - 'whatweb '
+  condition: sel
+falsepositives:
+- Authorised testers, security training, your own scanners
+- Security products and scans whose command line contains a tool name
+level: medium

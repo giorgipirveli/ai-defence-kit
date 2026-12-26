@@ -1,0 +1,27 @@
+title: Server talks to an AI model service (Suricata)
+id: 41a0c513-d5c2-52de-96e8-50b42c564b43
+status: test
+description: 'A server that needs no AI service opened a connection to a public AI model service, or sent a request
+  to a language model over plain HTTP. The text of the signature says which one. This is a strong sign that the
+  server uses a model, and only a weak one for an attack.
+
+  Evidence: rules/suricata/ai-services.rules, tested with built packets on Suricata 7 and 8. The signatures watch
+  only the servers named in rules/ai-services.yaml, and at first nobody.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.command-and-control
+- attack.t1102
+logsource:
+  category: ids
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the name of a Suricata signature (rules/suricata). Without them this
+    rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith: 'AISOC AI use:'
+  condition: sel
+falsepositives:
+- 'Your own applications that use a model: take these servers out of the list'
+- A person who works on the server
+level: medium

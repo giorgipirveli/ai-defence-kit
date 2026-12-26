@@ -1,0 +1,8 @@
+; Only for Red Hat, Rocky, Alma, CentOS Stream and Fedora with SELinux ("getenforce" answers Enforcing).
+; Without it fail2ban blocks, but three parts of this kit stay silent: the points of a decoy (decoy-mark), the 4 hours for repeat offenders
+; (ai-agents-again), and the folder /run/ai-blocked for nginx behind a proxy. The policy of the system does not allow fail2ban to start its own program fail2ban-client.
+; Load (root):  semodule -i ai-agents.cil        Look: semodule -l | grep ai-agents        Remove: semodule -r ai-agents
+; 1. fail2ban may start fail2ban-client. It gets no new rights by that: the program runs with the rights of fail2ban
+(allow fail2ban_t fail2ban_client_exec_t (file (getattr open read ioctl execute execute_no_trans)))
+; 2. The folder that ai-agents-nginx makes in /run gets the type of the other files of fail2ban there. nginx may look into it
+(typetransition fail2ban_t var_run_t dir "ai-blocked" fail2ban_var_run_t)

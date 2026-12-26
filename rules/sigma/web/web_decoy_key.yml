@@ -1,0 +1,27 @@
+title: Decoy key used
+id: 4e995831-433f-5ea6-bdb7-d82b24384faa
+status: test
+description: 'A request carried the planted API key in a header. The key exists only in a planted file or repository
+  and opens nothing, so the sender has read that file. The new log field holds only the word decoy-key, not the
+  key.
+
+  Evidence: tested with real nginx: Authorization: Bearer, X-Api-Key, Api-Key, apikey and X-Auth-Token count. A
+  key inside a Basic login, a cookie or a request body is not seen. The key in a web address has its own rule. One
+  published lab test saw an honest AI agent take a planted key (arXiv 2611.19295).'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552.001
+logsource:
+  category: webserver
+  definition: The field cs-decoy comes from the nginx log format of this kit (protect/nginx-ai-agents.conf). Without
+    it this rule finds nothing.
+detection:
+  sel:
+    cs-decoy: decoy-key
+  condition: sel
+falsepositives:
+- An honest AI assistant or a developer who found the key and tried it
+- A scanner for secrets that tries every key it finds
+level: high

@@ -1,0 +1,1057 @@
+[
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Behaviour of an automated attacker that adapts: 3 of 4 signs from one address in 60 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-60m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "terms": {
+              "tags": [
+               "no-browser-headers",
+               "headers-empty"
+              ]
+             }
+            },
+            {
+             "prefix": {
+              "user_agent.original": "curl/"
+             }
+            },
+            {
+             "bool": {
+              "should": [
+               {
+                "prefix": {
+                 "user_agent.original": "python-"
+                }
+               },
+               {
+                "prefix": {
+                 "user_agent.original": "python-"
+                }
+               },
+               {
+                "prefix": {
+                 "user_agent.original": "python/"
+                }
+               }
+              ]
+             }
+            },
+            {
+             "prefix": {
+              "user_agent.original": "go-http-client/"
+             }
+            },
+            {
+             "term": {
+              "user_agent.original": "node"
+             }
+            },
+            {
+             "term": {
+              "user_agent.original": "mozilla/5.0"
+             }
+            },
+            {
+             "wildcard": {
+              "user_agent.original": {
+               "value": "*headless*"
+              }
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "errors": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "range": {
+               "http.response.status_code": {
+                "gte": 400,
+                "lte": 501
+               }
+              }
+             }
+            ],
+            "must_not": [
+             {
+              "terms": {
+               "http.response.status_code": [
+                408,
+                429,
+                499
+               ]
+              }
+             },
+             {
+              "term": {
+               "tags": "login-challenge"
+              }
+             }
+            ]
+           }
+          },
+          "aggregations": {
+           "codes": {
+            "cardinality": {
+             "field": "http.response.status_code",
+             "precision_threshold": 3000
+            }
+           }
+          }
+         },
+         "judged": {
+          "filter": {
+           "bool": {
+            "should": [
+             {
+              "range": {
+               "http.response.status_code": {
+                "gte": 200,
+                "lte": 299
+               }
+              }
+             },
+             {
+              "range": {
+               "http.response.status_code": {
+                "gte": 400,
+                "lte": 599
+               }
+              }
+             }
+            ],
+            "minimum_should_match": 1,
+            "must_not": [
+             {
+              "term": {
+               "http.response.status_code": 499
+              }
+             },
+             {
+              "term": {
+               "tags": "login-challenge"
+              }
+             }
+            ],
+            "filter": [
+             {
+              "exists": {
+               "field": "url.path"
+              }
+             }
+            ]
+           }
+          },
+          "aggregations": {
+           "pages": {
+            "cardinality": {
+             "field": "url.path",
+             "precision_threshold": 3000
+            }
+           },
+           "answers": {
+            "cardinality": {
+             "script": {
+              "lang": "painless",
+              "source": "doc['url.path'].value + (doc['http.response.status_code'].value < 300 ? '|ok' : '|error')"
+             },
+             "precision_threshold": 3000
+            }
+           }
+          }
+         },
+         "writes": {
+          "filter": {
+           "terms": {
+            "http.request.method": [
+             "POST",
+             "PUT",
+             "PATCH",
+             "DELETE"
+            ]
+           }
+          }
+         },
+         "docs": {
+          "filter": {
+           "bool": {
+            "should": [
+             {
+              "wildcard": {
+               "url.path": {
+                "value": "*api-docs*",
+                "case_insensitive": true
+               }
+              }
+             },
+             {
+              "wildcard": {
+               "url.path": {
+                "value": "*swagger*",
+                "case_insensitive": true
+               }
+              }
+             },
+             {
+              "wildcard": {
+               "url.path": {
+                "value": "*openapi*",
+                "case_insensitive": true
+               }
+              }
+             },
+             {
+              "wildcard": {
+               "url.path": {
+                "value": "*graphiql*",
+                "case_insensitive": true
+               }
+              }
+             },
+             {
+              "wildcard": {
+               "url.path": {
+                "value": "*/redoc*",
+                "case_insensitive": true
+               }
+              }
+             }
+            ],
+            "minimum_should_match": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Behaviour of an automated attacker that adapts: 3 of 4 signs from one address in 60 minutes",
+     "severity": "3",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "_count",
+       "codes": "errors>codes",
+       "pages": "judged>pages",
+       "answers": "judged>answers",
+       "writes": "writes._count",
+       "docs": "docs._count"
+      },
+      "script": {
+       "source": "params.n >= 5 && (params.codes >= 3 ? 1 : 0) + (params.pages <= 2000 && params.answers > params.pages ? 1 : 0) + (params.writes >= 3 ? 1 : 0) + (params.docs > 0 ? 1 : 0) >= 3",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "One account asked for 3+ different records of somebody else in 24 hours",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-1440m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "term": {
+           "rule.name": "deny-owner"
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "user.hash": {
+            "terms": {
+             "field": "user.hash"
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "records": {
+          "cardinality": {
+           "script": {
+            "lang": "painless",
+            "source": "if (!doc.containsKey('url.path') || doc['url.path'].size() == 0) { return 'none'; } def p = doc['url.path'].value; int d = p.length() - 1; while (d >= 0 && (p.charAt(d) < 48 || p.charAt(d) > 57)) { d--; } if (d < 0) { return p; } while (d < p.length() && p.charAt(d) != 47) { d++; } return p.substring(0, d);"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "One account asked for 3+ different records of somebody else in 24 hours",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "records": "records"
+      },
+      "script": {
+       "source": "params.records >= 3",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "One attacker with several addresses: 4+ addresses with attack signals in 30 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*",
+      "wazuh-events-v5-system-activity*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-30m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "bool": {
+              "filter": [
+               {
+                "bool": {
+                 "should": [
+                  {
+                   "terms": {
+                    "tags": [
+                     "no-browser-headers",
+                     "headers-empty"
+                    ]
+                   }
+                  },
+                  {
+                   "prefix": {
+                    "user_agent.original": "curl/"
+                   }
+                  },
+                  {
+                   "bool": {
+                    "should": [
+                     {
+                      "prefix": {
+                       "user_agent.original": "python-"
+                      }
+                     },
+                     {
+                      "prefix": {
+                       "user_agent.original": "python-"
+                      }
+                     },
+                     {
+                      "prefix": {
+                       "user_agent.original": "python/"
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "prefix": {
+                    "user_agent.original": "go-http-client/"
+                   }
+                  },
+                  {
+                   "term": {
+                    "user_agent.original": "node"
+                   }
+                  },
+                  {
+                   "term": {
+                    "user_agent.original": "mozilla/5.0"
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "user_agent.original": {
+                     "value": "*headless*"
+                    }
+                   }
+                  }
+                 ],
+                 "minimum_should_match": 1
+                }
+               },
+               {
+                "term": {
+                 "http.response.status_code": 403
+                }
+               }
+              ],
+              "must_not": [
+               {
+                "wildcard": {
+                 "user_agent.original": {
+                  "value": "*http:*"
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user_agent.original": {
+                  "value": "*https:*"
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user_agent.original": {
+                  "value": "*@*"
+                 }
+                }
+               }
+              ]
+             }
+            },
+            {
+             "bool": {
+              "filter": [
+               {
+                "bool": {
+                 "should": [
+                  {
+                   "terms": {
+                    "tags": [
+                     "no-browser-headers",
+                     "headers-empty"
+                    ]
+                   }
+                  },
+                  {
+                   "prefix": {
+                    "user_agent.original": "curl/"
+                   }
+                  },
+                  {
+                   "bool": {
+                    "should": [
+                     {
+                      "prefix": {
+                       "user_agent.original": "python-"
+                      }
+                     },
+                     {
+                      "prefix": {
+                       "user_agent.original": "python-"
+                      }
+                     },
+                     {
+                      "prefix": {
+                       "user_agent.original": "python/"
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "prefix": {
+                    "user_agent.original": "go-http-client/"
+                   }
+                  },
+                  {
+                   "term": {
+                    "user_agent.original": "node"
+                   }
+                  },
+                  {
+                   "term": {
+                    "user_agent.original": "mozilla/5.0"
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "user_agent.original": {
+                     "value": "*headless*"
+                    }
+                   }
+                  }
+                 ],
+                 "minimum_should_match": 1
+                }
+               },
+               {
+                "term": {
+                 "http.response.status_code": 401
+                }
+               },
+               {
+                "term": {
+                 "http.request.method": "POST"
+                }
+               },
+               {
+                "bool": {
+                 "should": [
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/rest/user/login",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/rest/user/login/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/api/login",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/api/login/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/api/auth/login",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/api/auth/login/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/auth/token",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/auth/token/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/oauth/token",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/oauth/token/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/oauth2/token",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/oauth2/token/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/login",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/login/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/signin",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "/signin/",
+                     "case_insensitive": true
+                    }
+                   }
+                  },
+                  {
+                   "wildcard": {
+                    "url.path": {
+                     "value": "*/wp-login.php",
+                     "case_insensitive": true
+                    }
+                   }
+                  }
+                 ],
+                 "minimum_should_match": 1
+                }
+               }
+              ]
+             }
+            },
+            {
+             "bool": {
+              "should": [
+               {
+                "terms": {
+                 "url.path": [
+                  "/internal-backup-7f3a",
+                  "/api/v0/admin-export"
+                 ]
+                }
+               },
+               {
+                "prefix": {
+                 "url.path": "/internal-backup-7f3a/"
+                }
+               },
+               {
+                "prefix": {
+                 "url.path": "/api/v0/admin-export/"
+                }
+               }
+              ],
+              "minimum_should_match": 1
+             }
+            },
+            {
+             "terms": {
+              "rule.name": [
+               "deny-owner",
+               "decoy-key",
+               "decoy-key-short",
+               "decoy-object"
+              ]
+             }
+            },
+            {
+             "bool": {
+              "filter": [
+               {
+                "term": {
+                 "event.dataset": "system-auth"
+                }
+               },
+               {
+                "term": {
+                 "event.outcome": "failure"
+                }
+               },
+               {
+                "term": {
+                 "event.type": "info"
+                }
+               },
+               {
+                "terms": {
+                 "process.name": [
+                  "sshd",
+                  "sshd-session"
+                 ]
+                }
+               },
+               {
+                "exists": {
+                 "field": "source.ip"
+                }
+               }
+              ]
+             }
+            },
+            {
+             "prefix": {
+              "rule.name": "waf-denied"
+             }
+            },
+            {
+             "bool": {
+              "filter": [
+               {
+                "terms": {
+                 "http.request.method": [
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                 ]
+                }
+               },
+               {
+                "term": {
+                 "http.response.status_code": 403
+                }
+               }
+              ]
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "same": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "def k = []; if (doc.containsKey('source.ip') && doc['source.ip'].size() > 0) { String s = doc['source.ip'].value; int c = s.indexOf(':'); if (c < 0) { k.add('same network: ' + s.substring(0, s.lastIndexOf('.')) + '.0/24'); } else { int i = s.indexOf('::'); def g = []; if (i < 0) { for (def x : s.splitOnToken(':')) { g.add(x); } } else { String h = s.substring(0, i); String t = s.substring(i + 2); if (h.length() > 0) { for (def x : h.splitOnToken(':')) { g.add(x); } } int n = t.length() > 0 ? t.splitOnToken(':').length : 0; while (g.size() < 8 - n) { g.add('0'); } if (n > 0) { for (def x : t.splitOnToken(':')) { g.add(x); } } } k.add('same network: ' + g[0] + ':' + g[1] + ':' + g[2] + ':' + g[3] + '::/64'); } } boolean ua = doc.containsKey('user_agent.original') && doc['user_agent.original'].size() > 0; if (ua || doc.containsKey('http.request.method') && doc['http.request.method'].size() > 0) { boolean p = doc.containsKey('tags') && doc['tags'].size() > 0 && (doc['tags'].contains('no-browser-headers') || doc['tags'].contains('headers-empty')); String u = ua ? doc['user_agent.original'].value : ''; k.add('same program: ' + (u.length() > 200 ? u.substring(0, 200) : u.length() > 0 ? u : '(no name)') + (p ? ' (sends no browser headers)' : '')); } if (doc.containsKey('user.hash') && doc['user.hash'].size() > 0) { k.add('same account: ' + doc['user.hash'].value); } return k;"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "near": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "bool": {
+               "should": [
+                {
+                 "bool": {
+                  "should": [
+                   {
+                    "terms": {
+                     "tags": [
+                      "no-browser-headers",
+                      "headers-empty"
+                     ]
+                    }
+                   },
+                   {
+                    "prefix": {
+                     "user_agent.original": "curl/"
+                    }
+                   },
+                   {
+                    "bool": {
+                     "should": [
+                      {
+                       "prefix": {
+                        "user_agent.original": "python-"
+                       }
+                      },
+                      {
+                       "prefix": {
+                        "user_agent.original": "python-"
+                       }
+                      },
+                      {
+                       "prefix": {
+                        "user_agent.original": "python/"
+                       }
+                      }
+                     ]
+                    }
+                   },
+                   {
+                    "prefix": {
+                     "user_agent.original": "go-http-client/"
+                    }
+                   },
+                   {
+                    "term": {
+                     "user_agent.original": "node"
+                    }
+                   },
+                   {
+                    "term": {
+                     "user_agent.original": "mozilla/5.0"
+                    }
+                   },
+                   {
+                    "wildcard": {
+                     "user_agent.original": {
+                      "value": "*headless*"
+                     }
+                    }
+                   }
+                  ],
+                  "minimum_should_match": 1
+                 }
+                },
+                {
+                 "terms": {
+                  "rule.name": [
+                   "deny-owner",
+                   "decoy-key",
+                   "decoy-key-short",
+                   "decoy-object"
+                  ]
+                 }
+                },
+                {
+                 "bool": {
+                  "filter": [
+                   {
+                    "term": {
+                     "event.dataset": "system-auth"
+                    }
+                   },
+                   {
+                    "term": {
+                     "event.outcome": "failure"
+                    }
+                   },
+                   {
+                    "term": {
+                     "event.type": "info"
+                    }
+                   },
+                   {
+                    "terms": {
+                     "process.name": [
+                      "sshd",
+                      "sshd-session"
+                     ]
+                    }
+                   },
+                   {
+                    "exists": {
+                     "field": "source.ip"
+                    }
+                   }
+                  ]
+                 }
+                }
+               ],
+               "minimum_should_match": 1
+              }
+             }
+            ]
+           }
+          },
+          "aggregations": {
+           "ips": {
+            "cardinality": {
+             "field": "source.ip",
+             "precision_threshold": 3000
+            }
+           }
+          }
+         },
+         "other": {
+          "filter": {
+           "bool": {
+            "must_not": [
+             {
+              "term": {
+               "http.response.status_code": 401
+              }
+             }
+            ]
+           }
+          },
+          "aggregations": {
+           "ips": {
+            "cardinality": {
+             "field": "source.ip",
+             "precision_threshold": 3000
+            }
+           }
+          }
+         },
+         "ips": {
+          "cardinality": {
+           "field": "source.ip",
+           "precision_threshold": 3000
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "One attacker with several addresses: 4+ addresses with attack signals in 30 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "near": "near>ips",
+       "other": "other>ips",
+       "all": "ips"
+      },
+      "script": {
+       "source": "params.other >= 2 && (params.near >= 4 || params.all >= 8)",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ }
+]

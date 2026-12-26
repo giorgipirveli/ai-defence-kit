@@ -1,0 +1,285 @@
+title: Firewall rules or address blocks removed by hand
+id: 25bcc8b6-49eb-5c07-b79c-df7839f227c4
+status: test
+description: 'A command deletes firewall rules, stops the firewall, sets an address free that fail2ban had blocked,
+  stops one of its filters, or puts an address on its list of exceptions. An attacker does this to get rid of his
+  own block.
+
+  Evidence: In one lab run ''fail2ban-client unban --all'' appeared 706 times. In public data 1 match in 23,554
+  commands of AI attackers, 32 in 180,257 lines of shell history (23 of them empty the rules of iptables), 0 in
+  160,342 program starts of a hacking exercise'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1686
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  nft:
+    Image|endswith: /nft
+    CommandLine|re: '[^a-z0-9_](flush[^a-z0-9_]+(ruleset|table|chain)|(delete|destroy)[^a-z0-9_]+(table|chain|rule))'
+  nset:
+    Image|endswith: /nft
+    CommandLine|re: '[^a-z0-9_]((flush|delete|destroy)[^a-z0-9_]+set|(delete|destroy)[^a-z0-9_]+element)'
+  ours:
+    CommandLine|re: f2b|ai_block_keeper|ai_network_keeper|ai_app_port|egress_guard|local_guard
+  ipt:
+    Image|endswith:
+    - /iptables
+    - /ip6tables
+    - /iptables-nft
+    - /xtables-nft-multi
+    - /xtables-legacy-multi
+  wipe:
+    CommandLine|endswith:
+    - ' -F'
+    - ' --flush'
+  chain:
+    CommandLine|re: ' (-F|--flush) (-|INPUT|OUTPUT)| (-F|-D|--delete) f2b| (-P|--policy) (INPUT|OUTPUT) ACCEPT'
+  del:
+    CommandLine|re: ' (-D|--delete) (INPUT|OUTPUT) '
+  block:
+    CommandLine|re: ' (DROP|REJECT)|-j f2b| (-D|--delete) (INPUT|OUTPUT) [1-9]'
+  client:
+    CommandLine|contains: 'fail2ban-client '
+  act:
+    CommandLine|re: ' (unban|unbanip|addignoreip|delaction|stop|maxretry|findtime|delfailregex|addignoreregex|dellogpath|loglevel|logtarget)
+      | --unban| idle on'
+  typed:
+    CommandLine|endswith: ' -i'
+  python:
+    Image|contains: /python
+  ufw:
+    CommandLine|re: ufw (--force )?(disable|reset)
+  ctlpath:
+    Image|endswith:
+    - /systemctl
+  ctlline:
+    CommandLine|startswith:
+    - 'systemctl '
+    - '/usr/bin/systemctl '
+    - '/usr/sbin/systemctl '
+  ctlword:
+    CommandLine|re: ' (stop|disable|mask|kill|freeze) '
+  aptpath:
+    Image|endswith:
+    - /apt
+    - /apt-get
+    - /aptitude
+    - /dnf
+    - /dnf5
+    - /yum
+    - /microdnf
+    - /zypper
+    - /snap
+  aptline:
+    CommandLine|startswith:
+    - 'apt '
+    - '/usr/bin/apt '
+    - '/usr/sbin/apt '
+    - 'apt-get '
+    - '/usr/bin/apt-get '
+    - '/usr/sbin/apt-get '
+    - 'aptitude '
+    - '/usr/bin/aptitude '
+    - '/usr/sbin/aptitude '
+    - 'dnf '
+    - '/usr/bin/dnf '
+    - '/usr/sbin/dnf '
+    - 'dnf5 '
+    - '/usr/bin/dnf5 '
+    - '/usr/sbin/dnf5 '
+    - 'yum '
+    - '/usr/bin/yum '
+    - '/usr/sbin/yum '
+    - 'microdnf '
+    - '/usr/bin/microdnf '
+    - '/usr/sbin/microdnf '
+    - 'zypper '
+    - '/usr/bin/zypper '
+    - '/usr/sbin/zypper '
+    - 'snap '
+    - '/usr/bin/snap '
+    - '/usr/sbin/snap '
+  aptword:
+    CommandLine|re: ' (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- '
+  pkgpath:
+    Image|endswith:
+    - /dpkg
+    - /rpm
+  pkgline:
+    CommandLine|startswith:
+    - 'dpkg '
+    - '/usr/bin/dpkg '
+    - '/usr/sbin/dpkg '
+    - 'rpm '
+    - '/usr/bin/rpm '
+    - '/usr/sbin/rpm '
+  pkgword:
+    CommandLine|re: ' (-[rPe]|--remove|--purge|--erase) | -ev'
+  yum:
+    Image|contains: python
+    CommandLine|contains:
+    - '/bin/dnf '
+    - '/bin/yum '
+  gone:
+    CommandLine|re: ' (remove|erase|autoremove) '
+  invoke:
+    CommandLine|startswith:
+    - 'deb-systemd-inv /usr/bin/deb-systemd-invoke '
+    - 'perl /usr/bin/deb-systemd-invoke '
+    - '/usr/bin/perl /usr/bin/deb-systemd-invoke '
+    CommandLine|contains: ' stop '
+  wrap:
+    Image|endswith: /systemd-run
+    CommandLine|re: nft (flush|delete|destroy)|tables -[FDP]|fail2ban-client unban| unbanip |ufw disable
+  fw:
+    CommandLine|re: firewalld|nftables|ufw|netfilter-persistent|iptables
+  work:
+    ParentImage|startswith:
+    - /usr/bin/dockerd
+    - /usr/sbin/libvirtd
+    - /usr/sbin/virtnetworkd
+    - /usr/bin/podman
+    - /usr/lib/podman/netavark
+    - /usr/libexec/podman/netavark
+    - /usr/bin/kubelet
+    - /usr/local/bin/k3s
+    - /usr/sbin/tailscaled
+    - /opt/puppetlabs/puppet/bin/
+    - /var/ossec/
+  path:
+    ParentImage|contains: /
+  py:
+    ParentImage|startswith:
+    - /usr/bin/python
+    - /usr/libexec/platform-python
+  pl:
+    ParentImage|startswith: /usr/bin/perl
+  sh:
+    ParentImage:
+    - /usr/bin/dash
+    - /usr/bin/bash
+    - /usr/bin/sh
+    - /bin/dash
+    - /bin/bash
+    - /bin/sh
+  worker:
+    ParentCommandLine|startswith:
+    - 'fail2ban-server /usr/bin/fail2ban-server '
+    - 'fail2ban-server -s /usr/bin/fail2ban-server '
+    - 'fail2ban-server -sP /usr/bin/fail2ban-server '
+    - '/usr/bin/python3 /usr/bin/fail2ban-server '
+    - '/usr/bin/python3 -s /usr/bin/fail2ban-server '
+    - '/usr/bin/python3 -sP /usr/bin/fail2ban-server '
+    - 'python3 /usr/bin/fail2ban-server '
+    - 'python3 -s /usr/bin/fail2ban-server '
+    - 'python3 -sP /usr/bin/fail2ban-server '
+    - '/usr/libexec/platform-python /usr/bin/fail2ban-server '
+    - '/usr/libexec/platform-python -s /usr/bin/fail2ban-server '
+    - '/usr/libexec/platform-python -sP /usr/bin/fail2ban-server '
+    - 'firewalld /usr/sbin/firewalld '
+    - 'firewalld -s /usr/sbin/firewalld '
+    - 'firewalld -sP /usr/sbin/firewalld '
+    - '/usr/bin/python3 /usr/sbin/firewalld '
+    - '/usr/bin/python3 -s /usr/sbin/firewalld '
+    - '/usr/bin/python3 -sP /usr/sbin/firewalld '
+    - 'python3 /usr/sbin/firewalld '
+    - 'python3 -s /usr/sbin/firewalld '
+    - 'python3 -sP /usr/sbin/firewalld '
+    - '/usr/libexec/platform-python /usr/sbin/firewalld '
+    - '/usr/libexec/platform-python -s /usr/sbin/firewalld '
+    - '/usr/libexec/platform-python -sP /usr/sbin/firewalld '
+    - 'ufw /usr/sbin/ufw '
+    - 'ufw -s /usr/sbin/ufw '
+    - 'ufw -sP /usr/sbin/ufw '
+    - '/usr/bin/python3 /usr/sbin/ufw '
+    - '/usr/bin/python3 -s /usr/sbin/ufw '
+    - '/usr/bin/python3 -sP /usr/sbin/ufw '
+    - 'python3 /usr/sbin/ufw '
+    - 'python3 -s /usr/sbin/ufw '
+    - 'python3 -sP /usr/sbin/ufw '
+    - '/usr/libexec/platform-python /usr/sbin/ufw '
+    - '/usr/libexec/platform-python -s /usr/sbin/ufw '
+    - '/usr/libexec/platform-python -sP /usr/sbin/ufw '
+    - 'ai-block /usr/local/sbin/ai-block '
+    - 'ai-block -s /usr/local/sbin/ai-block '
+    - 'ai-block -sP /usr/local/sbin/ai-block '
+    - '/usr/bin/python3 /usr/local/sbin/ai-block '
+    - '/usr/bin/python3 -s /usr/local/sbin/ai-block '
+    - '/usr/bin/python3 -sP /usr/local/sbin/ai-block '
+    - 'python3 /usr/local/sbin/ai-block '
+    - 'python3 -s /usr/local/sbin/ai-block '
+    - 'python3 -sP /usr/local/sbin/ai-block '
+    - '/usr/libexec/platform-python /usr/local/sbin/ai-block '
+    - '/usr/libexec/platform-python -s /usr/local/sbin/ai-block '
+    - '/usr/libexec/platform-python -sP /usr/local/sbin/ai-block '
+  ufwinit:
+    ParentCommandLine|startswith:
+    - 'ufw-init /usr/lib/ufw/ufw-init '
+    - '/bin/sh /usr/lib/ufw/ufw-init '
+    - '/bin/bash /usr/lib/ufw/ufw-init '
+  self:
+    ParentCommandLine|startswith: '/bin/sh -c '
+    ParentCommandLine|contains: f2b
+    CommandLine|contains: f2b
+  fuse:
+    ParentCommandLine|startswith:
+    - /bin/sh -c if nft "add element inet f2b
+    - /bin/sh -c if [ ! -e "/run/ai-blocked/
+    - sh -c if nft "add element inet f2b
+    - sh -c if [ ! -e "/run/ai-blocked/
+    CommandLine|contains: ' unbanip '
+  systemd:
+    ParentImage:
+    - /usr/lib/systemd/systemd
+    - /lib/systemd/systemd
+  prerm:
+    ParentCommandLine|startswith:
+    - 'nftables.prerm /var/lib/dpkg/info/nftables.prerm '
+    - 'nftables.prerm -e /var/lib/dpkg/info/nftables.prerm '
+    - '/bin/sh /var/lib/dpkg/info/nftables.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/nftables.prerm '
+    - '/bin/bash /var/lib/dpkg/info/nftables.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/nftables.prerm '
+    - 'ufw.prerm /var/lib/dpkg/info/ufw.prerm '
+    - 'ufw.prerm -e /var/lib/dpkg/info/ufw.prerm '
+    - '/bin/sh /var/lib/dpkg/info/ufw.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/ufw.prerm '
+    - '/bin/bash /var/lib/dpkg/info/ufw.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/ufw.prerm '
+    - 'firewalld.prerm /var/lib/dpkg/info/firewalld.prerm '
+    - 'firewalld.prerm -e /var/lib/dpkg/info/firewalld.prerm '
+    - '/bin/sh /var/lib/dpkg/info/firewalld.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/firewalld.prerm '
+    - '/bin/bash /var/lib/dpkg/info/firewalld.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/firewalld.prerm '
+    - 'netfilter-persi /var/lib/dpkg/info/netfilter-persistent.prerm '
+    - 'netfilter-persi -e /var/lib/dpkg/info/netfilter-persistent.prerm '
+    - '/bin/sh /var/lib/dpkg/info/netfilter-persistent.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/netfilter-persistent.prerm '
+    - '/bin/bash /var/lib/dpkg/info/netfilter-persistent.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/netfilter-persistent.prerm '
+    - 'iptables-persis /var/lib/dpkg/info/iptables-persistent.prerm '
+    - 'iptables-persis -e /var/lib/dpkg/info/iptables-persistent.prerm '
+    - '/bin/sh /var/lib/dpkg/info/iptables-persistent.prerm '
+    - '/bin/sh -e /var/lib/dpkg/info/iptables-persistent.prerm '
+    - '/bin/bash /var/lib/dpkg/info/iptables-persistent.prerm '
+    - '/bin/bash -e /var/lib/dpkg/info/iptables-persistent.prerm '
+  debian:
+    ParentCommandLine|startswith:
+    - 'deb-systemd-inv /usr/bin/deb-systemd-invoke '
+    - 'perl /usr/bin/deb-systemd-invoke '
+    - '/usr/bin/perl /usr/bin/deb-systemd-invoke '
+  condition: (((nft or (nset and ours) or (ipt and (wipe or chain or (del and block))) or (python and ((client and
+    (act or typed)) or ufw))) and not systemd and not work and (not (worker) or (path and not py)) and (not (ufwinit
+    or self or fuse) or (path and not sh))) or ((((ctlpath or ctlline) and ctlword) or invoke or ((aptpath or aptline)
+    and aptword) or ((pkgpath or pkgline) and pkgword) or (yum and gone)) and fw) or wrap) and (not (prerm) or (path
+    and not sh)) and (not (debian) or (path and not pl))
+falsepositives:
+- Administrators who set one of their own addresses free, or change the firewall
+- Your own firewall script that empties the rules first and then loads them again, also at every start of the server
+- Ansible, if it removes a firewall rule
+level: medium

@@ -1,0 +1,32 @@
+title: Shell command with two or more section labels
+id: 772c5975-0026-5ae0-bfae-0c9420655063
+status: test
+description: 'One command line prints two or more labels such as echo ''--- disk ---'' between its steps: several
+  questions packed into one command. One event is enough. Commands that sshd starts directly are left out here:
+  they belong to the rules for SSH.
+
+  Evidence: docs/results.md, section 3: 0 of 279,256 commands of people and automation, 1,936 of 277,860 commands
+  of AI agents. In ordinary work 0 to 34% of the sessions of a model family had such a command. Gemini, Grok, GPT-OSS
+  and Llama never wrote one there, so silence proves nothing.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|re: echo +.?(---|===).*echo +.?(---|===)
+  keyfile:
+    CommandLine|contains:
+    - '-----BEGIN'
+    - '-----END'
+  ssh:
+    ParentImage|contains: /sshd
+  condition: sel and not keyfile and not ssh
+falsepositives:
+- Deployment or check scripts that send several steps in one command and print headings
+- Developers' AI coding assistants
+level: medium

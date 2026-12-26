@@ -1,0 +1,88 @@
+title: AI-style shell command started in a container from outside
+id: a38df68c-5fbf-53b3-8b7f-681a5749930d
+status: test
+description: 'Somebody with access to Docker or Kubernetes started a command in the style of an AI agent inside
+  a running container (docker exec, kubectl exec). It does not come from the application in the container. Sees
+  only shells, not programs that are started directly. So give access to Docker and Kubernetes to as few people
+  as possible. Before you switch this rule on, put the exact text of your own jobs into the list JOBS_CONTAINER.
+
+  Evidence: the same signs and recordings as in the SSH rule. 0 of 1,783 health checks (9 projects), 1 of 233 start
+  commands (6 projects) and 0 of 346 shell commands in systemd services match. Falco 0.45 named containerd-shim-runc-v2,
+  runc or systemd as the parent of docker exec: 229, 51 and 29 of 309 commands in our test. systemd appears for
+  containers that are older than the start of Falco. It is also the parent of every service of the server itself,
+  so there the event must have the name of a container other than host. Tested with docker exec. With conmon and
+  crun (Podman, CRI-O) or kubectl exec, prove it with one command of your own. A command with two section labels
+  also raises the alert about labels: it is one command, not two. See docs/results.md.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.t1609
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sep:
+    CommandLine|contains:
+    - echo ---
+    - echo "---
+    - echo '---
+    - echo  ---
+    - echo  "---
+    - echo  '---
+    - echo ===
+    - echo "===
+    - echo '===
+    - echo  ===
+    - echo  "===
+    - echo  '===
+    - 'echo ###'
+    - echo "###
+    - echo '###
+    - 'echo  ###'
+    - echo  "###
+    - echo  '###
+  code:
+    CommandLine|contains: '%{http_code}'
+  trim:
+    CommandLine|re: '[|] *(head|tail) +-(n *|c *)?[0-9]+'
+  merge:
+    CommandLine|contains:
+    - 2>&1
+    - 2>/dev/null
+  inl:
+    CommandLine|re: python3? +(-c|-? *[;-=][;-=])
+  loop:
+    CommandLine|re: 'for +[a-zA-Z_]+ +in '
+  wait:
+    CommandLine|contains: 'sleep '
+  keyfile:
+    CommandLine|contains:
+    - '-----BEGIN'
+    - '-----END'
+  outside:
+    ParentImage|endswith:
+    - /containerd-shim-runc-v2
+    - /containerd-shim
+    - /conmon
+    - /runc
+    - /crun
+  sysd:
+    ParentImage|endswith: /systemd
+    ContainerName|re: '[a-zA-Z0-9]'
+  server:
+    ContainerName: host
+  job:
+    CommandLine:
+    - sh -c echo '=== CHANGE-ME backup ==='; /opt/backup.sh
+    - sh -c echo '--- CHANGE-ME cleanup ---'; find /tmp -name '\*.old' -delete
+  condition: (outside or (sysd and not server)) and ((sep and (not keyfile or code or trim or merge or inl or loop))
+    or ((code or loop) and (trim or inl)) or (code and (merge or loop) and not wait)) and not job
+falsepositives:
+- 'Jobs and tests that run with docker exec or kubectl exec: 29 of 2,357 such commands in public scripts and workflows
+  match, in 19 of 416 projects'
+- Administrators who let an AI assistant work with docker exec
+- A start command or health check written in this style
+- Services inside a container that runs systemd
+level: medium

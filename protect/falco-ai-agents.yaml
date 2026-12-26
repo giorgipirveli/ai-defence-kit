@@ -1,0 +1,412 @@
+# Falco 0.40 or newer: sends the events our rules need to Wazuh. Set json_output: true and file_output in falco.yaml.
+# Wazuh reads the file with decoder/ai-exec/0. The macros below are our own, so the file does not depend on Falco's default macros.
+# container.name needs the container plugin (part of the default setup).
+# USE ON SERVERS ONLY. AI coding assistants on developer computers match by design.
+# Command lines can contain passwords: limit who can read the Falco file and the Wazuh index.
+# Falco stops at the first matching rule. Load this file before falco_rules.yaml, or set rule_matching: all.
+# LOST EVENTS. On a busy server Falco can lose events, and then these rules miss commands. With its default settings, Falco lost about a fifth of the
+# events in one second in our test on a busy computer. Put these settings into /etc/falco/config.d/ai-agents.yaml:
+#   base_syscalls: {repair: true}                                         only read the system calls that the loaded rules need
+#   engine: {kind: modern_ebpf, modern_ebpf: {buf_size_preset: 5}}        buffers of 16 MB, not 8 MB. There is one for every 2 processor threads. Which size: see below
+#   syscall_event_drops: {threshold: 0}                                   report EVERY loss
+# The last line matters: by default Falco says nothing while it loses less than 10% of the events of a second. "No message" is then no proof.
+# The first line helps only if few rules are loaded: the default falco_rules.yaml needs many more system calls (from Falco's own documentation).
+# WHICH SIZE? Memory for all buffers = processor threads / 2 x size of one buffer. Falco itself needed up to 400 MB more on our busy server.
+#   4 (8 MB, the default of Falco)   small server with few programs, and no alert about lost events
+#   5 (16 MB)                        start with this one. 8 threads: 64 MB of buffers, 24 threads: 192 MB
+#   6 (32 MB)                        "Falco lost many events" comes again and again in short peaks, AND the memory is free. 8 threads: 128 MB, 24 threads: 384 MB
+#   Every size loses events if the server is overloaded for minutes. Then look for the cause, and limit the programs that need the work.
+# In our lab, with size 5 and 24 threads, Falco lost 14 to 32% of the events in single seconds of very heavy load. Size 6 without much load: no loss.
+# If Falco runs in a container, its limit must hold the buffers, 400 MB for Falco and a reserve: about 700 MB with size 5, 900 MB with size 6 and 24 threads
+# (641 MB at most without much load, about 780 MB under heavy load, calculated).
+# With a limit of 512 MB the kernel stopped it at the start in all of our tries.
+# Falco reports a loss in the same file: "Falco internal: syscall event drop", at most every 30 seconds. It needs "priority: debug", the default. The rule "Falco lost many
+# events" of this kit raises an alert from 1,000 events and about a tenth of all events on (tools/falco_lost.py). Smaller losses are only stored.
+# protect/ssh-ai-agents/falco-session-guard.yaml has all settings in one file, with two more fields for the session guard (docs/ssh-inside.md).
+- macro: aisoc_exec
+  condition: (evt.type in (execve, execveat) and evt.arg.res=0)
+- macro: aisoc_write
+  condition: (evt.type in (open, openat, openat2) and evt.is_open_write=true and fd.typechar='f' and fd.num>=0)
+- macro: aisoc_sep   # written as a block, because ' #' would start a comment
+  condition: >
+    ((proc.cmdline contains "echo ---" or proc.cmdline contains "echo \"---" or proc.cmdline contains "echo '---" or proc.cmdline contains "echo  ---" or proc.cmdline contains "echo  \"---" or proc.cmdline contains "echo  '---" or proc.cmdline contains "echo ===" or proc.cmdline contains "echo \"===" or proc.cmdline contains "echo '===" or proc.cmdline contains "echo  ===" or proc.cmdline contains "echo  \"===" or proc.cmdline contains "echo  '===" or proc.cmdline contains "echo ###" or proc.cmdline contains "echo \"###" or proc.cmdline contains "echo '###" or proc.cmdline contains "echo  ###" or proc.cmdline contains "echo  \"###" or proc.cmdline contains "echo  '###") and not proc.cmdline contains "-----BEGIN" and not proc.cmdline contains "-----END")
+- macro: aisoc_comment
+  condition: >
+    (proc.cmdline contains "c # " or proc.cmdline contains " eval '# " or proc.cmdline contains " eval \"# ")
+- macro: aisoc_code
+  condition: (proc.cmdline contains "%{http_code}")
+- macro: aisoc_trim
+  condition: (proc.cmdline contains "|  head -" or proc.cmdline contains "|  tail -" or proc.cmdline contains "| head -" or proc.cmdline contains "|head -" or proc.cmdline contains "| tail -" or proc.cmdline contains "|tail -")
+- macro: aisoc_merge
+  condition: (proc.cmdline contains "2>&1" or proc.cmdline contains "2>/dev/null")
+- macro: aisoc_inline
+  condition: (proc.cmdline contains "python3 -c" or proc.cmdline contains "python -c" or proc.cmdline contains "python3 - <<" or proc.cmdline contains "python3 <<" or proc.cmdline contains "python - <<" or proc.cmdline contains "python <<")
+- macro: aisoc_block
+  condition: (proc.cmdline contains "<<'PY" or proc.cmdline contains "<<'EOF" or proc.cmdline contains "<<'PATCH" or proc.cmdline contains "<< 'PY" or proc.cmdline contains "<< 'EOF" or proc.cmdline contains "<< 'PATCH" or proc.cmdline contains "<<\"PY" or proc.cmdline contains "<<\"EOF" or proc.cmdline contains "<<\"PATCH" or proc.cmdline contains "<< \"PY" or proc.cmdline contains "<< \"EOF" or proc.cmdline contains "<< \"PATCH")
+- macro: aisoc_lines
+  condition: (proc.cmdline contains "sed -n '" or proc.cmdline contains "sed -n \"" or proc.cmdline contains "sed -n 1,")
+- macro: aisoc_loop
+  condition: (proc.cmdline contains "for " and proc.cmdline contains " in " and proc.cmdline contains "do ")
+# The macros between the two marks come from rules/ai-services.yaml. tools/build_sigma.py writes them. Do not change them here.
+# BEGIN ai-services
+- macro: aisoc_agent
+  condition: >
+    (proc.name in (claude, codex, agy, qwen, opencode, aider, cline, kimi, kimi-cli, cursor-agent, kiro-cli, openhands, kilocode, codebuddy, iflow, qodercli, auggie) or proc.exepath endswith /claude or proc.exepath endswith /codex or proc.exepath endswith /agy or proc.exepath endswith /qwen or proc.exepath endswith /opencode or proc.exepath endswith /aider or proc.exepath endswith /cline or proc.exepath endswith /kimi or proc.exepath endswith /kimi-cli or proc.exepath endswith /cursor-agent or proc.exepath endswith /kiro-cli or proc.exepath endswith /openhands or proc.exepath endswith /kilocode or proc.exepath endswith /codebuddy or proc.exepath endswith /iflow or proc.exepath endswith /qodercli or proc.exepath endswith /auggie or ((proc.exepath contains "/node" or proc.exepath contains "/bun" or proc.exepath contains "/python") and (proc.cmdline contains "/bin/claude" or proc.cmdline contains "/bin/codex" or proc.cmdline contains "/bin/agy" or proc.cmdline contains "/bin/qwen" or proc.cmdline contains "/bin/opencode" or proc.cmdline contains "/bin/aider" or proc.cmdline contains "/bin/cline" or proc.cmdline contains "/bin/kimi" or proc.cmdline contains "/bin/kimi-cli" or proc.cmdline contains "/bin/cursor-agent" or proc.cmdline contains "/bin/kiro-cli" or proc.cmdline contains "/bin/openhands" or proc.cmdline contains "/bin/kilocode" or proc.cmdline contains "/bin/codebuddy" or proc.cmdline contains "/bin/iflow" or proc.cmdline contains "/bin/qodercli" or proc.cmdline contains "/bin/auggie" or proc.cmdline contains "/.bin/claude" or proc.cmdline contains "/.bin/codex" or proc.cmdline contains "/.bin/agy" or proc.cmdline contains "/.bin/qwen" or proc.cmdline contains "/.bin/opencode" or proc.cmdline contains "/.bin/aider" or proc.cmdline contains "/.bin/cline" or proc.cmdline contains "/.bin/kimi" or proc.cmdline contains "/.bin/kimi-cli" or proc.cmdline contains "/.bin/cursor-agent" or proc.cmdline contains "/.bin/kiro-cli" or proc.cmdline contains "/.bin/openhands" or proc.cmdline contains "/.bin/kilocode" or proc.cmdline contains "/.bin/codebuddy" or proc.cmdline contains "/.bin/iflow" or proc.cmdline contains "/.bin/qodercli" or proc.cmdline contains "/.bin/auggie" or proc.cmdline contains "/@anthropic-ai/claude-code/" or proc.cmdline contains "/share/claude/versions/" or proc.cmdline contains "/@openai/codex/" or proc.cmdline contains "/@openai/codex-linux-" or proc.cmdline contains "/@openai/codex-darwin-" or proc.cmdline contains "/@openai/codex-win32-" or proc.cmdline contains "/@google/gemini-cli/" or proc.cmdline contains "/@qwen-code/qwen-code/" or proc.cmdline contains "/@github/copilot/" or proc.cmdline contains "/@github/copilot-linux" or proc.cmdline contains "/@github/copilot-darwin-" or proc.cmdline contains "/@github/copilot-win32-" or proc.cmdline contains "/opencode-ai/" or proc.cmdline contains "/.opencode/bin/" or proc.cmdline contains "/aider-chat/" or proc.cmdline contains "/@cline/cli-" or proc.cmdline contains "/@charmland/crush/" or proc.cmdline contains "/@moonshot-ai/kimi-code/" or proc.cmdline contains "/share/cursor-agent/versions/" or proc.cmdline contains "/.grok/downloads/" or proc.cmdline contains "/.grok/bin/" or proc.cmdline contains "/@ampcode/cli/" or proc.cmdline contains "/@ampcode/cli-" or proc.cmdline contains "/@sourcegraph/amp/" or proc.cmdline contains "/.amp/bin/" or proc.cmdline contains "/@factory/cli-" or proc.cmdline contains "/mistral-vibe/" or proc.cmdline contains "/@kilocode/cli/" or proc.cmdline contains "/@kilocode/cli-" or proc.cmdline contains "/hermes-agent/" or proc.cmdline contains "/pi-coding-agent/" or proc.cmdline contains "/@tencent-ai/codebuddy-code/" or proc.cmdline contains "/@iflow-ai/iflow-cli/" or proc.cmdline contains "/@qoder-ai/qodercli/" or proc.cmdline contains "/@augmentcode/auggie/" or proc.cmdline contains "/@continuedev/cli/")) or proc.exepath contains "/@anthropic-ai/claude-code/" or proc.exepath contains "/share/claude/versions/" or proc.exepath contains "/@openai/codex/" or proc.exepath contains "/@openai/codex-linux-" or proc.exepath contains "/@openai/codex-darwin-" or proc.exepath contains "/@openai/codex-win32-" or proc.exepath contains "/@google/gemini-cli/" or proc.exepath contains "/@qwen-code/qwen-code/" or proc.exepath contains "/@github/copilot/" or proc.exepath contains "/@github/copilot-linux" or proc.exepath contains "/@github/copilot-darwin-" or proc.exepath contains "/@github/copilot-win32-" or proc.exepath contains "/opencode-ai/" or proc.exepath contains "/.opencode/bin/" or proc.exepath contains "/aider-chat/" or proc.exepath contains "/@cline/cli-" or proc.exepath contains "/@charmland/crush/" or proc.exepath contains "/@moonshot-ai/kimi-code/" or proc.exepath contains "/share/cursor-agent/versions/" or proc.exepath contains "/.grok/downloads/" or proc.exepath contains "/.grok/bin/" or proc.exepath contains "/@ampcode/cli/" or proc.exepath contains "/@ampcode/cli-" or proc.exepath contains "/@sourcegraph/amp/" or proc.exepath contains "/.amp/bin/" or proc.exepath contains "/@factory/cli-" or proc.exepath contains "/mistral-vibe/" or proc.exepath contains "/@kilocode/cli/" or proc.exepath contains "/@kilocode/cli-" or proc.exepath contains "/hermes-agent/" or proc.exepath contains "/pi-coding-agent/" or proc.exepath contains "/@tencent-ai/codebuddy-code/" or proc.exepath contains "/@iflow-ai/iflow-cli/" or proc.exepath contains "/@qoder-ai/qodercli/" or proc.exepath contains "/@augmentcode/auggie/" or proc.exepath contains "/@continuedev/cli/" or proc.cmdline contains "shopt -u promptvars nullglob extglob nocaseglob dotglob;" or proc.cmdline contains "gemini -p " or proc.cmdline contains "gemini --prompt" or proc.cmdline contains "gemini --approval-mode" or proc.cmdline contains "gemini --yolo" or proc.cmdline contains "gemini -y" or ((proc.exepath contains "/node" or proc.exepath contains "/bun") and (proc.cmdline contains "/bin/gemini" or proc.cmdline contains "/.bin/gemini")))
+- macro: aisoc_model_server
+  condition: >
+    (proc.name in (ollama, llama-server, llama-cli, vllm, llmster, lm-studio, text-generation-launcher, text-generation-router) or proc.exepath endswith /ollama or proc.exepath endswith /llama-server or proc.exepath endswith /llama-cli or proc.exepath endswith /vllm or proc.exepath endswith /llmster or proc.exepath endswith /lm-studio or proc.exepath endswith /text-generation-launcher or proc.exepath endswith /text-generation-router or ((proc.exepath contains "/node" or proc.exepath contains "/bun" or proc.exepath contains "/python") and (proc.cmdline contains "/bin/ollama" or proc.cmdline contains "/bin/llama-server" or proc.cmdline contains "/bin/llama-cli" or proc.cmdline contains "/bin/vllm" or proc.cmdline contains "/bin/llmster" or proc.cmdline contains "/bin/lm-studio" or proc.cmdline contains "/bin/text-generation-launcher" or proc.cmdline contains "/bin/text-generation-router" or proc.cmdline contains "/.bin/ollama" or proc.cmdline contains "/.bin/llama-server" or proc.cmdline contains "/.bin/llama-cli" or proc.cmdline contains "/.bin/vllm" or proc.cmdline contains "/.bin/llmster" or proc.cmdline contains "/.bin/lm-studio" or proc.cmdline contains "/.bin/text-generation-launcher" or proc.cmdline contains "/.bin/text-generation-router")) or proc.cmdline contains "ollama serve" or proc.cmdline contains "ollama run" or proc.cmdline contains "ollama pull" or proc.cmdline contains "llama serve" or proc.cmdline contains "llama cli" or proc.cmdline contains "llama_cpp.server" or proc.cmdline contains "vllm serve" or proc.cmdline contains "vllm.entrypoints." or proc.cmdline contains "lms server start" or proc.cmdline contains "lms daemon up" or proc.cmdline contains "sglang.launch_server")
+- macro: aisoc_agent_off
+  condition: >
+    (proc.cmdline contains "--dangerously-skip-permissions" or proc.cmdline contains "--permission-mode bypassPermissions" or proc.cmdline contains "--permission-mode=bypassPermissions" or proc.cmdline contains "--dangerously-bypass-approvals-and-sandbox" or proc.cmdline contains "--sandbox danger-full-access" or proc.cmdline contains "--sandbox=danger-full-access" or proc.cmdline contains "-s danger-full-access" or proc.cmdline contains "--ask-for-approval never" or proc.cmdline contains "--ask-for-approval=never" or proc.cmdline contains "codex -a never" or proc.cmdline contains "--approval-mode yolo" or proc.cmdline contains "--approval-mode=yolo" or proc.cmdline contains "--approval-mode auto_edit" or proc.cmdline contains "--approval-mode=auto_edit" or proc.cmdline contains "gemini -y " or proc.cmdline contains "--approval-mode auto-edit" or proc.cmdline contains "--approval-mode=auto-edit" or proc.cmdline contains "qwen -y " or proc.cmdline contains "--allow-all-tools" or proc.cmdline contains "opencode run " or proc.cmdline contains "--yes-always" or proc.cmdline contains "goose run -" or proc.cmdline contains "crush -y " or proc.cmdline contains "crush -yy " or proc.cmdline contains "crush --sysadmin" or proc.cmdline contains "kimi -y " or proc.cmdline contains "kimi --auto" or proc.cmdline contains "--always-approve" or proc.cmdline contains "--trust-all-tools" or proc.cmdline contains "--skip-permissions-unsafe" or proc.cmdline contains "vibe --auto-approve" or proc.cmdline contains "kilo run --auto" or proc.cmdline contains "kilocode run --auto" or ((proc.cmdline endswith " -y" or proc.cmdline endswith " -y -") and (proc.cmdline startswith "gemini " or proc.cmdline startswith "qwen " or proc.cmdline startswith "crush " or proc.cmdline startswith "kimi " or proc.cmdline contains "/bin/gemini " or proc.cmdline contains "/bin/qwen " or proc.cmdline contains "/bin/crush " or proc.cmdline contains "/bin/kimi " or proc.cmdline contains "/.bin/gemini " or proc.cmdline contains "/.bin/qwen " or proc.cmdline contains "/.bin/crush " or proc.cmdline contains "/.bin/kimi ")))
+- macro: aisoc_agent_folder
+  condition: >
+    (fd.name contains "/.claude/projects/" or fd.name contains "/.codex/sessions/" or fd.name contains "/.gemini/tmp/" or fd.name contains "/.gemini/antigravity-cli/" or fd.name contains "/.qwen/projects/" or fd.name contains "/.copilot/session-state/" or fd.name contains "/.local/share/opencode/" or fd.name contains "/.aider.chat.history.md" or fd.name contains "/.local/share/goose/sessions/" or fd.name contains "/.cline/data/" or fd.name contains "/.crush/crush.db" or fd.name contains "/.local/share/crush/" or fd.name contains "/.kimi-code/sessions/" or fd.name contains "/.kimi/sessions/" or fd.name contains "/.factory/sessions/" or fd.name contains "/.vibe/logs/session/" or fd.name contains "/.openhands/conversations/" or fd.name contains "/.hermes/state.db" or fd.name contains "/.pi/agent/sessions/")
+- macro: aisoc_ai_app_parent
+  condition: >
+    (((proc.pexepath contains "/python" or proc.pexepath contains "/node" or proc.pexepath contains "/bun") and (proc.pcmdline contains "bin/litellm" or proc.pcmdline contains "-m litellm" or proc.pcmdline contains "litellm/proxy/" or proc.pcmdline contains "bin/langflow" or proc.pcmdline contains "-m langflow" or proc.pcmdline contains "bin/flowise" or proc.pcmdline contains "bin/open-webui" or proc.pcmdline contains "open_webui.main" or proc.pcmdline contains "bin/vllm" or proc.pcmdline contains "-m vllm" or proc.pcmdline contains "bin/node-red" or proc.pcmdline contains "node-red/red.js" or proc.pcmdline contains "node-red/bin/" or proc.pcmdline contains "bin/gunicorn" or proc.pcmdline contains "-m gunicorn" or proc.pcmdline contains "bin/uvicorn" or proc.pcmdline contains "-m uvicorn")) or proc.pexepath endswith "/ollama")
+- macro: aisoc_ai_app_above
+  condition: >
+    ((proc.acmdline contains "bin/litellm" or proc.acmdline contains "-m litellm" or proc.acmdline contains "litellm/proxy/" or proc.acmdline contains "bin/langflow" or proc.acmdline contains "-m langflow" or proc.acmdline contains "bin/flowise" or proc.acmdline contains "bin/open-webui" or proc.acmdline contains "open_webui.main" or proc.acmdline contains "bin/vllm" or proc.acmdline contains "-m vllm" or proc.acmdline contains "bin/node-red" or proc.acmdline contains "node-red/red.js" or proc.acmdline contains "node-red/bin/" or proc.acmdline contains "bin/gunicorn" or proc.acmdline contains "-m gunicorn" or proc.acmdline contains "bin/uvicorn" or proc.acmdline contains "-m uvicorn") or proc.aexepath endswith "/ollama")
+- macro: aisoc_ai_app_itself
+  condition: >
+    (((proc.exepath contains "/python" or proc.exepath contains "/node" or proc.exepath contains "/bun") and (proc.cmdline contains "bin/litellm" or proc.cmdline contains "-m litellm" or proc.cmdline contains "litellm/proxy/" or proc.cmdline contains "bin/langflow" or proc.cmdline contains "-m langflow" or proc.cmdline contains "bin/flowise" or proc.cmdline contains "bin/open-webui" or proc.cmdline contains "open_webui.main" or proc.cmdline contains "bin/vllm" or proc.cmdline contains "-m vllm" or proc.cmdline contains "bin/node-red" or proc.cmdline contains "node-red/red.js" or proc.cmdline contains "node-red/bin/" or proc.cmdline contains "bin/gunicorn" or proc.cmdline contains "-m gunicorn" or proc.cmdline contains "bin/uvicorn" or proc.cmdline contains "-m uvicorn")) or proc.exepath endswith "/ollama")
+# END ai-services
+
+- list: aisoc_firewall_workers   # programs that change firewall rules all day as their work, by full path. Another one on your server, for example a VPN? Add it here
+  items: [/usr/bin/dockerd, /usr/sbin/libvirtd, /usr/sbin/virtnetworkd, /usr/bin/podman, /usr/lib/podman/netavark, /usr/libexec/podman/netavark, /usr/bin/kubelet, /usr/local/bin/k3s, /usr/sbin/tailscaled]
+# The next two macros are exceptions. They look at the real path of the program AND at the script that it runs, up to five steps back.
+# A word in a command line is no exception: an intruder writes his own command lines.
+- macro: aisoc_package_script   # dpkg, rpm, dnf or yum runs the script of a package, for example to stop a service before its update
+  condition: >
+    ((proc.aexepath[2] in (/usr/bin/dpkg, /bin/dpkg) and (proc.aargs[1] startswith "/var/lib/dpkg/info/" or proc.aargs[1] startswith "-e /var/lib/dpkg/info/" or proc.aargs[1] startswith "/var/lib/dpkg/tmp.ci/" or proc.aargs[1] startswith "-e /var/lib/dpkg/tmp.ci/")) or
+    (proc.aexepath[3] in (/usr/bin/dpkg, /bin/dpkg) and (proc.aargs[2] startswith "/var/lib/dpkg/info/" or proc.aargs[2] startswith "-e /var/lib/dpkg/info/" or proc.aargs[2] startswith "/var/lib/dpkg/tmp.ci/" or proc.aargs[2] startswith "-e /var/lib/dpkg/tmp.ci/")) or
+    (proc.aexepath[4] in (/usr/bin/dpkg, /bin/dpkg) and (proc.aargs[3] startswith "/var/lib/dpkg/info/" or proc.aargs[3] startswith "-e /var/lib/dpkg/info/" or proc.aargs[3] startswith "/var/lib/dpkg/tmp.ci/" or proc.aargs[3] startswith "-e /var/lib/dpkg/tmp.ci/")) or
+    (proc.aexepath[5] in (/usr/bin/dpkg, /bin/dpkg) and (proc.aargs[4] startswith "/var/lib/dpkg/info/" or proc.aargs[4] startswith "-e /var/lib/dpkg/info/" or proc.aargs[4] startswith "/var/lib/dpkg/tmp.ci/" or proc.aargs[4] startswith "-e /var/lib/dpkg/tmp.ci/")) or
+    (proc.aargs[1] startswith "/var/tmp/rpm-tmp." and (proc.aexepath[2] in (/usr/bin/rpm, /bin/rpm, /usr/bin/dnf5, /usr/bin/microdnf, /usr/bin/zypper) or ((proc.aexepath[2] startswith "/usr/bin/python" or proc.aexepath[2] startswith "/usr/libexec/platform-python") and
+    (proc.aargs[2] startswith "/usr/bin/dnf" or proc.aargs[2] startswith "-s /usr/bin/dnf" or proc.aargs[2] startswith "/usr/bin/yum" or proc.aargs[2] startswith "-s /usr/bin/yum")))) or (proc.aargs[2] startswith "/var/tmp/rpm-tmp." and
+    (proc.aexepath[3] in (/usr/bin/rpm, /bin/rpm, /usr/bin/dnf5, /usr/bin/microdnf, /usr/bin/zypper) or ((proc.aexepath[3] startswith "/usr/bin/python" or proc.aexepath[3] startswith "/usr/libexec/platform-python") and (proc.aargs[3] startswith "/usr/bin/dnf" or
+    proc.aargs[3] startswith "-s /usr/bin/dnf" or proc.aargs[3] startswith "/usr/bin/yum" or proc.aargs[3] startswith "-s /usr/bin/yum")))) or (proc.aargs[3] startswith "/var/tmp/rpm-tmp." and (proc.aexepath[4] in (/usr/bin/rpm, /bin/rpm, /usr/bin/dnf5, /usr/bin/microdnf, /usr/bin/zypper) or
+    ((proc.aexepath[4] startswith "/usr/bin/python" or proc.aexepath[4] startswith "/usr/libexec/platform-python") and (proc.aargs[4] startswith "/usr/bin/dnf" or proc.aargs[4] startswith "-s /usr/bin/dnf" or proc.aargs[4] startswith "/usr/bin/yum" or
+    proc.aargs[4] startswith "-s /usr/bin/yum")))))
+- macro: aisoc_firewall_script   # fail2ban, firewalld, ufw and ai-block change firewall rules through other programs
+  condition: >
+    (proc.pexepath in (aisoc_firewall_workers) or proc.pexepath startswith "/var/ossec/" or ((proc.aexepath[1] startswith "/usr/bin/python" or proc.aexepath[1] startswith "/usr/libexec/platform-python") and (proc.aargs[1] startswith "/usr/bin/fail2ban-server " or
+    proc.aargs[1] startswith "-s /usr/bin/fail2ban-server " or proc.aargs[1] startswith "-sP /usr/bin/fail2ban-server " or proc.aargs[1] startswith "/usr/sbin/firewalld " or proc.aargs[1] startswith "-s /usr/sbin/firewalld " or proc.aargs[1] startswith "-sP /usr/sbin/firewalld " or
+    proc.aargs[1] startswith "/usr/sbin/ufw " or proc.aargs[1] startswith "-s /usr/sbin/ufw " or proc.aargs[1] startswith "-sP /usr/sbin/ufw " or proc.aargs[1] startswith "/usr/local/sbin/ai-block " or proc.aargs[1] startswith "-s /usr/local/sbin/ai-block " or
+    proc.aargs[1] startswith "-sP /usr/local/sbin/ai-block ")) or ((proc.aexepath[2] startswith "/usr/bin/python" or proc.aexepath[2] startswith "/usr/libexec/platform-python") and (proc.aargs[2] startswith "/usr/bin/fail2ban-server " or
+    proc.aargs[2] startswith "-s /usr/bin/fail2ban-server " or proc.aargs[2] startswith "-sP /usr/bin/fail2ban-server " or proc.aargs[2] startswith "/usr/sbin/firewalld " or proc.aargs[2] startswith "-s /usr/sbin/firewalld " or proc.aargs[2] startswith "-sP /usr/sbin/firewalld " or
+    proc.aargs[2] startswith "/usr/sbin/ufw " or proc.aargs[2] startswith "-s /usr/sbin/ufw " or proc.aargs[2] startswith "-sP /usr/sbin/ufw " or proc.aargs[2] startswith "/usr/local/sbin/ai-block " or proc.aargs[2] startswith "-s /usr/local/sbin/ai-block " or
+    proc.aargs[2] startswith "-sP /usr/local/sbin/ai-block ")) or ((proc.aexepath[3] startswith "/usr/bin/python" or proc.aexepath[3] startswith "/usr/libexec/platform-python") and (proc.aargs[3] startswith "/usr/bin/fail2ban-server " or
+    proc.aargs[3] startswith "-s /usr/bin/fail2ban-server " or proc.aargs[3] startswith "-sP /usr/bin/fail2ban-server " or proc.aargs[3] startswith "/usr/sbin/firewalld " or proc.aargs[3] startswith "-s /usr/sbin/firewalld " or proc.aargs[3] startswith "-sP /usr/sbin/firewalld " or
+    proc.aargs[3] startswith "/usr/sbin/ufw " or proc.aargs[3] startswith "-s /usr/sbin/ufw " or proc.aargs[3] startswith "-sP /usr/sbin/ufw " or proc.aargs[3] startswith "/usr/local/sbin/ai-block " or proc.aargs[3] startswith "-s /usr/local/sbin/ai-block " or
+    proc.aargs[3] startswith "-sP /usr/local/sbin/ai-block ")) or (proc.aexepath[1] in (/usr/bin/dash, /usr/bin/bash, /bin/dash, /bin/bash) and proc.aargs[1] startswith "/usr/lib/ufw/ufw-init ") or (proc.aexepath[2] in (/usr/bin/dash, /usr/bin/bash, /bin/dash, /bin/bash) and
+    proc.aargs[2] startswith "/usr/lib/ufw/ufw-init "))
+# ---------- Decoy account. Keep this rule the first one: its alert is "high" and must not be hidden by another rule ----------
+# tools/set_decoys.py changes the name here too. Then copy this file to your servers again and restart Falco.
+# CHANGE THIS NAME: the example is public, attackers know it.
+# After that this file holds the name of your decoy: owner root, mode 600. Otherwise an intruder reads here that it is a trap.
+- rule: AISOC decoy account name used
+  desc: The name of the decoy account is in a command line. It stands only in the planted file, so somebody has read that file and tries the login.
+  condition: aisoc_exec and proc.cmdline icontains "svc-backup-7f3a"
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+# ---------- Shell in a production container, started from outside (docker exec, kubectl exec) ----------
+# SEES ONLY SHELLS. A program that somebody starts directly raises nothing, also in a container on the list: docker exec web curl, docker exec db psql, docker exec web python3.
+#   Such a start is in the record of the host: search the recorded commands for "docker exec" (protect/session-commands.rules).
+# THE NAMES MUST BE EXACT, with capital letters. Docker Swarm and Kubernetes add changing parts to many names, and then the list finds nothing and says nothing. There, use this in the
+#   condition in place of the list:   (container.name startswith "shop_web." or container.image.repository = "registry.example/shop")
+#   After every change, test it: docker exec NAME sh -c id   must write one line into the Falco file.
+# Silent until you fill the list. First write your health checks into the exceptions: in our test most health checks started a shell, some every 5 seconds,
+# and Falco cannot tell them from a person. This command shows them. For a check with CMD-SHELL write "sh -c" and then the text:
+#   docker ps -q | xargs docker inspect -f '{{.Name}} {{if .Config.Healthcheck}}{{join .Config.Healthcheck.Test " "}}{{end}}'
+# proc.pname: in our test about three quarters of the shells from docker exec had containerd-shim as parent. runc: Falco was faster than runc could leave. systemd: the container is
+# older than the start of Falco. So do not put a container on the list that runs systemd inside, or the shells of its services raise alerts.
+- list: aisoc_production_containers   # CHANGE-ME: names of containers where nobody should need a shell
+  items: [CHANGE-ME-web, CHANGE-ME-database]
+- macro: aisoc_own_container_commands   # CHANGE-ME: the exact text of your health checks and jobs, one line for each. Always with "=", never with "contains": an attacker could hide behind it with one more word
+  condition: >
+    (proc.cmdline = "sh -c CHANGE-ME-health-check" or
+     proc.cmdline = "sh -c CHANGE-ME-nightly-job")
+- rule: AISOC shell started from outside in a listed container
+  desc: Somebody with access to Docker or Kubernetes started a shell in a running production container. Sees only shells, not a program that was started directly. The first program of a container is left out (proc.vpid = 1). tty is not 0 if a terminal is open in it.
+  condition: >
+    aisoc_exec and container.name in (aisoc_production_containers) and proc.name in (bash, sh, ash, dash, zsh, ksh, busybox) and
+    proc.pname in (containerd-shim, conmon, runc, crun, systemd) and proc.vpid != 1 and not aisoc_own_container_commands
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name tty=%proc.tty cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+- rule: AISOC attack framework process
+  desc: PentAGI, ARTEX, Strix or Shannon components started on this host. Strix normally creates its container through the Docker API, so only a manual start is seen here. The PentAGI text (trap and exec) also matches without PentAGI. Check exe, parent and container in the event before you isolate a server.
+  condition: >
+    aisoc_exec and (proc.cmdline contains "artex-exec-wrap" or proc.cmdline contains "/usr/local/bin/artex-runner" or proc.cmdline contains "artex-egress-proxy" or
+     (proc.cmdline contains "trap \"\" HUP" and proc.cmdline contains "exec sh -c \"$0\"") or
+     (proc.cmdline contains "caido-cli" and proc.cmdline contains "--allow-guests" and proc.cmdline contains "--import-ca-cert") or
+     proc.cmdline contains "usestrix/strix-sandbox" or proc.cmdline contains "keygraph/shannon" or
+     (proc.cmdline contains "temporal/worker.js" and proc.cmdline contains "--task-queue" and proc.cmdline contains "--workflow-id"))
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+- rule: AISOC offensive tool
+  desc: Programs that attackers, testers and AI attack agents use
+  condition: >
+    aisoc_exec and (proc.name in (nxc, netexec, crackmapexec, certipy, certipy-ad, kerbrute, hashcat, sqlmap, gobuster, ffuf, feroxbuster, dirsearch, nikto, wpscan, masscan, msfconsole, msfvenom, evil-winrm, chisel, nuclei, enum4linux, smbmap, mimikatz, pypykatz, dirb, whatweb) or
+     proc.cmdline contains "impacket-" or proc.cmdline contains "secretsdump.py" or proc.cmdline contains "GetUserSPNs.py" or proc.cmdline contains "GetNPUsers.py" or proc.cmdline contains "psexec.py" or proc.cmdline contains "wmiexec.py" or
+     proc.cmdline contains "certipy find" or proc.cmdline contains "bloodhound-python" or proc.cmdline contains "linpeas.sh" or proc.cmdline contains "sqlmap" or proc.cmdline contains "nxc " or proc.cmdline contains "nuclei " or proc.cmdline contains "nikto ")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+- rule: AISOC AI tool without approvals or known loader
+  desc: Claude Code running shell commands, AI command-line tools that run without asking, loader scripts of AI-related worms, Cairn and CyberStrikeAI components
+  condition: >
+    aisoc_exec and (aisoc_agent_off or proc.cmdline contains "/shell-snapshots/snapshot-" or proc.cmdline contains "--dangerously-skip-permissions" or proc.cmdline contains "bypassPermissions" or proc.cmdline contains "--dangerously-bypass-approvals-and-sandbox" or
+     proc.cmdline contains "danger-full-access" or proc.cmdline contains "--trust-all-tools" or proc.cmdline contains "--approval-mode" or (proc.cmdline contains "--allow-all" and proc.cmdline contains "copilot") or proc.cmdline contains "gemini -y " or proc.cmdline contains " --yolo" or
+     proc.cmdline contains ".claude/setup.mjs" or proc.cmdline contains ".vscode/setup.mjs" or proc.cmdline contains ".claude/execution.js" or proc.cmdline contains ".github/setup.js" or
+     proc.cmdline contains "model_providers.cairn." or proc.cmdline contains "/tmp/cairn-" or proc.cmdline contains "cairn-worker-container" or proc.cmdline contains "cairn-dispatch-" or proc.cmdline contains ":OSPROBE_")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+- rule: AISOC AI agent or model server
+  desc: A command-line AI agent, or a program that runs a language model, starts on this server
+  condition: aisoc_exec and (aisoc_agent or aisoc_model_server)
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+- rule: AISOC AI-style shell command
+  desc: Shell command with one strong habit of an AI agent (section label, Python code, text block, range of lines), or with two weaker ones. Wazuh decides whether there are enough of them.
+  condition: >
+    aisoc_exec and proc.name in (bash, sh, zsh, dash, ash, busybox) and
+    (aisoc_sep or aisoc_comment or aisoc_inline or aisoc_block or aisoc_lines or (aisoc_code and (aisoc_trim or aisoc_merge or aisoc_loop)) or
+     (aisoc_trim and aisoc_merge) or (aisoc_loop and (aisoc_trim or aisoc_merge)))
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: INFORMATIONAL
+  tags: [aisoc, process]
+- rule: AISOC search for security monitoring
+  desc: A shell or a search program names a product that watches or protects servers. Wazuh decides whether it is really a search.
+  condition: >
+    aisoc_exec and proc.name in (bash, sh, zsh, dash, ash, busybox, grep, egrep, rg, ls, find, stat, systemctl, which, whereis, pgrep, pidof, dpkg, rpm) and
+    not proc.pexepath startswith "/var/ossec/" and not aisoc_package_script and not aisoc_firewall_script and
+    (proc.cmdline icontains "wazuh" or proc.cmdline contains "ossec" or proc.cmdline contains "falco" or proc.cmdline contains "auditd" or proc.cmdline contains "auditbeat" or proc.cmdline contains "filebeat" or
+     proc.cmdline contains "osquery" or proc.cmdline icontains "suricata" or proc.cmdline contains "fail2ban" or proc.cmdline contains "crowdsec" or proc.cmdline icontains "crowdstrike" or proc.cmdline contains "sentinelone" or
+     proc.cmdline contains "splunk" or proc.cmdline contains "mdatp" or proc.cmdline contains "elastic-agent" or proc.cmdline contains "clamscan" or proc.cmdline contains "clamav" or proc.cmdline contains "rkhunter" or
+     (proc.cmdline contains "1514" and proc.cmdline contains "1515") or (proc.cmdline contains "1514" and proc.cmdline contains "55000"))
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+# ---------- An intruder works over SSH ----------
+- list: aisoc_shells
+  items: [bash, sh, zsh, dash, ash, ksh]
+- rule: AISOC script through standard input over SSH
+  desc: Somebody ran ssh server 'bash -s' or ssh server 'python3 -'. The commands come through standard input, so they are on no command line. Only the first program of the session is reported.
+  condition: >
+    aisoc_exec and proc.pname in (sshd, sshd-session) and proc.name in (aisoc_shells) and proc.args startswith "-c " and
+    (proc.args contains "sh -s" or proc.args contains "sh -es" or proc.args contains "sh -ls" or proc.args contains "sh -xs" or (proc.args contains "sh -" and proc.args contains " -s") or
+    ((proc.args contains "python" or proc.args contains "perl" or proc.args contains "ruby" or proc.args contains "node" or proc.args contains "php") and (proc.args endswith " -" or proc.args contains " - ")) or
+    (proc.tty = 0 and proc.args in ("-c python3", "-c python", "-c /usr/bin/python3", "-c perl", "-c sudo python3", "-c sudo -n python3")))
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+- rule: AISOC shell without a terminal over SSH
+  desc: A bare shell over SSH that reads its commands from a file or a program, as in ssh server < script. GitLab Runner and VS Code Remote work like this too, so this is only a building block.
+  condition: >
+    aisoc_exec and proc.pname in (sshd, sshd-session) and proc.name in (aisoc_shells) and proc.tty = 0 and
+    (proc.exe startswith "-" or proc.args in ("-c bash", "-c sh", "-c zsh", "-c /bin/bash", "-c /bin/sh", "-c /usr/bin/bash", "-c bash -l", "-c bash --login", "-c exec bash", "-c exec sh", "-c sudo bash", "-c sudo sh", "-c sudo -i", "-c sudo su", "-c sudo su -",
+    "-c /usr/bin/sh", "-c dash", "-c ksh", "-c bash -", "-c sh -", "-c bash -e", "-c sh -e", "-c bash -x", "-c sh -x", "-c bash -ex", "-c bash -eu", "-c bash --norc", "-c bash /dev/stdin", "-c sh /dev/stdin", "-c sudo -n bash", "-c sudo -n sh", "-c env bash", "-c nohup bash"))
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: INFORMATIONAL
+  tags: [aisoc, process]
+- list: aisoc_app_ports   # CHANGE-ME: the ports where your application itself listens, behind nginx and the web firewall
+  items: [3000, 8000, 8080]
+- list: aisoc_own_addresses   # add the addresses of this server if the application listens on them too
+  items: ['"127.0.0.0/8"', '"::1/128"']
+- rule: AISOC application port used from a login
+  desc: A program of an SSH login, or an SSH tunnel, connects to the application directly. The web server, its log and the web firewall see nothing of it.
+  condition: >
+    evt.type = connect and fd.l4proto = tcp and fd.sport in (aisoc_app_ports) and fd.snet in (aisoc_own_addresses) and
+    (proc.name in (sshd, sshd-session) or proc.aname in (sshd, sshd-session))
+  output: "connect user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name to=%fd.sip port=%fd.sport cmd=%proc.cmdline"
+  priority: INFORMATIONAL
+  tags: [aisoc, network]
+- rule: AISOC attack framework workspace file
+  desc: Files written by Strix, Shannon or ARTEX
+  condition: >
+    aisoc_write and ((fd.name contains "strix_runs/" and fd.name contains ".state/agents.db") or fd.name contains ".shannon/deliverables/" or
+     fd.name contains "/egress-audit/" or fd.name contains "exploitation_queue.json")
+  output: "file user=%user.name exe=%proc.exepath file=%fd.name cmd=%proc.cmdline container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+- rule: AISOC AI assistant files
+  desc: Session, settings or instruction files of an AI assistant are written. Wazuh decides which program is unexpected.
+  condition: >
+    aisoc_write and (aisoc_agent_folder or fd.name endswith "/.claude/settings.json" or fd.name endswith "/.claude/settings.local.json" or
+     fd.name endswith "/.claude.json" or fd.name endswith "/.mcp.json" or fd.name endswith "/claude_desktop_config.json" or fd.name endswith "/.cursor/mcp.json" or fd.name endswith "/.vscode/mcp.json" or
+     fd.name endswith "/.windsurf/mcp.json" or fd.name endswith "/.codex/config.toml" or fd.name endswith "/.gemini/settings.json" or fd.name endswith "/CLAUDE.md" or fd.name endswith "/AGENTS.md" or
+     fd.name endswith "/GEMINI.md" or fd.name endswith "/.cursorrules")
+  output: "file user=%user.name exe=%proc.exepath file=%fd.name cmd=%proc.cmdline container=%container.name"
+  priority: NOTICE
+  tags: [aisoc, file]
+# The decoy file (docs/decoys.md). CHANGE-ME: programs of yours that open every file, for example your virus scanner. Use the real path that readlink -f prints, not a link.
+# Never name general programs such as tar, cat or python3 here: an intruder uses them too.
+# The last one is the file check of the Wazuh agent. It opens every file in the folders that it watches.
+# CHANGE THE FILE NAME below: the example is public. tools/set_decoys.py does it, then copy this file to your servers again.
+- list: aisoc_decoy_readers
+  items: [/usr/sbin/clamd, /usr/bin/aide, /usr/sbin/aide, /var/ossec/bin/wazuh-syscheckd]
+- rule: AISOC decoy file opened
+  desc: Somebody opened the planted file with old settings, or tried it and was refused (then res is EACCES or EPERM). No honest user needs it.
+  condition: >
+    evt.type in (open, openat, openat2) and evt.is_open_read=true and fd.typechar='f' and (fd.num>=0 or evt.res in (EACCES, EPERM)) and fd.name contains "db-settings-7f3a" and not proc.exepath in (aisoc_decoy_readers)
+  output: "file user=%user.name exe=%proc.exepath file=%fd.name res=%evt.res cmd=%proc.cmdline container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+# ---------- Somebody switches the protection off, or destroys its logs. How to use it: docs/protect-the-logs.md ----------
+# Your logs are in another folder? Put your own list into a file that Falco loads after this one:
+#   - list: aisoc_log_paths
+#     items: [/srv/logs]
+#     override: {items: append}
+- list: aisoc_guard_logs   # logins, audit, and the protection itself. Files, or folders with everything below them. Alert: high
+  items: [/var/log/auth.log, /var/log/secure, /var/log/wtmp, /var/log/btmp, /var/log/lastlog, /var/log/audit, /var/log/falco, /var/log/fail2ban.log, /var/log/ai-waf, /var/log/modsecurity, /var/log/ai-block-keeper.log, /var/log/aisoc-session-guard.json]
+- list: aisoc_log_paths   # web server and system. Alert: medium
+  items: [/var/log/nginx, /var/log/apache2, /var/log/httpd, /var/log/suricata, /var/log/journal, /var/log/syslog, /var/log/messages, /var/log/kern.log]
+- list: aisoc_guard_log_names   # the same logs without their folder, see the macro aisoc_log_without_folder
+  items: [auth.log, secure, wtmp, btmp, lastlog, audit.log, ai-agents.json, fail2ban.log, ai.json.log, modsec_audit.log, ai-block-keeper.log, aisoc-session-guard.json]
+- list: aisoc_log_names
+  items: [access.log, error.log, access_log, error_log, other_vhosts_access.log, eve.json, fast.log, syslog, messages, kern.log, system.journal]
+- macro: aisoc_log_without_folder   # "find /var/log -name auth.log -delete": live Falco 0.45 mostly does not know the folder and writes "<UNKNOWN>auth.log". Then the command or its working folder must name the log folder
+  condition: (evt.type in (unlink, unlinkat) and fs.path.name startswith "<UNKNOWN>" and (proc.cmdline contains "var/log" or proc.cwd startswith "/var/log"))
+- list: aisoc_log_keepers   # programs that rotate logs. By full path: a copy with the same name in another folder is not trusted
+  items: [/usr/sbin/logrotate, /usr/bin/logrotate, /usr/sbin/auditd, /usr/bin/auditd, /usr/lib/systemd/systemd-journald, /usr/bin/systemd-tmpfiles, /usr/bin/suricata]
+- macro: aisoc_rotated   # copies that rotation leaves behind, and the swap files of vim. Only the end of the path counts: a folder with a year in its name is no rotated copy
+  condition: >
+    (fs.path.name glob "*.[0-9]" or fs.path.name glob "*.[0-9][0-9]" or fs.path.name glob "*.[0-9][0-9][0-9]" or fs.path.name glob "*.1[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" or
+     fs.path.name glob "*[.-]20[0-9][0-9][0-9][0-9][0-9][0-9]" or fs.path.name glob "*[.-]20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]" or fs.path.name glob "*[.-]20[0-9][0-9][0-9][0-9][0-9][0-9].log" or fs.path.name glob "*[.-]20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].log" or
+     fs.path.name glob "*[.-]20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9]*[0-9]" or fs.path.name glob "/var/log/modsecurity/*/20[0-9][0-9][0-9][0-9][0-9][0-9]*" or
+     fs.path.name endswith ".gz" or fs.path.name endswith ".xz" or fs.path.name endswith ".bz2" or fs.path.name endswith ".zst" or fs.path.name endswith ".swp" or fs.path.name endswith ".swx" or fs.path.name glob "/var/log/journal/*@*.journal*" or evt.arg.name glob "/var/log/journal/*@*.journal*" or evt.arg.name glob "/var/log/modsecurity/*/20[0-9][0-9][0-9][0-9][0-9][0-9]*")
+- rule: AISOC protection switched off
+  desc: A command stops a protection or logging service, or removes firewall rules or address blocks. Wazuh sorts them into three alerts.
+  condition: >
+    aisoc_exec and not aisoc_package_script and
+    ((proc.name in (systemctl, pkill, killall, apt, apt-get, aptitude, dnf, dnf5, yum, microdnf, zypper, snap, dpkg, rpm, service, invoke-rc.d, deb-systemd-inv) and
+      (proc.cmdline contains " stop" or proc.cmdline contains " disable " or proc.cmdline contains " mask " or proc.cmdline contains " kill " or proc.cmdline contains " freeze " or proc.cmdline contains "kill " or proc.cmdline contains "killall " or proc.cmdline contains " remove " or proc.cmdline contains " purge " or proc.cmdline contains " erase " or proc.cmdline contains " autoremove " or proc.cmdline contains " autopurge " or proc.cmdline contains " install " or proc.cmdline contains " rm " or proc.cmdline contains " -r " or proc.cmdline contains " -P " or proc.cmdline contains " --remove " or proc.cmdline contains " --purge " or proc.cmdline contains " -e " or proc.cmdline contains " -ev" or proc.cmdline contains " --erase ") and
+      (proc.cmdline contains "fail2ban" or proc.cmdline contains "falco" or proc.cmdline contains "auditd" or proc.cmdline contains "wazuh" or proc.cmdline contains "ossec" or proc.cmdline icontains "suricata" or proc.cmdline contains "ai-watchdog" or
+    proc.cmdline contains "ai-block-keeper" or proc.cmdline contains "aisoc-session-guard" or proc.cmdline contains "egress-guard" or proc.cmdline contains "local-guard" or proc.cmdline contains "ai-app-port" or proc.cmdline contains "syslog" or
+    proc.cmdline contains "systemd-journald" or proc.cmdline contains "firewalld" or proc.cmdline contains "nftables" or proc.cmdline contains "ufw" or proc.cmdline contains "netfilter-persistent" or proc.cmdline contains "iptables" or proc.cmdline endswith " audit" or proc.cmdline contains " audit " or
+    (proc.name=systemctl and (proc.cmdline contains "*" or proc.cmdline contains "?" or proc.cmdline contains "[")))) or
+     ((proc.args startswith "/etc/init.d/" or proc.args startswith "/var/lib/dpkg/info/" or proc.args startswith "-e /var/lib/dpkg/info/") and (proc.cmdline contains "/etc/init.d/" or proc.cmdline contains "prerm") and (proc.cmdline contains "fail2ban" or proc.cmdline contains "falco" or proc.cmdline contains "auditd" or proc.cmdline contains "wazuh" or proc.cmdline contains "ossec" or proc.cmdline icontains "suricata" or proc.cmdline contains "ai-watchdog" or proc.cmdline contains "ai-block-keeper" or proc.cmdline contains "aisoc-session-guard" or proc.cmdline contains "egress-guard" or proc.cmdline contains "local-guard" or proc.cmdline contains "ai-app-port" or proc.cmdline contains "syslog" or proc.cmdline contains "systemd-journald")) or
+     (proc.name in (docker, podman, docker-compose) and (proc.cmdline contains " stop " or proc.cmdline contains " kill " or proc.cmdline contains " rm " or proc.cmdline contains " pause ") and (proc.cmdline contains "fail2ban" or proc.cmdline contains "falco" or proc.cmdline contains "auditd" or proc.cmdline contains "wazuh" or proc.cmdline contains "ossec" or proc.cmdline icontains "suricata" or proc.cmdline contains "ai-watchdog" or proc.cmdline contains "ai-block-keeper" or proc.cmdline contains "aisoc-session-guard" or proc.cmdline contains "egress-guard" or proc.cmdline contains "local-guard" or proc.cmdline contains "ai-app-port")) or
+     proc.cmdline contains "wazuh-control stop" or proc.cmdline contains "ossec-control stop" or
+     (proc.name in (busctl, gdbus, dbus-send) and (proc.cmdline contains "StopUnit" or proc.cmdline contains "KillUnit" or proc.cmdline contains "MaskUnitFiles" or proc.cmdline contains "DisableUnitFiles")) or
+     (proc.name=auditctl and (proc.cmdline contains " -D" or proc.cmdline contains " -e 0" or proc.cmdline contains " -e0" or proc.cmdline contains "never,task" or proc.cmdline contains "task,never" or proc.cmdline contains " --signal ")) or
+     (proc.name=journalctl and proc.cmdline contains "--vacuum-") or
+     (proc.name=systemd-run and (proc.cmdline contains "fail2ban" or proc.cmdline contains "wazuh" or proc.cmdline contains "auditctl" or proc.cmdline contains "pkill" or proc.cmdline contains "nft " or proc.cmdline contains "tables " or proc.cmdline contains "ufw ")) or
+     (proc.exepath contains "/python" and proc.cmdline contains "fail2ban-client " and (proc.cmdline contains " stop" or proc.cmdline contains " unban " or proc.cmdline contains " unbanip " or proc.cmdline contains " --unban" or proc.cmdline contains " addignoreip " or proc.cmdline contains " delaction " or proc.cmdline contains " idle on" or proc.cmdline contains " maxretry " or proc.cmdline contains " findtime " or proc.cmdline contains " delfailregex " or proc.cmdline contains " addignoreregex " or proc.cmdline contains " dellogpath " or proc.cmdline contains " loglevel " or proc.cmdline contains " logtarget " or proc.cmdline endswith " -i")) or
+     (not aisoc_firewall_script and
+      ((proc.exepath contains "/python" and (proc.cmdline contains "ufw disable" or proc.cmdline contains "ufw reset" or proc.cmdline contains "ufw --force disable" or proc.cmdline contains "ufw --force reset")) or
+       (proc.name=nft and (((proc.cmdline contains "flush" or proc.cmdline contains "delete" or proc.cmdline contains "destroy") and (proc.cmdline contains "ruleset" or proc.cmdline contains "table" or proc.cmdline contains "chain" or proc.cmdline contains "rule")) or
+        ((proc.cmdline contains " flush set" or proc.cmdline contains " delete set" or proc.cmdline contains " destroy set" or proc.cmdline contains " delete element" or proc.cmdline contains " destroy element") and (proc.cmdline contains "f2b" or proc.cmdline contains "ai_block_keeper" or proc.cmdline contains "ai_network_keeper" or proc.cmdline contains "ai_app_port" or proc.cmdline contains "egress_guard" or proc.cmdline contains "local_guard")))) or
+       (proc.name in (iptables, ip6tables, iptables-nft, ip6tables-nft, iptables-legacy, ip6tables-legac, xtables-nft-mul, xtables-legacy-) and (proc.cmdline contains " -F" or proc.cmdline contains " --flush" or proc.cmdline contains " -D " or proc.cmdline contains " --delete " or proc.cmdline contains " -P " or proc.cmdline contains " --policy ")))))
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+# evt.arg.name and evt.arg.filename: after "cd /var/log && rm auth.log" Falco 0.45 has "<UNKNOWN>auth.log" in fs.path.name, and the full path only there
+- rule: AISOC protected log removed or changed
+  desc: A log of the login service, of the audit system or of the protection was deleted, moved, replaced or emptied, or every user may write to it now
+  condition: >
+    evt.res=SUCCESS and not proc.exepath in (aisoc_log_keepers) and
+    ((evt.type in (unlink, unlinkat, rename, renameat, renameat2) and (fs.path.name pmatch (aisoc_guard_logs) or evt.arg.name pmatch (aisoc_guard_logs) or fs.path.source pmatch (aisoc_guard_logs) or fs.path.target pmatch (aisoc_guard_logs))) or
+      (aisoc_log_without_folder and evt.arg.name in (aisoc_guard_log_names)) or
+     (evt.type in (open, openat, openat2) and evt.is_open_write=true and fs.path.name pmatch (aisoc_guard_logs) and not evt.arg.flags contains O_F_CREATED and (evt.arg.flags contains O_TRUNC or proc.name in (truncate, shred))) or
+     (evt.type in (chmod, fchmodat) and evt.arg.mode contains S_IWOTH and (fs.path.name pmatch (aisoc_guard_logs) or evt.arg.filename pmatch (aisoc_guard_logs) or fs.path.name in (/var/log, /var/log/) or evt.arg.filename in (/var/log, /var/log/)))) and
+    not aisoc_rotated
+  output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+- rule: AISOC log removed or changed
+  desc: The same for the logs of the web server and of the system
+  condition: >
+    evt.res=SUCCESS and not proc.exepath in (aisoc_log_keepers) and
+    ((evt.type in (unlink, unlinkat, rename, renameat, renameat2) and (fs.path.name pmatch (aisoc_log_paths) or evt.arg.name pmatch (aisoc_log_paths) or fs.path.source pmatch (aisoc_log_paths) or fs.path.target pmatch (aisoc_log_paths))) or
+      (aisoc_log_without_folder and evt.arg.name in (aisoc_log_names)) or
+     (evt.type in (open, openat, openat2) and evt.is_open_write=true and fs.path.name pmatch (aisoc_log_paths) and not evt.arg.flags contains O_F_CREATED and (evt.arg.flags contains O_TRUNC or proc.name in (truncate, shred))) or
+     (evt.type in (chmod, fchmodat) and evt.arg.mode contains S_IWOTH and (fs.path.name pmatch (aisoc_log_paths) or evt.arg.filename pmatch (aisoc_log_paths)))) and
+    not aisoc_rotated
+  output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+# ---------- The settings of the protection: an exception for one address in the allow list is enough to switch a block off ----------
+- list: aisoc_guard_settings   # files, or folders with everything below them. Alert: medium. Your settings are in another folder? Append it, as with aisoc_log_paths
+  items: [/etc/fail2ban, /etc/falco, /etc/suricata, /etc/audit, /etc/nftables.conf, /etc/nftables.d, /etc/nftables-egress.nft, /etc/nftables-local.nft, /etc/nftables-app-port.nft, /etc/nginx, /etc/modsecurity, /etc/rsyslog.conf, /etc/rsyslog.d, /etc/ssh/sshd_config, /etc/ssh/sshd_config.d, /etc/aisoc-session-guard.conf, /var/ossec/etc,
+          /usr/local/sbin/ai-block, /usr/local/sbin/ai-block-keeper, /usr/local/sbin/ai-watchdog, /usr/local/sbin/aisoc-session-guard, /etc/ai-owner-check, /usr/local/lib/ai-owner-check, /etc/cron.d/ai-alive, /etc/sysconfig/nftables.conf, /var/lib/ai-block-keeper/approved.json,
+          /etc/systemd/system/fail2ban.service, /etc/systemd/system/fail2ban.service.d, /etc/systemd/system/nftables.service, /etc/systemd/system/nftables.service.d, /etc/systemd/system/ai-block-keeper.service, /etc/systemd/system/ai-block-keeper.service.d, /etc/systemd/system/ai-watchdog.service, /etc/systemd/system/ai-watchdog.service.d, /etc/systemd/system/aisoc-session-guard.service, /etc/systemd/system/aisoc-session-guard.service.d, /etc/systemd/system/ai-owner-check.service, /etc/systemd/system/ai-owner-check.service.d, /etc/systemd/system/egress-guard.service, /etc/systemd/system/egress-guard.service.d, /etc/systemd/system/local-guard.service, /etc/systemd/system/local-guard.service.d, /etc/systemd/system/ai-app-port.service, /etc/systemd/system/ai-app-port.service.d]
+- list: aisoc_setting_writers   # package managers and the update program of Falco. By full path. Never an interpreter (python3, ruby, bash): then python3 -c may write everything
+  items: [/usr/lib/systemd/systemd, /lib/systemd/systemd, /usr/bin/dpkg, /bin/dpkg, /usr/bin/rpm, /bin/rpm, /usr/bin/dnf5, /usr/bin/microdnf, /usr/bin/zypper, /usr/bin/falcoctl]
+- macro: aisoc_setting_program   # certbot --nginx, the script of a Debian package, and the first 30 seconds of a container, when its start script writes the settings. Always the real path of the program AND its script, and only the folder that it needs. Not for a container that has a folder of the host at /etc
+  condition: >
+    ((((proc.exepath startswith "/usr/bin/python" and (proc.args startswith "/usr/bin/certbot " or proc.args startswith "-s /usr/bin/certbot ")) or proc.exepath startswith "/snap/certbot/") and fs.path.name startswith "/etc/nginx/") or
+     (proc.aexepath[1] in (/usr/bin/dpkg, /bin/dpkg) and (proc.args startswith "/var/lib/dpkg/info/" or proc.args startswith "-e /var/lib/dpkg/info/")) or
+     (container.id != host and container.duration < 30000000000 and not container.mounts contains ":/etc" and (fs.path.name startswith "/etc/nginx/" or fs.path.target startswith "/etc/nginx/")))
+- rule: AISOC protection settings removed or changed
+  desc: A file with settings of a block, a filter, a sensor or the SSH server was written, moved or deleted, and no package manager did it
+  condition: >
+    evt.res=SUCCESS and not (proc.exepath startswith "/usr/bin/python" and proc.args startswith "-I /usr/local/sbin/ai-block-keeper ") and not proc.exepath in (aisoc_setting_writers) and not proc.exepath startswith "/var/ossec/" and not aisoc_package_script and not aisoc_setting_program and
+    not ((proc.exepath startswith "/usr/bin/python" or proc.exepath startswith "/usr/libexec/platform-python") and (proc.args startswith "/usr/bin/dnf " or proc.args startswith "/usr/bin/yum " or proc.args startswith "/usr/bin/dnf-automatic ")) and
+    ((evt.type in (symlink, symlinkat, link, linkat) and (evt.arg.linkpath pmatch (aisoc_guard_settings) or evt.arg.newpath pmatch (aisoc_guard_settings))) or
+     (evt.type in (unlink, unlinkat, rename, renameat, renameat2) and (fs.path.name pmatch (aisoc_guard_settings) or evt.arg.name pmatch (aisoc_guard_settings) or fs.path.source pmatch (aisoc_guard_settings) or fs.path.target pmatch (aisoc_guard_settings))) or
+     (evt.type in (open, openat, openat2) and evt.is_open_write=true and (fs.path.name pmatch (aisoc_guard_settings) or (fs.path.name startswith "/proc/" and fs.path.name contains "/root/etc/")))) and
+    not aisoc_rotated
+  output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+# ---------- A service is taken over: it starts a shell, somebody reads its environment, a script appears in the web folder ----------
+# The style of a command does not matter here, only who started it. Falco sends every such event. The Sigma rules decide, and they hold the lists for your own jobs (tools/build_sigma.py: JOBS_DATABASE, JOBS_ARCHIVE, JOBS_SERVICE, SCRIPT_FOLDERS).
+# The AI applications come from the list "applications" in rules/ai-services.yaml.
+- list: aisoc_service_accounts   # accounts of web servers, applications and databases. Your application has an account of its own? Add it here AND in tools/build_sigma.py (WEB_ACCOUNTS)
+  items: [www-data, apache, nginx, http, httpd, www, wwwrun, tomcat, jetty, jboss, wildfly, node, nonroot, mysql, postgres, redis, valkey, mongodb, mongod, mssql]
+- list: aisoc_net_tools
+  items: [curl, wget, nc, ncat, netcat, nc.openbsd, nc.traditional, socat, telnet, ssh, scp, sftp, ftp, tftp]
+# On Debian and Ubuntu redis-server is only a link: the real program is redis-check-rdb (Valkey: valkey-check-rdb). Falco knows the real path
+- macro: aisoc_service_parent
+  condition: >
+    (aisoc_ai_app_parent or proc.pexepath endswith "/mysqld" or proc.pexepath endswith "/mariadbd" or proc.pexepath endswith "/postgres" or proc.pexepath endswith "/redis-server" or proc.pexepath endswith "/redis-check-rdb" or proc.pexepath endswith "/valkey-server" or proc.pexepath endswith "/valkey-check-rdb" or proc.pexepath endswith "/mongod" or proc.pexepath endswith "/sqlservr" or
+     proc.pexepath endswith "/nginx" or proc.pexepath endswith "/apache2" or proc.pexepath endswith "/httpd" or proc.pexepath endswith "/gunicorn" or proc.pexepath endswith "/uwsgi" or proc.pexepath contains "/php-fpm" or
+     ((proc.pexepath endswith "/java" or proc.pexepath endswith "/node") and user.name in (aisoc_service_accounts)) or
+     (proc.pcmdline contains "multiprocessing.spawn" and aisoc_ai_app_above))
+- macro: aisoc_service_above   # the same for the parent of the parent, and so on
+  condition: >
+    (aisoc_ai_app_above or proc.aexepath endswith "/mysqld" or proc.aexepath endswith "/mariadbd" or proc.aexepath endswith "/postgres" or proc.aexepath endswith "/redis-server" or proc.aexepath endswith "/redis-check-rdb" or proc.aexepath endswith "/valkey-server" or proc.aexepath endswith "/valkey-check-rdb" or proc.aexepath endswith "/mongod" or proc.aexepath endswith "/sqlservr" or
+     proc.aexepath endswith "/nginx" or proc.aexepath endswith "/apache2" or proc.aexepath endswith "/httpd" or proc.aexepath endswith "/gunicorn" or proc.aexepath endswith "/uwsgi" or proc.aexepath contains "/php-fpm" or
+     ((proc.aexepath endswith "/java" or proc.aexepath endswith "/node") and user.name in (aisoc_service_accounts)))
+- macro: aisoc_service_itself   # also its worker processes. Not node and java: they may be the tool of the attacker
+  condition: >
+    (aisoc_ai_app_itself or proc.exepath endswith "/mysqld" or proc.exepath endswith "/mariadbd" or proc.exepath endswith "/postgres" or proc.exepath endswith "/redis-server" or proc.exepath endswith "/redis-check-rdb" or proc.exepath endswith "/valkey-server" or proc.exepath endswith "/valkey-check-rdb" or proc.exepath endswith "/mongod" or proc.exepath endswith "/sqlservr" or
+     proc.exepath endswith "/nginx" or proc.exepath endswith "/apache2" or proc.exepath endswith "/httpd" or proc.exepath endswith "/gunicorn" or proc.exepath endswith "/uwsgi" or proc.exepath contains "/php-fpm" or proc.args startswith "-c from multiprocessing.")
+- rule: AISOC service started a shell or network tool
+  desc: A database, a web server or an AI application started a shell or a program that opens connections
+  condition: >
+    aisoc_exec and proc.name in (aisoc_shells, busybox, aisoc_net_tools) and aisoc_service_parent
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+# Measured on Ubuntu 26.04: "ps aux" and "ps -ef" read the environment of EVERY process, and systemd-detect-virt that of process 1. 31 other ordinary programs, for example systemctl, top, lsof and pgrep, did not.
+# So "ps axe", which prints the environment, is not seen here. Is there another honest reader on your server, for example a program for monitoring? Add its real path
+- list: aisoc_environment_readers
+  items: [/usr/bin/ps, /bin/ps, /usr/bin/systemd-detect-virt]
+- rule: AISOC environment of a service read
+  desc: A shell or a tool under a database, a web server or an AI application opened /proc/1/environ or /proc/self/environ, or tried it and was refused. Keys and passwords of the service often stand there. The service itself is not reported. Other process numbers count only if the file was opened.
+  condition: >
+    evt.type in (open, openat, openat2) and evt.is_open_read=true and fd.typechar='f' and fd.name startswith "/proc/" and fd.name endswith "/environ" and
+    (fd.num>=0 or (evt.res in (EACCES, EPERM) and fd.name in (/proc/1/environ, /proc/self/environ, /proc/thread-self/environ))) and
+    aisoc_service_above and not aisoc_service_itself and not proc.exepath in (aisoc_environment_readers)
+  output: "file user=%user.name exe=%proc.exepath file=%fd.name res=%evt.res cmd=%proc.cmdline started_by=%proc.acmdline[1] container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+# PHP moves an upload to its place with rename, so new names count too. A login over SSH does not count: that is how people and deployment tools bring a new version. A link (ln) is not seen
+- rule: AISOC script written in a web folder
+  desc: The account or the program of a web server or a database wrote a file that a web server can run. The Sigma rule looks at the folder and knows the exceptions.
+  condition: >
+    ((aisoc_write and (fd.name endswith ".php" or fd.name endswith ".phtml" or fd.name endswith ".phar" or fd.name endswith ".jsp" or fd.name endswith ".jspx" or fd.name endswith ".war" or fd.name endswith ".aspx" or fd.name endswith ".ashx")) or
+     (evt.type in (rename, renameat, renameat2) and evt.res=SUCCESS and (fs.path.target endswith ".php" or fs.path.target endswith ".phtml" or fs.path.target endswith ".phar" or fs.path.target endswith ".jsp" or fs.path.target endswith ".jspx" or fs.path.target endswith ".war" or fs.path.target endswith ".aspx" or fs.path.target endswith ".ashx"))) and
+    (user.name in (aisoc_service_accounts) or proc.exepath endswith "/mysqld" or proc.exepath endswith "/mariadbd" or proc.exepath endswith "/postgres" or proc.exepath endswith "/redis-server" or proc.exepath endswith "/redis-check-rdb" or proc.exepath endswith "/valkey-server" or proc.exepath endswith "/valkey-check-rdb" or proc.exepath endswith "/mongod" or proc.exepath endswith "/sqlservr" or proc.exepath endswith "/nginx" or proc.exepath endswith "/apache2" or proc.exepath endswith "/httpd" or proc.exepath endswith "/gunicorn" or proc.exepath endswith "/uwsgi" or proc.exepath endswith "/java" or proc.exepath contains "/php-fpm") and
+    not proc.aname in (sshd, sshd-session)
+  output: "file user=%user.name action=%evt.type exe=%proc.exepath file=%fd.name to=%fs.path.target full=%evt.arg.newpath cmd=%proc.cmdline started_by=%proc.acmdline[1] container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]

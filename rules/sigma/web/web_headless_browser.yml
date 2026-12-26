@@ -1,0 +1,56 @@
+title: Remote-controlled browser visits the website
+id: 158843f5-cc1d-57fc-b451-38ae094e080e
+status: test
+description: 'A browser without a window opened a page. A program steers it, and the browser says so in its name
+  (Headless). It sends all headers of a real browser, so nothing else in the request shows the program. Pictures,
+  scripts and style files are not counted, and refused requests have a rule of their own. The name can be changed,
+  and some browsers never write the word. So this finds only careless attackers. For the others the counting alarms
+  stay.
+
+  Evidence: Public logs: 860 of 13.7 million requests, in 6 of 13 collections. This rule on a small website (122
+  days): 0.12 addresses a day. On all websites of one organisation (499 days): 0.2 a day. On an API website with
+  5.1 million requests: none. On servers with new certificates: 24 addresses a day, all of them asked only for the
+  start page. The names do not say which service it was. An automated Chromium in a public recording (12,923 requests)
+  had changed its name: 0 hits.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  headless:
+    cs-user-agent|contains: Headless
+  files:
+    cs-uri-stem|endswith:
+    - .js
+    - .mjs
+    - .css
+    - .map
+    - .png
+    - .jpg
+    - .jpeg
+    - .gif
+    - .svg
+    - .ico
+    - .webp
+    - .avif
+    - .woff
+    - .woff2
+    - .ttf
+    - .mp4
+    - .webm
+  refused:
+    sc-status:
+    - 400
+    - 401
+    - 403
+    - 405
+    - 422
+  condition: headless and not files and not refused
+falsepositives:
+- Services that make a preview picture of a link, monitoring, programs that make PDF files, and your own automatic
+  tests
+- Services that visit every new certificate or domain name
+level: low

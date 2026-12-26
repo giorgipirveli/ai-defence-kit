@@ -1,0 +1,32 @@
+title: Session guard would lock an account, made an exception, or is blind
+id: 0e34d05d-dd2d-5991-a3d4-33cb3c761ed7
+status: test
+description: 'The signature text ends with the action. would-lock: watch mode, NOBODY WAS STOPPED. skipped: the
+  account or its address is on an allow list, NOBODY WAS STOPPED. blind: the guard gets nothing useful from Falco,
+  so it protects nobody now. The reason stands in event.reason.
+
+  Evidence: tests/test_ssh_inside.py, real lines of the program. Tested with harmless commands in the style of an
+  AI agent.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: firewall
+  product: aisoc-session-guard
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the session guard (protect/ssh-ai-agents). Without them
+    this rule finds nothing.'
+detection:
+  sel:
+    Signature:
+    - session-guard would-lock
+    - session-guard skipped
+    - session-guard blind
+  condition: sel
+falsepositives:
+- 'An AI assistant that is allowed on this server: then do not use the guard there'
+- 'Your own scripts that write like an AI agent: put their account into allow_users'
+- 'blind: Falco was stopped for an update'
+level: medium

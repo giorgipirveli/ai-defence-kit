@@ -1,0 +1,55 @@
+title: AI attack framework names itself in the user agent
+id: 5eeadd96-899c-5250-a8d7-6dc6cc278f7e
+status: test
+description: 'A request carries a user agent hard-coded in, or seen in attacks with, ARTEX, AntiFox, PentAGI, HexStrike,
+  CyberStrikeAI, RedAmon or Xalgorix.
+
+  Evidence: ARTEX-Assessment (opt-in) and spa-api-recon were read in ARTEX commit b750e3f, norma/ is the default
+  of a library it uses. PentAGI/ goes only to a SearXNG server, not to a target. artex-enrich, (ARTEX), HexStrike,
+  CyberStrikeAI and antifox come from Elastic and ThreatDefence. ARTeX and ARTeX-authorized-pentest were seen in
+  attacks on AWS (Datadog), artex-auth-pentest comes from the FBI (PSA261205), artx-probe from a public honeypot
+  log (Bear Builds, November 2026). Easy to change; no hits in recorded traffic.'
+references:
+- https://github.com/BaaRai/ARTEX/tree/b750e3f
+- https://github.com/vxcontrol/pentagi/tree/bfe9bf1
+- https://github.com/elastic/detection-rules
+- https://github.com/ThreatDefence/agentic-attack-detections
+- https://www.ic3.gov/PSA/2026/PSA261205
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  starts:
+    cs-user-agent|startswith:
+    - artex-
+    - ARTEX-
+    - norma/0.
+    - PentAGI/
+    - HexStrike-
+    - antifox-
+    - Mozilla/5.0 ARTeX
+    - Mozilla/5.0 ARTEX
+    - Mozilla/5.0 artex
+  inside:
+    cs-user-agent|contains:
+    - (spa-api-recon
+    - CyberStrikeAI
+    - (ARTEX)
+    - artex-verify
+    - artex-recon
+    - ArtExVerify
+    - ArtEx/1.0
+    - ARTeX-authorized
+    - artex-auth
+    - artx-probe
+    - RedAmon
+    - xalgorix
+    - HexStrike-
+  condition: starts or inside
+falsepositives:
+- An authorised penetration test
+level: high

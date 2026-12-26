@@ -1,0 +1,79 @@
+title: Script client read files that are usually not public
+id: a3270b17-6cf1-5b01-9692-85174cb934ec
+status: test
+description: 'A program that does not call itself a browser, or a browser without a window, asked for a backup,
+  a database copy, a settings file, a folder listing or an internal page, and the server answered 200, or 206 for
+  a part of a file. An AI agent collects such files before it attacks.
+
+  Evidence: in one lab run a script asked for /ftp, /api-docs/ and a file in /ftp within one second, before any
+  other alert. Recordings of ARTEX: 45 of 1,728 requests. The same shop: 0 of 12,923 ordinary and 0 of 218 human
+  requests. Ordinary websites: 0 of 200,866 requests in 122 days, and 1 of 5,130,750 on a website with an API (an
+  article number that ends in .bak). These two sites do not offer such files, so expect more where /metrics or an
+  archive is open. A scan with random browser names is NOT seen: 0 of 15,993.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+- attack.collection
+- attack.t1213
+logsource:
+  category: webserver
+detection:
+  exact:
+    cs-uri-stem:
+    - /ftp
+    - /backup
+    - /backups
+    - /metrics
+    - /metrics/
+    - /actuator
+    - /encryptionkeys
+  below:
+    cs-uri-stem|startswith:
+    - /ftp/
+    - /backup/
+    - /backup.
+    - /backups/
+    - /actuator/
+    - /encryptionkeys/
+    - /.env.
+    - /.env-
+  end:
+    cs-uri-stem|endswith:
+    - /.env
+    - .sql
+    - .sql.gz
+    - .sql.zip
+    - .bak
+    - /api-docs
+    - /api-docs/
+  git:
+    cs-uri-stem|contains: /.git/
+  ok:
+    cs-method: GET
+    sc-status:
+    - 200
+    - 206
+  browser:
+    cs-user-agent|startswith:
+    - Mozilla/5.0 (
+    - Mozilla/4.0 (
+    - Opera/
+  headless:
+    cs-user-agent|contains: Headless
+  health:
+    cs-uri-stem|startswith: /actuator/health
+  prom:
+    cs-user-agent|startswith: Prometheus/
+    cs-uri-stem:
+    - /metrics
+    - /metrics/
+  condition: (exact or below or end or git) and ok and (headless or not browser) and not health and not prom
+falsepositives:
+- 'Your own monitoring that reads /metrics or /actuator, and your own backup jobs: exclude their addresses BEFORE
+  you switch this rule on. Only Prometheus on /metrics is left out already: a name can be invented, so let your
+  web server answer /metrics only to the addresses of your monitoring'
+- Sites that offer an FTP archive or an API description on purpose
+- 'Applications that answer 200 to every address: compare the size of the answer with the start page'
+level: medium

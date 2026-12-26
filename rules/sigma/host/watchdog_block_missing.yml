@@ -1,0 +1,32 @@
+title: 'Watchdog: a block was missing on a server'
+id: 9edb0e21-7046-57fb-be14-433085b7d240
+status: test
+description: 'The watchdog of this kit found that a block was not in the kernel: the outbound filter, the closed
+  application port, the filter against calls from the server itself, or addresses that fail2ban had blocked. The
+  signature text ends with the action and the place. repaired: the block is back. failed: IT IS STILL MISSING, and
+  the repair did not help or was not possible. The reason stands in event.reason.
+
+  Evidence: real lines of the program. Needs protect/watchdog. The program repairs at most once in 15 minutes when
+  a repair does not help.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1686
+logsource:
+  category: firewall
+  product: ai-watchdog
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the watchdog (protect/watchdog). Without them this rule
+    finds nothing.'
+detection:
+  sel:
+    Signature|startswith:
+    - 'watchdog repaired '
+    - 'watchdog failed '
+  condition: sel
+falsepositives:
+- A colleague ran 'systemctl reload nftables' or 'nft flush ruleset', or changed the firewall
+- An update of the package nftables
+- 'failed: a mistake in the settings of fail2ban'
+level: medium

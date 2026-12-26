@@ -1,0 +1,25 @@
+title: Shortened Chrome version in the browser name, as AI models write it
+id: d6593bd5-d4c6-5ca2-9fdf-2a620d53d470
+status: test
+description: 'Real Chrome always sends four version numbers (Chrome/143.0.0.0). Language models often shorten it
+  to Chrome/120. Some scrapers do the same, so it proves nothing alone.
+
+  Evidence: 0.021% of 200,843 ordinary requests (13 of 45,680 addresses); 0 of 5,130,750 on a website with an API;
+  1.6% of 750 recorded agent requests. Precise, low coverage. Seven public logs with 13.2 million requests: 114
+  hits, exactly the same requests as with the older form of this pattern.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  short:
+    cs-user-agent|re: Chrome.[0-9]{2,3}
+  full:
+    cs-user-agent|re: Chrome.[0-9]+[.]
+  condition: short and not full
+falsepositives:
+- A few hand-written scrapers
+level: medium

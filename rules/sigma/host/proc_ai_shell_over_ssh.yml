@@ -1,0 +1,84 @@
+title: AI-style shell command sent over SSH
+id: 5d9872d6-3054-50d4-8725-5aa2bd73e887
+status: test
+description: 'A complete command in the style of an AI agent came in over SSH, as in: ssh server ''command''. Commands
+  typed into an open terminal are not seen here. Before you switch this rule on, put the exact text of your own
+  jobs into the list JOBS_SSH.
+
+  Evidence: single commands in public recordings. AI attackers: 4,754 of 23,554 (seven sets, 0 to 67%), in 179 of
+  840 sessions. Coding assistants: 878 of 26,702 (three sets, 1.5 to 32%), in 244 of 1,110 sessions. People: 11
+  of 219,223, in 3 of 2,087 sessions, but 180,257 of these commands come from one history, and in the newest history
+  9 of 989 match. Most of these commands were not sent over SSH. Really sent over SSH: 0 of 102 different commands
+  of people, 0 of 16 of recorded AI attackers. In an attack on our lab: 11 of 16 recorded commands, one attacker.
+  Silence proves nothing. Shows an AI at work, not an attack. See docs/results.md.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.lateral-movement
+- attack.t1021.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sep:
+    CommandLine|contains:
+    - echo ---
+    - echo "---
+    - echo '---
+    - echo  ---
+    - echo  "---
+    - echo  '---
+    - echo ===
+    - echo "===
+    - echo '===
+    - echo  ===
+    - echo  "===
+    - echo  '===
+    - 'echo ###'
+    - echo "###
+    - echo '###
+    - 'echo  ###'
+    - echo  "###
+    - echo  '###
+  code:
+    CommandLine|contains: '%{http_code}'
+  trim:
+    CommandLine|re: '[|] *(head|tail) +-(n *|c *)?[0-9]+'
+  merge:
+    CommandLine|contains:
+    - 2>&1
+    - 2>/dev/null
+  inl:
+    CommandLine|re: python3? +(-c|-? *[;-=][;-=])
+  loop:
+    CommandLine|re: 'for +[a-zA-Z_]+ +in '
+  wait:
+    CommandLine|contains: 'sleep '
+  keyfile:
+    CommandLine|contains:
+    - '-----BEGIN'
+    - '-----END'
+  ssh:
+    ParentImage|endswith:
+    - /sshd
+    - /sshd-session
+  own:
+    User:
+    - CHANGE-ME-automation
+  job:
+    CommandLine:
+    - bash -c echo '=== CHANGE-ME deploy ==='; /opt/deploy.sh
+    - bash -c echo '--- CHANGE-ME cleanup ---'; find /srv/tmp -name '\*.old' -delete
+  condition: ssh and ((sep and (not keyfile or code or trim or merge or inl or loop)) or ((code or loop) and (trim
+    or inl)) or (code and (merge or loop) and not wait)) and not own and not job
+falsepositives:
+- 'Deployment scripts that print headings: 16 of 324 scripts that public GitHub workflows send over SSH match, in
+  15 of 187 projects, and 6 of 1,014 commands of the form ssh server ''command'' in public scripts, in 3 of 365
+  projects'
+- 'Administrators who let an AI assistant work over SSH: in the only two recorded assistant sessions over SSH, 29
+  of 54 commands match. Wazuh raises one alert for each command, Splunk one an hour'
+- An account on the list own is not seen at all, not even if somebody stole its key. Use the exact text of the job
+  where you can
+level: medium

@@ -1,0 +1,26 @@
+title: Old browser name that Strix and Shannon also use
+id: 9ed10435-880a-5b0b-91a6-500e30f8612f
+status: test
+description: 'Strix and Shannon start their browser with one fixed, now outdated, Chrome name on Linux. Other people
+  and scanners send the same name, so it proves nothing alone.
+
+  Evidence: strix/containers/Dockerfile:125 and shannon playwright-config-writer.ts:68. 13 of 200,866 ordinary requests
+  in 122 days, 104 of 5,130,750 on a website with an API. Two public recordings of a scanner with about 900 random
+  names each hold this name 21 and 6 times. The version changes with new releases: check it every month.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  sel:
+    cs-user-agent:
+    - Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
+    - Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
+  condition: sel
+falsepositives:
+- Old Linux browsers and scrapers with the same name
+- Mass scanners with random browser names
+level: low

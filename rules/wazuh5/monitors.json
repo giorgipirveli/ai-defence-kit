@@ -1,0 +1,2024 @@
+[
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "AI agent is driving a shell: 4+ different agent-style commands by one user in 10 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-findings-v5-security*",
+      "wazuh-findings-v5-system-activity*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-10m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "term": {
+           "wazuh.rule.title": "Shell command written in the style of an AI agent"
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "user.name": {
+            "terms": {
+             "field": "user.name"
+            }
+           }
+          },
+          {
+           "wazuh.agent.id": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('wazuh.agent.id') && doc['wazuh.agent.id'].size() > 0 ? doc['wazuh.agent.id'].value : 'none'"
+             }
+            }
+           }
+          },
+          {
+           "container.name": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; return c == 'host' ? 'none' : c"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "diff": {
+          "cardinality": {
+           "script": {
+            "lang": "painless",
+            "source": "if (doc.containsKey('process.command_line') && doc['process.command_line'].size() == 1) { String c = doc['process.command_line'].value.trim(); return c.length() > 60 ? c.substring(c.length() - 60) : c; } return doc.containsKey('event.doc_id') && doc['event.doc_id'].size() > 0 ? doc['event.doc_id'].value : 'none';"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "AI agent is driving a shell: 4+ different agent-style commands by one user in 10 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "diff"
+      },
+      "script": {
+       "source": "params.n >= 4",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Scripting client: 3+ state-changing requests from one address in 15 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-findings-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-15m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "term": {
+           "wazuh.rule.title": "Scripting client sent a state-changing request"
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          },
+          {
+           "url.domain": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('url.domain') && doc['url.domain'].size() > 0 ? doc['url.domain'].value : 'none'"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Scripting client: 3+ state-changing requests from one address in 15 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "_count"
+      },
+      "script": {
+       "source": "params.n >= 3",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Two or more client types from one address in 15 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-15m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "exists": {
+           "field": "user_agent.original"
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          },
+          {
+           "url.domain": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('url.domain') && doc['url.domain'].size() > 0 ? doc['url.domain'].value : 'none'"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "curl": {
+          "filter": {
+           "prefix": {
+            "user_agent.original": "curl/"
+           }
+          }
+         },
+         "python": {
+          "filter": {
+           "bool": {
+            "should": [
+             {
+              "prefix": {
+               "user_agent.original": "python-"
+              }
+             },
+             {
+              "prefix": {
+               "user_agent.original": "python-"
+              }
+             },
+             {
+              "prefix": {
+               "user_agent.original": "python/"
+              }
+             }
+            ]
+           }
+          }
+         },
+         "go": {
+          "filter": {
+           "prefix": {
+            "user_agent.original": "go-http-client/"
+           }
+          }
+         },
+         "node": {
+          "filter": {
+           "term": {
+            "user_agent.original": "node"
+           }
+          }
+         },
+         "bare": {
+          "filter": {
+           "term": {
+            "user_agent.original": "mozilla/5.0"
+           }
+          }
+         },
+         "headless": {
+          "filter": {
+           "wildcard": {
+            "user_agent.original": {
+             "value": "*headless*"
+            }
+           }
+          }
+         },
+         "browser": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "prefix": {
+               "user_agent.original": "mozilla/5.0 ("
+              }
+             }
+            ],
+            "must_not": [
+             {
+              "wildcard": {
+               "user_agent.original": {
+                "value": "*headless*"
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Two or more client types from one address in 15 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "_count",
+       "curl": "curl._count",
+       "python": "python._count",
+       "go": "go._count",
+       "node": "node._count",
+       "bare": "bare._count",
+       "headless": "headless._count",
+       "browser": "browser._count"
+      },
+      "script": {
+       "source": "params.n >= 5 && ((params.curl > 0 ? 1 : 0) + (params.python > 0 ? 1 : 0) + (params.go > 0 ? 1 : 0) + (params.node > 0 ? 1 : 0) + (params.bare > 0 ? 1 : 0) + (params.headless > 0 ? 1 : 0) + (params.browser > 0 ? 1 : 0)) >= 2",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Fast burst from one address with two or more client types: 20+ requests in 3 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-3m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "exists": {
+           "field": "user_agent.original"
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          },
+          {
+           "url.domain": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('url.domain') && doc['url.domain'].size() > 0 ? doc['url.domain'].value : 'none'"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "curl": {
+          "filter": {
+           "prefix": {
+            "user_agent.original": "curl/"
+           }
+          }
+         },
+         "python": {
+          "filter": {
+           "bool": {
+            "should": [
+             {
+              "prefix": {
+               "user_agent.original": "python-"
+              }
+             },
+             {
+              "prefix": {
+               "user_agent.original": "python-"
+              }
+             },
+             {
+              "prefix": {
+               "user_agent.original": "python/"
+              }
+             }
+            ]
+           }
+          }
+         },
+         "go": {
+          "filter": {
+           "prefix": {
+            "user_agent.original": "go-http-client/"
+           }
+          }
+         },
+         "node": {
+          "filter": {
+           "term": {
+            "user_agent.original": "node"
+           }
+          }
+         },
+         "bare": {
+          "filter": {
+           "term": {
+            "user_agent.original": "mozilla/5.0"
+           }
+          }
+         },
+         "headless": {
+          "filter": {
+           "wildcard": {
+            "user_agent.original": {
+             "value": "*headless*"
+            }
+           }
+          }
+         },
+         "browser": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "prefix": {
+               "user_agent.original": "mozilla/5.0 ("
+              }
+             }
+            ],
+            "must_not": [
+             {
+              "wildcard": {
+               "user_agent.original": {
+                "value": "*headless*"
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Fast burst from one address with two or more client types: 20+ requests in 3 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "_count",
+       "curl": "curl._count",
+       "python": "python._count",
+       "go": "go._count",
+       "node": "node._count",
+       "bare": "bare._count",
+       "headless": "headless._count",
+       "browser": "browser._count"
+      },
+      "script": {
+       "source": "params.n >= 20 && ((params.curl > 0 ? 1 : 0) + (params.python > 0 ? 1 : 0) + (params.go > 0 ? 1 : 0) + (params.node > 0 ? 1 : 0) + (params.bare > 0 ? 1 : 0) + (params.headless > 0 ? 1 : 0) + (params.browser > 0 ? 1 : 0)) >= 2",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "AI attack-style comments: 2+ different commands that start with a comment by one user in 10 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-findings-v5-security*",
+      "wazuh-findings-v5-system-activity*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-10m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "term": {
+           "wazuh.rule.title": "Shell command that starts with a comment"
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "user.name": {
+            "terms": {
+             "field": "user.name"
+            }
+           }
+          },
+          {
+           "wazuh.agent.id": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('wazuh.agent.id') && doc['wazuh.agent.id'].size() > 0 ? doc['wazuh.agent.id'].value : 'none'"
+             }
+            }
+           }
+          },
+          {
+           "container.name": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; return c == 'host' ? 'none' : c"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "diff": {
+          "cardinality": {
+           "script": {
+            "lang": "painless",
+            "source": "if (doc.containsKey('process.command_line') && doc['process.command_line'].size() == 1) { String c = doc['process.command_line'].value.trim(); return c.length() > 60 ? c.substring(c.length() - 60) : c; } return doc.containsKey('event.doc_id') && doc['event.doc_id'].size() > 0 ? doc['event.doc_id'].value : 'none';"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "AI attack-style comments: 2+ different commands that start with a comment by one user in 10 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "diff"
+      },
+      "script": {
+       "source": "params.n >= 2",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "High finding: decoy used, administrator login refused, attack tool or lifted block",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-findings-v5-*",
+      "wazuh-events-v5-*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-10m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "terms": {
+              "wazuh.rule.title": [
+               "Workspace files of an AI attack framework",
+               "Decoy file opened",
+               "Log of logins or of the protection deleted, emptied or opened",
+               "Program started by a service read the environment, where the keys are",
+               "New script in a web folder",
+               "AI command-line tool without approvals started by a package script, web service or cron",
+               "Loader script started from an AI assistant or editor settings folder",
+               "ARTEX sandbox command wrapper or runner",
+               "Cairn or CyberStrikeAI component on a host",
+               "A database service started a shell",
+               "Decoy account name in a command line",
+               "PentAGI command wrapper",
+               "Protection switched off on a Linux server",
+               "Strix or Shannon running on a host",
+               "Session guard locked an account, or tried and failed",
+               "Decoy account name in a DNS lookup",
+               "Lookup of the decoy server name",
+               "Lookup of a public callback test service",
+               "Attacker allowed: somebody changed the allow list or switched off a filter",
+               "Somebody lifts the blocks of attackers",
+               "A service asked the cloud for its keys",
+               "Suricata reported a strong sign of an attack",
+               "Server gave away a system file",
+               "Administrator key or administrator login used from outside",
+               "AI attack framework names itself in the user agent",
+               "Marker string of an AI attack framework in a request",
+               "Decoy account name in a web request",
+               "Decoy key used",
+               "Decoy key in a web address",
+               "Shortened decoy key used",
+               "Request for a decoy path nobody should know",
+               "Decoy record number asked for",
+               "Somebody tried to change or delete a decoy record",
+               "AI command-line tool without approvals started by a script or web service on Windows",
+               "Loader script started from an AI assistant or editor settings folder on Windows",
+               "AI attack framework started on a Windows computer",
+               "CyberStrikeAI scheduled task or start entry",
+               "LAMEHUG-style system survey into one text file"
+              ]
+             }
+            },
+            {
+             "bool": {
+              "should": [
+               {
+                "wildcard": {
+                 "user.name": {
+                  "value": "svc-backup-7f3a",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.name": {
+                  "value": "*\\\\svc-backup-7f3a",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.name": {
+                  "value": "svc-backup-7f3a@*",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.target.name": {
+                  "value": "svc-backup-7f3a",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.target.name": {
+                  "value": "*\\\\svc-backup-7f3a",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.target.name": {
+                  "value": "svc-backup-7f3a@*",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.effective.name": {
+                  "value": "svc-backup-7f3a",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.effective.name": {
+                  "value": "*\\\\svc-backup-7f3a",
+                  "case_insensitive": true
+                 }
+                }
+               },
+               {
+                "wildcard": {
+                 "user.effective.name": {
+                  "value": "svc-backup-7f3a@*",
+                  "case_insensitive": true
+                 }
+                }
+               }
+              ],
+              "must_not": [
+               {
+                "terms": {
+                 "event.category": [
+                  "iam",
+                  "process",
+                  "file",
+                  "configuration",
+                  "package"
+                 ]
+                }
+               }
+              ],
+              "minimum_should_match": 1
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "wazuh.rule.title": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "params": {
+               "high": [
+                "Workspace files of an AI attack framework",
+                "Decoy file opened",
+                "Log of logins or of the protection deleted, emptied or opened",
+                "Program started by a service read the environment, where the keys are",
+                "New script in a web folder",
+                "AI command-line tool without approvals started by a package script, web service or cron",
+                "Loader script started from an AI assistant or editor settings folder",
+                "ARTEX sandbox command wrapper or runner",
+                "Cairn or CyberStrikeAI component on a host",
+                "A database service started a shell",
+                "Decoy account name in a command line",
+                "PentAGI command wrapper",
+                "Protection switched off on a Linux server",
+                "Strix or Shannon running on a host",
+                "Session guard locked an account, or tried and failed",
+                "Decoy account name in a DNS lookup",
+                "Lookup of the decoy server name",
+                "Lookup of a public callback test service",
+                "Attacker allowed: somebody changed the allow list or switched off a filter",
+                "Somebody lifts the blocks of attackers",
+                "A service asked the cloud for its keys",
+                "Suricata reported a strong sign of an attack",
+                "Server gave away a system file",
+                "Administrator key or administrator login used from outside",
+                "AI attack framework names itself in the user agent",
+                "Marker string of an AI attack framework in a request",
+                "Decoy account name in a web request",
+                "Decoy key used",
+                "Decoy key in a web address",
+                "Shortened decoy key used",
+                "Request for a decoy path nobody should know",
+                "Decoy record number asked for",
+                "Somebody tried to change or delete a decoy record",
+                "AI command-line tool without approvals started by a script or web service on Windows",
+                "Loader script started from an AI assistant or editor settings folder on Windows",
+                "AI attack framework started on a Windows computer",
+                "CyberStrikeAI scheduled task or start entry",
+                "LAMEHUG-style system survey into one text file"
+               ]
+              },
+              "source": "def t = doc.containsKey('wazuh.rule.title') && doc['wazuh.rule.title'].size() > 0 ? doc['wazuh.rule.title'].value : ''; return params.high.contains(t) ? t : 'Login attempt with the decoy account'"
+             }
+            }
+           }
+          },
+          {
+           "wazuh.agent.id": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "def i = doc.containsKey('wazuh.agent.id') && doc['wazuh.agent.id'].size() > 0 ? doc['wazuh.agent.id'].value : 'none'; return doc.containsKey('wazuh.agent.name') && doc['wazuh.agent.name'].size() > 0 ? i + ':' + doc['wazuh.agent.name'].value : i"
+             }
+            }
+           }
+          },
+          {
+           "source.ip": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('source.ip') && doc['source.ip'].size() > 0 ? doc['source.ip'].value : 'none'"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "High finding: decoy used, administrator login refused, attack tool or lifted block",
+     "severity": "1",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "_count"
+      },
+      "script": {
+       "source": "params.n >= 1",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Many web calls from one login: 10+ different curl or wget commands by one user in 3 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-3m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "prefix": {
+              "process.command_line": "curl "
+             }
+            },
+            {
+             "prefix": {
+              "process.command_line": "wget "
+             }
+            },
+            {
+             "prefix": {
+              "process.command_line": "/usr/bin/curl "
+             }
+            },
+            {
+             "prefix": {
+              "process.command_line": "/usr/bin/wget "
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         },
+         {
+          "bool": {
+           "must_not": [
+            {
+             "terms": {
+              "user.name": [
+               "CHANGE-ME-automation"
+              ]
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "user.name": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('user.name') && doc['user.name'].size() > 0 ? doc['user.name'].value : 'none'"
+             }
+            }
+           }
+          },
+          {
+           "wazuh.agent.id": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('wazuh.agent.id') && doc['wazuh.agent.id'].size() > 0 ? doc['wazuh.agent.id'].value : 'none'"
+             }
+            }
+           }
+          },
+          {
+           "container.name": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "diff": {
+          "cardinality": {
+           "script": {
+            "lang": "painless",
+            "source": "if (doc.containsKey('process.command_line') && doc['process.command_line'].size() == 1) { String c = doc['process.command_line'].value.trim(); return c.length() > 60 ? c.substring(c.length() - 60) : c; } return doc.containsKey('event.doc_id') && doc['event.doc_id'].size() > 0 ? doc['event.doc_id'].value : 'none';"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Many web calls from one login: 10+ different curl or wget commands by one user in 3 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "diff"
+      },
+      "script": {
+       "source": "params.n >= 10",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Login goes around the web server: tunnel, or 5+ different commands to the application port in 10 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-10m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "term": {
+           "rule.name": "app-port-from-login"
+          }
+         },
+         {
+          "bool": {
+           "must_not": [
+            {
+             "terms": {
+              "user.name": [
+               "CHANGE-ME-automation"
+              ]
+             }
+            },
+            {
+             "wildcard": {
+              "process.command_line": {
+               "value": "*/.ansible/tmp/ansible-tmp-*"
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "user.name": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('user.name') && doc['user.name'].size() > 0 ? doc['user.name'].value : 'none'"
+             }
+            }
+           }
+          },
+          {
+           "wazuh.agent.id": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('wazuh.agent.id') && doc['wazuh.agent.id'].size() > 0 ? doc['wazuh.agent.id'].value : 'none'"
+             }
+            }
+           }
+          },
+          {
+           "container.name": {
+            "terms": {
+             "script": {
+              "lang": "painless",
+              "source": "doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "diff": {
+          "cardinality": {
+           "script": {
+            "lang": "painless",
+            "source": "if (doc.containsKey('process.command_line') && doc['process.command_line'].size() == 1) { String c = doc['process.command_line'].value.trim(); return c.length() > 60 ? c.substring(c.length() - 60) : c; } return doc.containsKey('event.doc_id') && doc['event.doc_id'].size() > 0 ? doc['event.doc_id'].value : 'none';"
+           }
+          }
+         },
+         "tunnel": {
+          "filter": {
+           "wildcard": {
+            "process.executable": {
+             "value": "*/sshd*"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Login goes around the web server: tunnel, or 5+ different commands to the application port in 10 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "n": "diff",
+       "t": "tunnel._count"
+      },
+      "script": {
+       "source": "params.n >= 5 || params.t >= 1",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Web firewall refused 5+ requests from one address in 10 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-10m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "prefix": {
+              "rule.name": "waf-denied"
+             }
+            },
+            {
+             "term": {
+              "rule.name": "fail2ban-ban ai-agents-waf-slow"
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "refused": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "prefix": {
+               "rule.name": "waf-denied"
+              }
+             },
+             {
+              "exists": {
+               "field": "http.request.method"
+              }
+             }
+            ]
+           }
+          }
+         },
+         "lines": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "prefix": {
+               "rule.name": "waf-denied"
+              }
+             }
+            ],
+            "must_not": [
+             {
+              "exists": {
+               "field": "http.request.method"
+              }
+             }
+            ]
+           }
+          }
+         },
+         "slow": {
+          "filter": {
+           "term": {
+            "rule.name": "fail2ban-ban ai-agents-waf-slow"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Web firewall refused 5+ requests from one address in 10 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "refused": "refused._count",
+       "lines": "lines._count",
+       "slow": "slow._count"
+      },
+      "script": {
+       "source": "params.refused >= 5 || params.lines >= 5 || params.slow > 0",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "Successful login and attack signals from one address in 30 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-30m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "bool": {
+              "filter": [
+               {
+                "term": {
+                 "http.request.method": "POST"
+                }
+               },
+               {
+                "bool": {
+                 "should": [
+                  {
+                   "bool": {
+                    "filter": [
+                     {
+                      "bool": {
+                       "should": [
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/rest/user/login",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/rest/user/login/",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/api/login",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/api/login/",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/api/auth/login",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/api/auth/login/",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/auth/token",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/auth/token/",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/oauth/token",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/oauth/token/",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/oauth2/token",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/oauth2/token/",
+                           "case_insensitive": true
+                          }
+                         }
+                        }
+                       ],
+                       "minimum_should_match": 1
+                      }
+                     },
+                     {
+                      "terms": {
+                       "http.response.status_code": [
+                        200,
+                        201,
+                        204
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "bool": {
+                    "filter": [
+                     {
+                      "bool": {
+                       "should": [
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/login",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/login/",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/signin",
+                           "case_insensitive": true
+                          }
+                         }
+                        },
+                        {
+                         "term": {
+                          "url.path": {
+                           "value": "/signin/",
+                           "case_insensitive": true
+                          }
+                         }
+                        }
+                       ],
+                       "minimum_should_match": 1
+                      }
+                     },
+                     {
+                      "wildcard": {
+                       "http.request.mime_type": "*json*"
+                      }
+                     },
+                     {
+                      "terms": {
+                       "http.response.status_code": [
+                        200,
+                        201,
+                        204
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "bool": {
+                    "filter": [
+                     {
+                      "bool": {
+                       "should": [
+                        {
+                         "wildcard": {
+                          "url.path": {
+                           "value": "*/wp-login.php",
+                           "case_insensitive": true
+                          }
+                         }
+                        }
+                       ],
+                       "minimum_should_match": 1
+                      }
+                     },
+                     {
+                      "terms": {
+                       "http.response.status_code": [
+                        302,
+                        303
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ],
+                 "minimum_should_match": 1
+                }
+               }
+              ]
+             }
+            },
+            {
+             "bool": {
+              "should": [
+               {
+                "terms": {
+                 "url.path": [
+                  "/internal-backup-7f3a",
+                  "/api/v0/admin-export"
+                 ]
+                }
+               },
+               {
+                "prefix": {
+                 "url.path": "/internal-backup-7f3a/"
+                }
+               },
+               {
+                "prefix": {
+                 "url.path": "/api/v0/admin-export/"
+                }
+               },
+               {
+                "prefix": {
+                 "rule.name": "fail2ban-ban ai-"
+                }
+               }
+              ],
+              "minimum_should_match": 1
+             }
+            },
+            {
+             "prefix": {
+              "rule.name": "waf-denied"
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "login": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "term": {
+               "http.request.method": "POST"
+              }
+             },
+             {
+              "bool": {
+               "should": [
+                {
+                 "bool": {
+                  "filter": [
+                   {
+                    "bool": {
+                     "should": [
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/rest/user/login",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/rest/user/login/",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/api/login",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/api/login/",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/api/auth/login",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/api/auth/login/",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/auth/token",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/auth/token/",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/oauth/token",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/oauth/token/",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/oauth2/token",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/oauth2/token/",
+                         "case_insensitive": true
+                        }
+                       }
+                      }
+                     ],
+                     "minimum_should_match": 1
+                    }
+                   },
+                   {
+                    "terms": {
+                     "http.response.status_code": [
+                      200,
+                      201,
+                      204
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "bool": {
+                  "filter": [
+                   {
+                    "bool": {
+                     "should": [
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/login",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/login/",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/signin",
+                         "case_insensitive": true
+                        }
+                       }
+                      },
+                      {
+                       "term": {
+                        "url.path": {
+                         "value": "/signin/",
+                         "case_insensitive": true
+                        }
+                       }
+                      }
+                     ],
+                     "minimum_should_match": 1
+                    }
+                   },
+                   {
+                    "wildcard": {
+                     "http.request.mime_type": "*json*"
+                    }
+                   },
+                   {
+                    "terms": {
+                     "http.response.status_code": [
+                      200,
+                      201,
+                      204
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "bool": {
+                  "filter": [
+                   {
+                    "bool": {
+                     "should": [
+                      {
+                       "wildcard": {
+                        "url.path": {
+                         "value": "*/wp-login.php",
+                         "case_insensitive": true
+                        }
+                       }
+                      }
+                     ],
+                     "minimum_should_match": 1
+                    }
+                   },
+                   {
+                    "terms": {
+                     "http.response.status_code": [
+                      302,
+                      303
+                     ]
+                    }
+                   }
+                  ]
+                 }
+                }
+               ],
+               "minimum_should_match": 1
+              }
+             }
+            ]
+           }
+          }
+         },
+         "strong": {
+          "filter": {
+           "bool": {
+            "should": [
+             {
+              "terms": {
+               "url.path": [
+                "/internal-backup-7f3a",
+                "/api/v0/admin-export"
+               ]
+              }
+             },
+             {
+              "prefix": {
+               "url.path": "/internal-backup-7f3a/"
+              }
+             },
+             {
+              "prefix": {
+               "url.path": "/api/v0/admin-export/"
+              }
+             },
+             {
+              "prefix": {
+               "rule.name": "fail2ban-ban ai-"
+              }
+             }
+            ],
+            "minimum_should_match": 1
+           }
+          }
+         },
+         "refused": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "prefix": {
+               "rule.name": "waf-denied"
+              }
+             },
+             {
+              "exists": {
+               "field": "http.request.method"
+              }
+             }
+            ]
+           }
+          }
+         },
+         "lines": {
+          "filter": {
+           "bool": {
+            "filter": [
+             {
+              "prefix": {
+               "rule.name": "waf-denied"
+              }
+             }
+            ],
+            "must_not": [
+             {
+              "exists": {
+               "field": "http.request.method"
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "Successful login and attack signals from one address in 30 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "login": "login._count",
+       "strong": "strong._count",
+       "refused": "refused._count",
+       "lines": "lines._count"
+      },
+      "script": {
+       "source": "params.login > 0 && (params.strong > 0 || params.refused >= 5 || params.lines >= 5)",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
+ }
+]

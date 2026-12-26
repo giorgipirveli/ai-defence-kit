@@ -1,0 +1,43 @@
+title: Program looks for the security monitoring of this server
+id: a992a72e-b54d-5f34-9458-b218e4c8149d
+status: test
+description: 'One command searches for two or more protection products or their network ports, or looks for the
+  files of one product and hides the error messages. An attacker does this to learn who watches.
+
+  Evidence: Tested on the real Falco events of an attack on our lab: 4 events of the two searches match, 0 of 100
+  other events of the same test. False alarms: 0 of 592,642 commands in 34 public collections (people, scripts,
+  coding assistants; 2,762 of these commands name a product), 0 of 112 commands of Wazuh''s own security checks.
+  During work on Wazuh, Splunk and fail2ban, 1.6% of 3,431 commands matched: administrators of these products will
+  see this alert. NOT seen: a simple question about one product, and products that are not in the list.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.discovery
+- attack.t1518.001
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  pattern:
+    CommandLine|re: (([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)|(1514|1515|55000|9200|9997))[-a-z0-9_.]*[\\]?[|]:?(([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)|(1514|1515|55000|9200|9997))
+  quiet:
+    CommandLine|re: '[^-a-zA-Z0-9_](ls|find|stat|test|cat|which|command -v) [^;&|]*([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^;&|]*2>
+      ?.dev.null'
+  list:
+    CommandLine|re: (systemctl (status|is-active|is-enabled|cat|show)|which|whereis|command -v|pgrep|pidof|dpkg
+      -[lsL]|rpm -q[a-z]*) ([^;&|]*[^a-zA-Z;&|])?([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^
+      ;&|]* +([^ ;&|]*[^a-zA-Z ;&|])?([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)
+  loop:
+    CommandLine|re: for [a-zA-Z_]+ in [^;]*([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^;]*
+      [^;]*([Ww]azuh|ossec|falco|auditd|auditbeat|filebeat|osquery|sysmon|suricata|fail2ban|crowdsec|[Cc]rowd[Ss]trike|sentinelone|sentinelctl|splunk|mdatp|elastic-agent|carbonblack|cbagent|clamav|clamscan|clamd|rkhunter|chkrootkit|tripwire|snort|zeek)[^;]*;
+      *do [^;]*(systemctl|pgrep|pidof|which|command -v)
+  own:
+    ParentImage|contains:
+    - /ossec/
+    - /wazuh-agent/
+  condition: (pattern or quiet or list or loop) and not own
+falsepositives:
+- 'Administrators and installation scripts of these products: this is normal on the day you install or repair Wazuh,
+  Splunk or fail2ban'
+- Inventory and compliance tools that ask for several products in one command
+level: medium

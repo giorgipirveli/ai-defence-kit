@@ -1,0 +1,121 @@
+title: AI command-line tool without approvals started by a script or web service on Windows
+id: 279ea58b-b2ab-54b1-98fa-a0121fd46797
+status: test
+description: 'A program, not a person, starts an AI tool without approvals. Poisoned packages did this to search
+  the victim''s computer for secrets.
+
+  Evidence: StepSecurity report on the Nx packages. That malware stopped by itself on Windows, so this rule covers
+  the method, not that campaign. Tested on Windows 11 and Windows Server 2022, mostly with harmless stand-ins. How
+  often it comes on ordinary office computers is open: watch it first.'
+references:
+- https://www.stepsecurity.io/blog/supply-chain-security-alert-popular-nx-build-system-package-compromised-with-data-stealing-malware
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.007
+- attack.initial-access
+- attack.t1195.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  flag:
+    CommandLine|contains:
+    - --dangerously-skip-permissions
+    - --permission-mode bypassPermissions
+    - --permission-mode=bypassPermissions
+    - --dangerously-bypass-approvals-and-sandbox
+    - --sandbox danger-full-access
+    - --sandbox=danger-full-access
+    - -s danger-full-access
+    - --ask-for-approval never
+    - --ask-for-approval=never
+    - codex -a never
+    - --approval-mode yolo
+    - --approval-mode=yolo
+    - --approval-mode auto_edit
+    - --approval-mode=auto_edit
+    - 'gemini -y '
+    - --approval-mode auto-edit
+    - --approval-mode=auto-edit
+    - 'qwen -y '
+    - --allow-all-tools
+    - 'opencode run '
+    - --yes-always
+    - goose run -
+    - 'crush -y '
+    - 'crush -yy '
+    - crush --sysadmin
+    - 'kimi -y '
+    - kimi --auto
+    - --always-approve
+    - --trust-all-tools
+    - --skip-permissions-unsafe
+    - vibe --auto-approve
+    - kilo run --auto
+    - kilocode run --auto
+  yolo:
+    CommandLine|contains: ' --yolo'
+  tool:
+    CommandLine|contains:
+    - codex
+    - gemini
+    - qwen
+    - copilot
+    - cline
+    - crush
+    - kimi
+    - cursor-agent
+    - grok
+    - vibe
+    - openhands
+    - hermes
+  allow:
+    CommandLine|contains: ' --allow-all'
+  copilot:
+    CommandLine|contains: copilot
+  par:
+    ParentImage|endswith:
+    - \node.exe
+    - \bun.exe
+    - \w3wp.exe
+    - \httpd.exe
+    - \nginx.exe
+    - \php-cgi.exe
+    - \java.exe
+    - \wscript.exe
+    - \cscript.exe
+    - \mshta.exe
+  wrapper:
+    ParentImage|endswith: \node.exe
+    ParentCommandLine|contains:
+    - \node_modules\@anthropic-ai\claude-code\
+    - \node_modules\@openai\codex\
+    - \node_modules\@openai\codex-linux-
+    - \node_modules\@openai\codex-darwin-
+    - \node_modules\@openai\codex-win32-
+    - \node_modules\@google\gemini-cli\
+    - \node_modules\@qwen-code\qwen-code\
+    - \node_modules\@github\copilot\
+    - \node_modules\@github\copilot-linux
+    - \node_modules\@github\copilot-darwin-
+    - \node_modules\@github\copilot-win32-
+    - \node_modules\@cline\cli-
+    - \node_modules\@charmland\crush\
+    - \node_modules\@moonshot-ai\kimi-code\
+    - \node_modules\@ampcode\cli\
+    - \node_modules\@ampcode\cli-
+    - \node_modules\@sourcegraph\amp\
+    - \node_modules\@factory\cli-
+    - \node_modules\@kilocode\cli\
+    - \node_modules\@kilocode\cli-
+    - \node_modules\@tencent-ai\codebuddy-code\
+    - \node_modules\@iflow-ai\iflow-cli\
+    - \node_modules\@qoder-ai\qodercli\
+    - \node_modules\@augmentcode\auggie\
+    - \node_modules\@continuedev\cli\
+  condition: (flag or (yolo and tool) or (allow and copilot)) and par and not wrapper
+falsepositives:
+- Programs that run an AI tool on purpose, for example tools built on an agent SDK
+level: high

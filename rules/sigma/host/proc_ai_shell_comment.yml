@@ -1,0 +1,31 @@
+title: Shell command that starts with a comment
+id: d3c950c8-9486-5ff1-b8c8-9293f03f3728
+status: test
+description: 'The command text begins with a comment line that explains the next step. Building block: two or more
+  in 10 minutes.
+
+  Evidence: public recordings: 7-36% of the commands of strong attack agents, 4 of 26,702 coding assistant commands.
+  Some AI models never do it. The eval form is how Claude Code starts its commands.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains:
+    - ' -c # '
+    - ' -lc # '
+    - ' -c ''# '
+    - ' -c "# '
+    - ' -lc ''# '
+    - ' -lc "# '
+    - ' eval ''# '
+    - ' eval "# '
+  condition: sel
+falsepositives:
+- Scripts that pass a commented text to a shell
+level: low

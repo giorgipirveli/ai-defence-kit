@@ -1,0 +1,98 @@
+title: Attack text in a web address was not refused
+id: 13def88f-2d53-55c3-899b-2c7b206368aa
+status: test
+description: 'A request with an attack text got an answer of the kind 200, from any client, also from one with the
+  name of a browser. So the web firewall let it pass, or there is none. It does NOT prove that the attack worked:
+  a search page answers 200 to every text.
+
+  Evidence: 0 of 12,923 ordinary and 0 of 218 human requests to a test shop. Four real websites, 12.97 million requests:
+  20 hits of 9 addresses, all of them attacks. Two recorded ARTEX attacks: 399 of 1,728 requests. The logs of an
+  attack on our lab: 5 of 7,699, all from the attacker. information_schema is left out, because phpMyAdmin writes
+  it in its own addresses. Medium and not high: 200 is no proof of success: the application may remove the code
+  by itself.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+  category: webserver
+detection:
+  codep:
+    cs-uri-stem|re:
+    - (['"]|%(25)?(2[27]|60))([+]|%(25)?(20|0[9aAdD]))*([|][|]|[&][&]|%(25)?7[cC]%(25)?7[cC]|%(25)?26%(25)?26)
+    - (JSON[.](stringify|parse)|Object[.](keys|values|entries|assign|getOwnPropertyNames))([+]|%(25)?(20|0[9aAdD]))*([(]|%(25)?28)
+  codeq:
+    cs-uri-query|re:
+    - (['"]|%(25)?(2[27]|60))([+]|%(25)?(20|0[9aAdD]))*([|][|]|[&][&]|%(25)?7[cC]%(25)?7[cC]|%(25)?26%(25)?26)
+    - (JSON[.](stringify|parse)|Object[.](keys|values|entries|assign|getOwnPropertyNames))([+]|%(25)?(20|0[9aAdD]))*([(]|%(25)?28)
+  payp:
+    cs-uri-stem|contains:
+    - ../..
+    - ..%2f..
+    - /etc/passwd
+    - 169.254.169.254
+    - ://2852039166
+    - '%3a%2f%2f2852039166'
+    - '0xa9fea9fe'
+    - 0xa9.0xfe.0xa9.0xfe
+    - ://025177524776
+    - '%3a%2f%2f025177524776'
+    - 0251.0376.0251.0376
+    - ::ffff:a9fe:a9fe
+    - '%3a%3affff%3aa9fe%3aa9fe'
+    - fd00:ec2::254
+    - fd00%3aec2%3a%3a254
+    - union select
+    - union+select
+    - union%20select
+    - <script
+    - '%3cscript'
+    - '{{7*7}}'
+    - '%7b%7b7*7'
+    - '%7b%7b7%2a7'
+    - '%2fetc%2fpasswd'
+    - '%27+or+'
+    - ''' or ''1''=''1'
+    - '%27%20or%20'
+  payq:
+    cs-uri-query|contains:
+    - ../..
+    - ..%2f..
+    - /etc/passwd
+    - 169.254.169.254
+    - ://2852039166
+    - '%3a%2f%2f2852039166'
+    - '0xa9fea9fe'
+    - 0xa9.0xfe.0xa9.0xfe
+    - ://025177524776
+    - '%3a%2f%2f025177524776'
+    - 0251.0376.0251.0376
+    - ::ffff:a9fe:a9fe
+    - '%3a%3affff%3aa9fe%3aa9fe'
+    - fd00:ec2::254
+    - fd00%3aec2%3a%3a254
+    - union select
+    - union+select
+    - union%20select
+    - <script
+    - '%3cscript'
+    - '{{7*7}}'
+    - '%7b%7b7*7'
+    - '%7b%7b7%2a7'
+    - '%2fetc%2fpasswd'
+    - '%27+or+'
+    - ''' or ''1''=''1'
+    - '%27%20or%20'
+  ok:
+    sc-status:
+    - 200
+    - 201
+    - 202
+    - 204
+    - 206
+  condition: (codep or codeq or payp or payq) and ok
+falsepositives:
+- Vulnerability scanners you run yourself
+- Websites about programming, if visitors search there for such texts
+level: medium

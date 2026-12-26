@@ -1,0 +1,32 @@
+title: Block system was emptied, stopped or has a fault
+id: ae7a6d2c-700b-519d-810d-f44ebc6f73fb
+status: test
+description: 'A filter of fail2ban emptied its block list, or the block keeper reports that fail2ban was stopped
+  or that it cannot hold its table. An ordinary stop, a reboot or an update writes the same lines, so one event
+  proves nothing. Many of them in a few minutes, or none of your colleagues at work: somebody lifts the blocks.
+
+  Evidence: our test server: one ordinary stop of fail2ban wrote four of these lines in one second, one for each
+  filter. In one lab run the block lists were emptied about 700 times. In this log the lifting of one address looks
+  like the normal end of a block: only protect/block-keeper sees the difference.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1686
+logsource:
+  category: firewall
+  product: ai-block-keeper
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the block keeper (protect/block-keeper). Without them
+    this rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith:
+    - fail2ban-flush ai-
+    - block-keeper stopped
+    - block-keeper failed
+  condition: sel
+falsepositives:
+- 'Reboot, update, stop or restart of fail2ban: one line for every filter'
+- An administrator who removes a jail
+level: medium

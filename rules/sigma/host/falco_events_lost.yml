@@ -1,0 +1,30 @@
+title: 'Falco lost many events: for a moment it was partly blind'
+id: 6d71f1ea-1cc5-5909-a7f5-663f42fc50f2
+status: test
+description: 'Falco could not read all events of the kernel: 1,000 or more were lost in one second, and that was
+  about a tenth of all events or more. Commands and changed files of this second can be missing in Wazuh and Splunk.
+  Somebody can overload a server on purpose to hide a command. More often it is only a busy server. The decoder
+  or the Splunk macro sets the signature text from the line ''Falco internal: syscall event drop'' and its two numbers.
+
+  Evidence: in our lab, under heavy load, Falco lost between 14% and 32% of the events of one second, four times.
+  An always full buffer needs a bigger one: see the head of protect/falco-ai-agents.yaml. Falco must have the priority
+  ''debug'', its default, or it does not write this line. Many small losses, each below 5%, raise nothing.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  category: process_creation
+  product: falco-login
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the alert of Falco with this meaning (protect/falco-ai-agents.yaml).
+    Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature: falco-events-lost
+  condition: sel
+falsepositives:
+- A server with much work, for example during a backup, a build or an update
+- The first seconds after a start of Falco
+level: medium

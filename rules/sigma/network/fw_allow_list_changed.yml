@@ -1,0 +1,32 @@
+title: 'Attacker allowed: somebody changed the allow list or switched off a filter'
+id: 8fe3c209-73b7-5701-8679-33c2f352749a
+status: test
+description: 'The block keeper found an entry in the allow list of fail2ban that nobody approved, or a filter that
+  was approved does not run any more. From this moment nobody from this address or network is blocked. Someone with
+  root rights could allow a whole network in one command, so that no filter counts its attacks and only the web
+  firewall still refuses them. The line says whether the entry is out again (taken out again) or still there (STILL
+  IN THE LIST).
+
+  Evidence: seen in a live round of our lab: a new line ignoreip, then a reload, then release. Test with real fail2ban:
+  tests/test_allow_list.py. Needs protect/block-keeper. Without a way to fail2ban, for example in another container,
+  set --allowed: then the log of fail2ban is enough'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1686
+logsource:
+  category: firewall
+  product: ai-block-keeper
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the block keeper (protect/block-keeper). Without them
+    this rule finds nothing.'
+detection:
+  sel:
+    Signature|startswith:
+    - block-keeper allow-list
+    - block-keeper filter-gone
+  condition: sel
+falsepositives:
+- An administrator who changes ignoreip or a filter, and does not run ai-block-keeper approve after it
+level: high

@@ -1,0 +1,169 @@
+title: A web or AI service started a shell or a network tool
+id: 2a261f8b-8236-556e-aab7-974a7730e79a
+status: test
+description: 'A web server, PHP, a Java or Node application, Gunicorn, Uvicorn, LiteLLM, Langflow, Flowise, Open
+  WebUI, vLLM, Node-RED or Ollama started a shell, curl, wget, nc, ssh or a similar program. The style of the command
+  does not matter. Some applications do this in their ordinary work, so the level is medium. A command of a web
+  service in the style of an AI agent is left out here, because the rule ''AI-style shell command started by a web
+  service'' already reports it. Before you switch this rule on, look for a week which commands your application
+  starts, and put their exact text into the list JOBS_SERVICE.
+
+  Evidence: All commands of an attack on CAS came from its Java process (CrowdStrike), and in break-ins into LiteLLM,
+  RAGFlow and Kestra the application itself ran the commands (Microsoft, 26 August 2026). 0 matches in the same
+  recordings as for databases, but they hold no website that starts programs. So they give no number of false alarms:
+  look at your own server first. Own short runs: Ollama starts no shell when it starts, PHP one for each e-mail
+  (left out). NOT seen: python or perl started without a shell, and Flowise started with ''pnpm start'', because
+  its name is then in no command line.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.persistence
+- attack.t1505.003
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sep:
+    CommandLine|contains:
+    - echo ---
+    - echo "---
+    - echo '---
+    - echo  ---
+    - echo  "---
+    - echo  '---
+    - echo ===
+    - echo "===
+    - echo '===
+    - echo  ===
+    - echo  "===
+    - echo  '===
+    - 'echo ###'
+    - echo "###
+    - echo '###
+    - 'echo  ###'
+    - echo  "###
+    - echo  '###
+  code:
+    CommandLine|contains: '%{http_code}'
+  trim:
+    CommandLine|re: '[|] *(head|tail) +-(n *|c *)?[0-9]+'
+  merge:
+    CommandLine|contains:
+    - 2>&1
+    - 2>/dev/null
+  inl:
+    CommandLine|re: python3? +(-c|-? *[;-=][;-=])
+  loop:
+    CommandLine|re: 'for +[a-zA-Z_]+ +in '
+  par:
+    ParentImage|endswith:
+    - /nginx
+    - /apache2
+    - /httpd
+    - /w3wp
+    - /gunicorn
+    - /uwsgi
+  php:
+    ParentImage|contains: /php-fpm
+  app:
+    ParentImage|endswith:
+    - /java
+    - /node
+  svc:
+    User:
+    - tomcat
+    - jetty
+    - jboss
+    - wildfly
+    - www-data
+    - nginx
+    - apache
+    - node
+  npm:
+    ParentCommandLine|re: '(npm|npx|yarn|pnpm)(-cli)?([.]c?js)? '
+  runs:
+    ParentImage|contains:
+    - /python
+    - /node
+    - /bun
+  ai:
+    ParentCommandLine|contains:
+    - bin/litellm
+    - -m litellm
+    - litellm/proxy/
+    - bin/langflow
+    - -m langflow
+    - bin/flowise
+    - bin/open-webui
+    - open_webui.main
+    - bin/vllm
+    - -m vllm
+    - bin/node-red
+    - node-red/red.js
+    - node-red/bin/
+    - bin/gunicorn
+    - -m gunicorn
+    - bin/uvicorn
+    - -m uvicorn
+  aibin:
+    ParentImage|endswith:
+    - /ollama
+  worker:
+    ParentCommandLine|contains: -c from multiprocessing.spawn import spawn_main
+  tool:
+    Image|endswith:
+    - /sh
+    - /bash
+    - /dash
+    - /ash
+    - /zsh
+    - /ksh
+    - /ksh93
+    - /mksh
+    - /curl
+    - /wget
+    - /nc
+    - /ncat
+    - /netcat
+    - /nc.openbsd
+    - /nc.traditional
+    - /socat
+    - /telnet
+    - /inetutils-telnet
+    - /ssh
+    - /scp
+    - /sftp
+    - /ftp
+    - /tftp
+  line:
+    CommandLine|startswith:
+    - 'sh '
+    - 'bash '
+    - 'ash '
+    - 'busybox '
+    - 'wget '
+    - 'nc '
+    - 'telnet '
+  bare:
+    CommandLine:
+    - sh
+    - ash
+  job:
+    CommandLine:
+    - sh -c /usr/sbin/sendmail -t -i
+    - sh -c -- /usr/sbin/sendmail -t -i
+    - 'sh -c /usr/sbin/sendmail -t -i '
+    - 'sh -c -- /usr/sbin/sendmail -t -i '
+    - sh -c /opt/CHANGE-ME/make-preview.sh
+    - sh -c -- /opt/CHANGE-ME/make-preview.sh
+  condition: (tool or line or bare) and not job and (((par or php or (app and svc and not npm)) and not ((sep and
+    (code or trim or merge or inl or loop)) or (code and (trim or merge or inl or loop)) or (trim and merge) or
+    (loop and (trim or merge or inl)))) or (runs and (ai or worker)) or aibin)
+falsepositives:
+- Websites that make pictures or PDF files with ImageMagick, Ghostscript or LibreOffice, or call git
+- 'PHP that sends e-mail through a program with other options than the usual ones: put the command into JOBS_SERVICE'
+- Flows in Node-RED (exec node), Langflow or Flowise that run commands on purpose
+- 'If your process events do not come from Falco: other Python programs with several workers'
+level: medium

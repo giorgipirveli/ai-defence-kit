@@ -1,0 +1,55 @@
+title: 'Browser sends only half of its headers: probably steered by a program'
+id: d19d656d-c14a-5a5c-9700-621a483d598f
+status: test
+description: 'The request has the header Sec-CH-UA, which Chrome sends, but no Accept-Language, which every Chrome
+  with a window sends too. Or Sec-CH-UA says HeadlessChrome, and the browser name hides it. The Chromium that comes
+  with Playwright does both. A browser that calls itself Headless in its name has its own rule and is not counted
+  again. Low alone: it shows a program, not an attack.
+
+  Evidence: own test page over HTTPS with 33 kinds of requests: Chrome 154 with a window 0 of 39 requests, Chrome
+  without a window 0 of 39, Firefox 0 of 40, WebKit 0 of 35, Playwright''s Chromium 153 all 28 with Sec-CH-UA. With
+  another browser name it still matched in 4 of 4 set-ups, Chrome without a window in 0 of 2. Public recording:
+  0 of 221 requests of a person, and nearly all (12,903 of 12,963) of an automated Chromium that plays customers
+  and had changed its name. The public web logs that we used do not hold these header fields, so watch this rule
+  on your own website first.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  half:
+    cs-scheme: https
+    cs-sec-ch-ua|re: .
+    cs-accept-language: ''
+  name:
+    cs-sec-ch-ua|contains: HeadlessChrome
+  headless:
+    cs-user-agent|contains: Headless
+  files:
+    cs-uri-stem|endswith:
+    - .js
+    - .mjs
+    - .css
+    - .map
+    - .png
+    - .jpg
+    - .jpeg
+    - .gif
+    - .svg
+    - .ico
+    - .webp
+    - .avif
+    - .woff
+    - .woff2
+    - .ttf
+    - .mp4
+    - .webm
+  condition: (half or name) and not headless and not files
+falsepositives:
+- Your own automatic tests, monitoring, programs that make PDF files or preview pictures
+- 'A CDN or proxy that removes Accept-Language before the request reaches this server: then EVERY visitor with Chrome
+  matches. Let it pass the header on, or leave this rule out'
+level: low

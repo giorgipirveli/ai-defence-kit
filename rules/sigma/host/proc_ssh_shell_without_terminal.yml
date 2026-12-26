@@ -1,0 +1,30 @@
+title: Shell without a terminal opened over SSH
+id: 5bdb9a51-3cf9-518f-9bc6-8796dfd35976
+status: test
+description: 'A bare shell over SSH that reads its commands from a file or a program, as in: ssh server < script.
+  The same for ssh server bash < script. Building block for the search after another alert, not for handling alone.
+  The decoder or the Splunk macro sets the signature text from the name of the Falco rule.
+
+  Evidence: Same recordings: 0 of 825 by people, 2 of 236 by AI coding assistants, 3 of 145 by recorded attack agents.
+  Own test with Falco 0.45.2: 4 of 4 forms found, but the forms of VS Code Remote and GitLab Runner look the same'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+- attack.lateral-movement
+- attack.t1021.004
+logsource:
+  category: process_creation
+  product: falco-login
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the alert of Falco with this meaning (protect/falco-ai-agents.yaml).
+    Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature: ssh-shell-without-terminal
+  condition: sel
+falsepositives:
+- GitLab Runner with the SSH executor, for every job
+- VS Code Remote, for every connection
+level: low

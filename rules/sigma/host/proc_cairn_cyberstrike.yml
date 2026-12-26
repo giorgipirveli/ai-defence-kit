@@ -1,0 +1,31 @@
+title: Cairn or CyberStrikeAI component on a host
+id: d2a86397-eb99-52c1-b478-5dff19dbedb3
+status: test
+description: 'Command text used by Cairn workers, or by the CyberStrikeAI web shell.
+
+  Evidence: Cairn source (dispatcher/workers); Kaspersky and Elastic reports on CyberStrikeAI. From source code
+  and reports, not from recordings.'
+references:
+- https://github.com/elastic/detection-rules
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  cairn:
+    CommandLine|contains:
+    - model_providers.cairn.
+    - /tmp/cairn-pi/
+    - /tmp/cairn-prompts/
+    - cairn-worker-container
+    - cairn-dispatch-
+  probe:
+    CommandLine|contains: :OSPROBE_
+  condition: cairn or probe
+falsepositives:
+- None known
+level: high

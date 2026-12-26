@@ -1,0 +1,52 @@
+title: Unexpected program changes an AI assistant's settings or instructions on Windows
+id: 1a7f752a-375c-55bd-9afa-137a208f9590
+status: test
+description: 'Settings, hooks, tool servers and instruction files decide what an AI assistant runs. Malware changes
+  them to stay on the computer.
+
+  Evidence: same idea as the Linux rule. node, bun, bash and python are left out, so the worms themselves are NOT
+  seen. Look at changes of these files in your version control too. Sysmon records these files only if its configuration
+  asks for it: protect/sysmon-ai-agents.xml. Tested on Windows 11 and Windows Server 2022, mostly with harmless
+  stand-ins. How often it comes on ordinary office computers is open: watch it first.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.persistence
+- attack.t1546
+logsource:
+  category: file_event
+  product: windows
+detection:
+  file:
+    TargetFilename|endswith:
+    - \.claude\settings.json
+    - \.claude\settings.local.json
+    - \.claude.json
+    - \.mcp.json
+    - \claude_desktop_config.json
+    - \.cursor\mcp.json
+    - \.vscode\mcp.json
+    - \.windsurf\mcp.json
+    - \.codex\config.toml
+    - \.gemini\settings.json
+    - \CLAUDE.md
+    - \AGENTS.md
+    - \GEMINI.md
+    - \.cursorrules
+  img:
+    Image|endswith:
+    - \powershell.exe
+    - \pwsh.exe
+    - \curl.exe
+    - \certutil.exe
+    - \bitsadmin.exe
+    - \wscript.exe
+    - \cscript.exe
+    - \mshta.exe
+    - \w3wp.exe
+    - \java.exe
+  condition: file and img
+falsepositives:
+- Installers and administrators who set up an assistant with PowerShell
+- An assistant that edits these files through PowerShell
+level: medium

@@ -1,0 +1,23 @@
+# Runs the tests that need no server after every change. It only reads this repository
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: The one package that the tests need
+        run: python3 -m pip install --user --break-system-packages pyyaml==6.0.3
+      - name: Quick tests
+        run: python3 -B tests/quick_check.py
+      - name: The Sigma rules in the official Sigma tool
+        run: |
+          python3 -m venv /tmp/sigma && /tmp/sigma/bin/pip install --quiet sigma-cli==4.2.0
+          /tmp/sigma/bin/sigma check --fail-on-error rules/sigma

@@ -1,0 +1,83 @@
+title: Successful login by a program that calls itself a browser
+id: 61d809e8-274e-54f0-800a-aac2a394619c
+status: test
+description: 'The server accepted a login. The client has the name of a browser, but it sent none of three headers:
+  Sec-Fetch-Mode, Accept-Language, Sec-CH-UA, or it sent the headers of a program with Node, or its name says that
+  it has no window (Headless). In our tests Chrome, Firefox and WebKit sent at least Accept-Language, also over
+  plain HTTP. A browser that a program controls may send only the other two, and only over HTTPS: do not use this
+  rule for a site without HTTPS. PowerShell and programs with ''(compatible;'' in the name are left out, because
+  they say who they are. The rule needs a log that has all three fields: a missing field is never an alert.
+
+  Evidence: 0 of 19 logins of an automated Chromium in public recordings, over a connection with Sec-Fetch headers.
+  None of these 19 sent Accept-Language: over plain HTTP all of them would match. No accepted login of a real person
+  was in the data. Five current browser set-ups on a test page: 0 of 10 logins over HTTPS, 2 of 10 over plain HTTP,
+  both from Playwright''s Chromium without a window. Attack on our lab: 1 of 1 login with a default password. A
+  scanner gave 5 hits (4 in Wazuh, which compares capital letters) at an application that answers 200 to unknown
+  addresses. wp-login.php: 17 public sites answered 4.58 million attempts with 200, so only 302 counts there. The
+  two recorded ARTEX runs used no browser name: they are found by the next rule. The public web logs that we used
+  do not hold these header fields, so watch the rule before you rely on it. Node and Deno send Accept-Language:
+  * by themselves (measured with Node 24.17 and Deno 2.1.4), so this value counts as a program too. Honest visitors
+  with such a program match too, and we have no count of them.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: webserver
+detection:
+  post:
+    cs-method: POST
+  api:
+    cs-uri-stem:
+    - /rest/user/login
+    - /rest/user/login/
+    - /api/login
+    - /api/login/
+    - /api/auth/login
+    - /api/auth/login/
+    - /auth/token
+    - /auth/token/
+    - /oauth/token
+    - /oauth/token/
+    - /oauth2/token
+    - /oauth2/token/
+  page:
+    cs-uri-stem:
+    - /login
+    - /login/
+    - /signin
+    - /signin/
+    cs-content-type|contains: json
+  ok:
+    sc-status:
+    - 200
+    - 201
+    - 204
+  form:
+    cs-uri-stem|endswith:
+    - /wp-login.php
+    sc-status:
+    - 302
+    - 303
+  browser:
+    cs-user-agent|startswith: Mozilla/5.0 (
+  honest:
+    cs-user-agent|contains:
+    - PowerShell/
+    - (compatible;
+  bare:
+    cs-sec-fetch-mode: ''
+    cs-accept-language: ''
+    cs-sec-ch-ua: ''
+  runtime:
+    cs-sec-ch-ua: ''
+    cs-accept-language: \*
+  headless:
+    cs-user-agent|contains: Headless
+  condition: browser and not honest and (bare or runtime or headless) and post and (((api or page) and ok) or form)
+falsepositives:
+- Your own monitoring or automatic tests that log in with a browser name or a browser without a window
+- Programs and phone apps that send an invented browser name, also when they only fetch a new token
+- 'Applications that answer 200 or 302 after a wrong password too: take their address out of the list'
+level: medium

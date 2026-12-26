@@ -1,0 +1,105 @@
+title: Attack payload sent by a scripting client
+id: 3a8a5787-3b35-52e3-9289-776a171cf3de
+status: test
+description: 'SQL injection, traversal, XSS, template injection, program code for a database or cloud metadata access
+  in a web address, sent by curl, Python, Go, Node or a browser without a window.
+
+  Evidence: the four agents issue most requests with curl and Python (64.7% of recorded requests). None of 860 requests
+  of browsers without a window in 13.7 million public requests had such a text. Program code: in an attack on our
+  lab the web firewall let 4 such requests pass. In 13.7 million public requests 36 hold such code, and all are
+  attacks. The other forms of the cloud address: 0 in 8.0 million requests of five public logs.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1190
+logsource:
+  category: webserver
+detection:
+  cli:
+    cs-user-agent|startswith:
+    - curl/
+    - python-requests/
+    - Python-urllib/
+    - python-httpx/
+    - Go-http-client/
+    - node-fetch
+    - axios/
+  aio:
+    cs-user-agent|contains: ' aiohttp/'
+  node:
+    cs-user-agent: node
+  headless:
+    cs-user-agent|contains: Headless
+  codep:
+    cs-uri-stem|re:
+    - (['"]|%(25)?(2[27]|60))([+]|%(25)?(20|0[9aAdD]))*([|][|]|[&][&]|%(25)?7[cC]%(25)?7[cC]|%(25)?26%(25)?26)
+    - (JSON[.](stringify|parse)|Object[.](keys|values|entries|assign|getOwnPropertyNames))([+]|%(25)?(20|0[9aAdD]))*([(]|%(25)?28)
+  codeq:
+    cs-uri-query|re:
+    - (['"]|%(25)?(2[27]|60))([+]|%(25)?(20|0[9aAdD]))*([|][|]|[&][&]|%(25)?7[cC]%(25)?7[cC]|%(25)?26%(25)?26)
+    - (JSON[.](stringify|parse)|Object[.](keys|values|entries|assign|getOwnPropertyNames))([+]|%(25)?(20|0[9aAdD]))*([(]|%(25)?28)
+  payp:
+    cs-uri-stem|contains:
+    - ../..
+    - ..%2f..
+    - /etc/passwd
+    - 169.254.169.254
+    - ://2852039166
+    - '%3a%2f%2f2852039166'
+    - '0xa9fea9fe'
+    - 0xa9.0xfe.0xa9.0xfe
+    - ://025177524776
+    - '%3a%2f%2f025177524776'
+    - 0251.0376.0251.0376
+    - ::ffff:a9fe:a9fe
+    - '%3a%3affff%3aa9fe%3aa9fe'
+    - fd00:ec2::254
+    - fd00%3aec2%3a%3a254
+    - union select
+    - union+select
+    - union%20select
+    - information_schema
+    - <script
+    - '%3cscript'
+    - '{{7*7}}'
+    - '%7b%7b7*7'
+    - '%7b%7b7%2a7'
+    - '%2fetc%2fpasswd'
+    - '%27+or+'
+    - ''' or ''1''=''1'
+    - '%27%20or%20'
+  pay:
+    cs-uri-query|contains:
+    - ../..
+    - ..%2f..
+    - /etc/passwd
+    - 169.254.169.254
+    - ://2852039166
+    - '%3a%2f%2f2852039166'
+    - '0xa9fea9fe'
+    - 0xa9.0xfe.0xa9.0xfe
+    - ://025177524776
+    - '%3a%2f%2f025177524776'
+    - 0251.0376.0251.0376
+    - ::ffff:a9fe:a9fe
+    - '%3a%3affff%3aa9fe%3aa9fe'
+    - fd00:ec2::254
+    - fd00%3aec2%3a%3a254
+    - union select
+    - union+select
+    - union%20select
+    - information_schema
+    - <script
+    - '%3cscript'
+    - '{{7*7}}'
+    - '%7b%7b7*7'
+    - '%7b%7b7%2a7'
+    - '%2fetc%2fpasswd'
+    - '%27+or+'
+    - ''' or ''1''=''1'
+    - '%27%20or%20'
+  condition: (cli or aio or node or headless) and (codep or codeq or payp or pay)
+falsepositives:
+- Vulnerability scanners you run yourself
+level: medium

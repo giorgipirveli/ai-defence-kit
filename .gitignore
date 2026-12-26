@@ -1,0 +1,10 @@
+# Never into a public repository. Your own decoy names, the texts to plant, packages, logs and the lab
+/rules/decoy-names.txt
+/decoy-texts/
+/dist/
+/lab/*
+!/lab/pipeline/
+!/lab/splunk_real_logs.py
+__pycache__/
+*.log
+.env

@@ -1,0 +1,252 @@
+title: Server looks up a public AI model service
+id: ad63e30d-977e-51f8-8be3-0945bd15cc50
+status: test
+description: 'Malware such as LAMEHUG asks a model for its commands. A server that needs no AI service should never
+  look one up.
+
+  Evidence: CERT-UA article 6284730 (LAMEHUG uses Hugging Face), Splunk (host router.huggingface.co), Microsoft
+  on SesameOp (OpenAI). The names come from rules/ai-services.yaml, each with its source. There is no count of false
+  alarms, and many products use these services: watch it first. SERVERS ONLY. NOT seen: a service that is not on
+  the list, a private model, a direct IP address, a company proxy that looks up the name itself, encrypted DNS.
+  The protection is the outbound filter.'
+references:
+- https://cert.gov.ua/article/6284730
+- https://www.microsoft.com/en-us/security/blog/2025/11/03/sesameop-novel-backdoor-uses-openai-assistants-api-for-command-and-control/
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.command-and-control
+- attack.t1102
+logsource:
+  category: dns_query
+detection:
+  exact:
+    QueryName:
+    - api.openai.com
+    - chatgpt.com
+    - api.anthropic.com
+    - claude.ai
+    - generativelanguage.googleapis.com
+    - cloudcode-pa.googleapis.com
+    - aiplatform.googleapis.com
+    - api.grok.com
+    - api.x.ai
+    - cli-chat-proxy.grok.com
+    - api.meta.ai
+    - api.mistral.ai
+    - api.eu.mistral.ai
+    - api.deepseek.com
+    - dashscope.aliyuncs.com
+    - dashscope-intl.aliyuncs.com
+    - maas.qwencloudapi.com
+    - maas.qianwenaiapi.com
+    - api.moonshot.ai
+    - api.moonshot.cn
+    - api.kimi.ai
+    - api.kimi.com
+    - api.z.ai
+    - open.bigmodel.cn
+    - api.minimax.io
+    - api-us.minimax.io
+    - api.minimax.cn
+    - ark.cn-beijing.volces.com
+    - ark.ap-southeast.bytepluses.com
+    - qianfan.baidubce.com
+    - tokenhub.tencentmaas.com
+    - api.lkeap.cloud.tencent.com
+    - api.stepfun.ai
+    - api.stepfun.com
+    - api.xiaomimimo.com
+    - api.siliconflow.com
+    - api.siliconflow.cn
+    - api-inference.modelscope.cn
+    - router.huggingface.co
+    - api-inference.huggingface.co
+    - api.groq.com
+    - api.together.ai
+    - us-api.together.ai
+    - api.together.xyz
+    - api.fireworks.ai
+    - api.cerebras.ai
+    - api.deepinfra.com
+    - integrate.api.nvidia.com
+    - api.sambanova.ai
+    - api.tokenfactory.nebius.com
+    - api.novita.ai
+    - inference.baseten.co
+    - api.replicate.com
+    - llm.chutes.ai
+    - api.perplexity.ai
+    - api.cohere.com
+    - api.cohere.ai
+    - api.ai21.com
+    - api.venice.ai
+    - ollama.com
+    - openrouter.ai
+    - ai-gateway.vercel.sh
+    - gateway.ai.cloudflare.com
+    - router.requesty.ai
+    - router.eu.requesty.ai
+    - api.poe.com
+    - opencode.ai
+    - hyper.charm.land
+    - ampcode.com
+    - api.factory.ai
+    - api.eu.factory.ai
+    - prem.factory.ai
+    - prem.eu.factory.ai
+    - q.us-east-1.amazonaws.com
+    - q.eu-central-1.amazonaws.com
+    - api.cline.bot
+    - api.openai.com.
+    - chatgpt.com.
+    - api.anthropic.com.
+    - claude.ai.
+    - generativelanguage.googleapis.com.
+    - cloudcode-pa.googleapis.com.
+    - aiplatform.googleapis.com.
+    - api.grok.com.
+    - api.x.ai.
+    - cli-chat-proxy.grok.com.
+    - api.meta.ai.
+    - api.mistral.ai.
+    - api.eu.mistral.ai.
+    - api.deepseek.com.
+    - dashscope.aliyuncs.com.
+    - dashscope-intl.aliyuncs.com.
+    - maas.qwencloudapi.com.
+    - maas.qianwenaiapi.com.
+    - api.moonshot.ai.
+    - api.moonshot.cn.
+    - api.kimi.ai.
+    - api.kimi.com.
+    - api.z.ai.
+    - open.bigmodel.cn.
+    - api.minimax.io.
+    - api-us.minimax.io.
+    - api.minimax.cn.
+    - ark.cn-beijing.volces.com.
+    - ark.ap-southeast.bytepluses.com.
+    - qianfan.baidubce.com.
+    - tokenhub.tencentmaas.com.
+    - api.lkeap.cloud.tencent.com.
+    - api.stepfun.ai.
+    - api.stepfun.com.
+    - api.xiaomimimo.com.
+    - api.siliconflow.com.
+    - api.siliconflow.cn.
+    - api-inference.modelscope.cn.
+    - router.huggingface.co.
+    - api-inference.huggingface.co.
+    - api.groq.com.
+    - api.together.ai.
+    - us-api.together.ai.
+    - api.together.xyz.
+    - api.fireworks.ai.
+    - api.cerebras.ai.
+    - api.deepinfra.com.
+    - integrate.api.nvidia.com.
+    - api.sambanova.ai.
+    - api.tokenfactory.nebius.com.
+    - api.novita.ai.
+    - inference.baseten.co.
+    - api.replicate.com.
+    - llm.chutes.ai.
+    - api.perplexity.ai.
+    - api.cohere.com.
+    - api.cohere.ai.
+    - api.ai21.com.
+    - api.venice.ai.
+    - ollama.com.
+    - openrouter.ai.
+    - ai-gateway.vercel.sh.
+    - gateway.ai.cloudflare.com.
+    - router.requesty.ai.
+    - router.eu.requesty.ai.
+    - api.poe.com.
+    - opencode.ai.
+    - hyper.charm.land.
+    - ampcode.com.
+    - api.factory.ai.
+    - api.eu.factory.ai.
+    - prem.factory.ai.
+    - prem.eu.factory.ai.
+    - q.us-east-1.amazonaws.com.
+    - q.eu-central-1.amazonaws.com.
+    - api.cline.bot.
+  below:
+    QueryName|endswith:
+    - .api.openai.com
+    - -aiplatform.googleapis.com
+    - .openai.azure.com
+    - .services.ai.azure.com
+    - .githubcopilot.com
+    - .api.grok.com
+    - .cursor.sh
+    - .dashscope.aliyuncs.com
+    - .maas.aliyuncs.com
+    - .maas.qwencloudapi.com
+    - .maas.qianwenaiapi.com
+    - .ml.cloud.ibm.com
+    - .openrouter.ai
+    - .api.openai.com.
+    - -aiplatform.googleapis.com.
+    - .openai.azure.com.
+    - .services.ai.azure.com.
+    - .githubcopilot.com.
+    - .api.grok.com.
+    - .cursor.sh.
+    - .dashscope.aliyuncs.com.
+    - .maas.aliyuncs.com.
+    - .maas.qwencloudapi.com.
+    - .maas.qianwenaiapi.com.
+    - .ml.cloud.ibm.com.
+    - .openrouter.ai.
+  begin0:
+    QueryName|startswith: aws-external-anthropic.
+  end0:
+    QueryName|endswith:
+    - .api.aws
+    - .api.aws.
+  begin1:
+    QueryName|startswith: aiplatform.
+  end1:
+    QueryName|endswith:
+    - .rep.googleapis.com
+    - .rep.googleapis.com.
+  begin2:
+    QueryName|startswith: bedrock-runtime.
+  end2:
+    QueryName|endswith:
+    - .amazonaws.com
+    - .amazonaws.com.
+  begin3:
+    QueryName|startswith: bedrock-runtime-fips.
+  end3:
+    QueryName|endswith:
+    - .amazonaws.com
+    - .amazonaws.com.
+  begin4:
+    QueryName|startswith: bedrock-mantle.
+  end4:
+    QueryName|endswith:
+    - .api.aws
+    - .api.aws.
+  begin5:
+    QueryName|startswith: inference.generativeai.
+  end5:
+    QueryName|endswith:
+    - .oci.oraclecloud.com
+    - .oci.oraclecloud.com.
+  begin6:
+    QueryName|startswith: runtime.
+  end6:
+    QueryName|endswith:
+    - .kiro.dev
+    - .kiro.dev.
+  condition: exact or below or (begin0 and end0) or (begin1 and end1) or (begin2 and end2) or (begin3 and end3)
+    or (begin4 and end4) or (begin5 and end5) or (begin6 and end6)
+falsepositives:
+- 'Your own applications that use these services: exclude those servers'
+- 'Your own DNS resolvers and proxies, which ask for office computers: exclude them and look at the client'
+level: medium

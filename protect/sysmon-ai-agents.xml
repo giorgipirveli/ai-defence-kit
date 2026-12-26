@@ -1,0 +1,33 @@
+<!-- Sysmon settings for the Windows rules of this kit. Tested on Windows 11 and Windows Server 2022 with Sysmon 15.31. Try it on one computer first.
+     Sysmon has one configuration. If you already have one, do not replace it. Copy the FileCreate entries into it, and check
+     that it also records program starts (event 1) and name lookups (event 22). Many configurations leave out name lookups.
+     New computer:  sysmon64.exe -accepteula -i sysmon-ai-agents.xml      Change later:  sysmon64.exe -c sysmon-ai-agents.xml
+     Limit: Sysmon reports a file only when it is created or replaced, not when a program changes a part of it. -->
+<Sysmon schemaversion="4.50">
+  <EventFiltering>
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude" /> <!-- all program starts -->
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or">
+      <DnsQuery onmatch="exclude" /> <!-- all name lookups. This is a lot of data -->
+    </RuleGroup>
+    <RuleGroup name="AI assistant settings" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="end with">\.claude\settings.json</TargetFilename>
+        <TargetFilename condition="end with">\.claude\settings.local.json</TargetFilename>
+        <TargetFilename condition="end with">\.claude.json</TargetFilename>
+        <TargetFilename condition="end with">\.mcp.json</TargetFilename>
+        <TargetFilename condition="end with">\claude_desktop_config.json</TargetFilename>
+        <TargetFilename condition="end with">\.cursor\mcp.json</TargetFilename>
+        <TargetFilename condition="end with">\.vscode\mcp.json</TargetFilename>
+        <TargetFilename condition="end with">\.windsurf\mcp.json</TargetFilename>
+        <TargetFilename condition="end with">\.codex\config.toml</TargetFilename>
+        <TargetFilename condition="end with">\.gemini\settings.json</TargetFilename>
+        <TargetFilename condition="end with">\CLAUDE.md</TargetFilename>
+        <TargetFilename condition="end with">\AGENTS.md</TargetFilename>
+        <TargetFilename condition="end with">\GEMINI.md</TargetFilename>
+        <TargetFilename condition="end with">\.cursorrules</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

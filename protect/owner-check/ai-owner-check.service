@@ -1,0 +1,69 @@
+# The owner check for nginx. Read docs/owner-check.md. Copy to /etc/systemd/system/
+[Unit]
+Description=Owner check for nginx: does this record belong to the customer who asks for it
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStartPre=/usr/bin/python3 -I -B /usr/local/lib/ai-owner-check/ai-owner-check.py check
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/ai-owner-check/ai-owner-check.py run
+ExecReload=/usr/bin/python3 -I -B /usr/local/lib/ai-owner-check/ai-owner-check.py check
+ExecReload=/usr/bin/python3 -I -c "import os; os.kill(${MAINPID}, 1)"
+Restart=always
+RestartSec=1
+
+# Its own user: useradd --system --no-create-home --shell /usr/sbin/nologin ai-owner-check
+# CHANGE-ME: the group of nginx, only this group may ask. Debian and Ubuntu: www-data. Red Hat: nginx. nginx in the web firewall of this kit (protect/waf): 101
+User=ai-owner-check
+Group=www-data
+RuntimeDirectory=ai-owner-check
+RuntimeDirectoryMode=0750
+# The folder stays, so that a container that uses it still finds the new socket
+RuntimeDirectoryPreserve=yes
+StateDirectory=ai-owner-check
+StateDirectoryMode=0700
+UMask=0077
+
+# It may talk only to this computer. CHANGE-ME if 'app' in the settings is another address, also the one of a container: IPAddressAllow=172.18.0.3
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# No rights, no other programs' data, no new programs
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+InaccessiblePaths=-/etc/shadow -/etc/ssl/private -/root -/var/www
+
+# Limits
+MemoryMax=512M
+TasksMax=600
+LimitNOFILE=4096
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

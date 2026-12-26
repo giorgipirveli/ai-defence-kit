@@ -1,0 +1,33 @@
+title: CyberStrikeAI scheduled task or start entry
+id: 6f819342-1bd3-5310-a091-39c60da2649a
+status: test
+description: 'The CyberStrikeAI implant stays on Windows with a task or a start entry named SystemUpdate.
+
+  Evidence: Elastic and Kaspersky on CyberStrikeAI. From reports, not from recordings.'
+references:
+- https://github.com/elastic/detection-rules
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.persistence
+- attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  task:
+    CommandLine|contains|all:
+    - schtasks
+    - /create
+  name:
+    CommandLine|contains:
+    - ' SystemUpdate '
+    - '"SystemUpdate"'
+  run:
+    CommandLine|contains|all:
+    - CurrentVersion\Run
+    - SystemUpdate
+  condition: (task and name) or run
+falsepositives:
+- A vendor updater with the same name
+level: high

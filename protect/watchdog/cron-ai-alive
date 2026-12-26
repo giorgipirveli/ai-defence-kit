@@ -1,0 +1,12 @@
+# Sign of life of this server, every 5 minutes, also when no visitor comes. docs/silence-alarm.md explains it.
+# Install:  install -m 644 cron-ai-alive /etc/cron.d/ai-alive      (no dot in the new name, or cron leaves the file out)
+# Look:     journalctl -t ai-watchdog -g item=alive -n 3
+# Remove:   rm /etc/cron.d/ai-alive      and on the side of Wazuh: check_silence.py --forget NAME-OF-THE-SERVER
+#
+# It writes one line into the journal, with the names of the protection services that run now:   ai-watchdog-ok item=alive up: ai-block-keeper fail2ban falco-modern-bpf
+# The line has the name ai-watchdog, so the agent already sends it and our decoder already reads it. The watchdog itself is not needed.
+# If a name is missing in the next lines, or if the lines stop, the alarm comes from the other side: tools/check_silence.py or Splunk.
+# CHANGE-ME: add your own services inside the quotes. A service that does not exist does no harm. A program in a container is no service of systemd: see the guide.
+SHELL=/bin/sh
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root logger -i -t ai-watchdog "ai-watchdog-ok item=alive up: $(systemctl list-units --plain --no-legend --type=service,timer --state=active 'falco*' 'suricata*' 'fail2ban*' 'ai-*' 'aisoc-*' 'egress-guard*' 'local-guard*' 'nginx*' 'auditd*' 'rsyslog*' | cut -d. -f1 | sort -u | tr '\n' ' ')"

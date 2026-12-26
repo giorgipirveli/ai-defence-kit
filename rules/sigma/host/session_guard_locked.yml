@@ -1,0 +1,32 @@
+title: Session guard locked an account, or tried and failed
+id: 0a4db7e4-171e-5ec8-b04a-f70ad60dc67b
+status: test
+description: 'The session guard of this kit saw an account that works like an AI attack agent over SSH. The signature
+  text ends with the action. locked: its sessions were ended and its SSH login is locked. not-effective: the sessions
+  were ended, but the account CAN LOG IN AGAIN. failed: the guard did not start, or a lock did not work. The reason
+  stands in event.reason.
+
+  Evidence: tests/test_ssh_inside.py, real lines of the program. Needs protect/ssh-ai-agents (docs/ssh-inside.md).
+  Tested with harmless commands in the style of an AI agent.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1078
+logsource:
+  category: firewall
+  product: aisoc-session-guard
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the session guard (protect/ssh-ai-agents). Without them
+    this rule finds nothing.'
+detection:
+  sel:
+    Signature:
+    - session-guard locked
+    - session-guard not-effective
+    - session-guard failed
+  condition: sel
+falsepositives:
+- One of your own people uses an AI assistant on this server
+- 'failed: a mistake in the settings after a change. Run: aisoc-session-guard check'
+level: high

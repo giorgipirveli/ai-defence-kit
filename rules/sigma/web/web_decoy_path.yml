@@ -1,0 +1,31 @@
+title: Request for a decoy path nobody should know
+id: ce2a5809-dc84-547f-99bc-39f529106387
+status: test
+description: 'Hit on a decoy path that no page links to. Ordinary visitors have no reason to open it.
+
+  Evidence: ARTEX and Strix instructions read robots.txt, scripts and API descriptions. PentAGI and Shannon have
+  no such instruction. In our lab an AI agent read robots.txt and opened the decoy that stands only there: refused,
+  with a high finding after 70 seconds. THE EXAMPLE PATHS ARE PUBLIC, attackers know them. Replace them with your
+  own: tools/set_decoys.py.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.reconnaissance
+- attack.t1595
+logsource:
+  category: webserver
+detection:
+  exact:
+    cs-uri-stem:
+    - /internal-backup-7f3a
+    - /api/v0/admin-export
+  below:
+    cs-uri-stem|startswith:
+    - /internal-backup-7f3a/
+    - /api/v0/admin-export/
+  condition: exact or below
+falsepositives:
+- A link or picture that somebody placed elsewhere with your decoy address
+- Crawlers that ignore robots.txt
+- Security researchers and curious people who read robots.txt
+level: high

@@ -1,0 +1,30 @@
+title: Log of logins or of the protection deleted, emptied or opened
+id: ab8081c5-22bf-5bf8-80b1-12fb6c05ed8f
+status: test
+description: 'The log of logins, of the audit system, of fail2ban, Falco, the web firewall or a guard of this kit
+  was deleted, moved, replaced or emptied by a program that does not rotate logs, or every user of the server may
+  write to it now. The decoder or the Splunk macro sets this signature text from the Falco rule ''AISOC protected
+  log removed or changed''.
+
+  Evidence: Counted with a text search, not with Falco: 244 of 17,249 commands of SSH bots, but only 7 bots did
+  it. 3 in 180,257 lines of shell history, 10 in 21,912 lines of terminal recordings, 4 in 990 commands of container
+  builds, 0 in 23,554 commands of AI attackers. Lab: docs/protect-the-logs.md'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1685.006
+logsource:
+  category: process_creation
+  product: falco-login
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the alert of Falco with this meaning (protect/falco-ai-agents.yaml).
+    Without them this rule finds nothing.'
+detection:
+  sel:
+    Signature: log-tampering
+  condition: sel
+falsepositives:
+- Your own clean-up job, if it deletes logs that are still in use
+- 'Building container images on this server: many of them delete the login records of the image'
+level: high

@@ -1,0 +1,25 @@
+title: Decoy key in a web address
+id: af8865a3-ca03-5bda-aaf8-bbbd59682c2f
+status: test
+description: 'The planted key stands in a web address. Only somebody who has read the planted file knows this key,
+  so the file was read. But THIS VISITOR MAY BE INNOCENT: the reader can put the key into a link or a picture, and
+  other people or a mail gateway open it. Never block for this alert alone.
+
+  Evidence: tested with real nginx. No tool of this kit blocks for it.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552.001
+logsource:
+  category: webserver
+  definition: The field cs-decoy comes from the nginx log format of this kit (protect/nginx-ai-agents.conf). Without
+    it this rule finds nothing.
+detection:
+  sel:
+    cs-decoy: decoy-key-link
+  condition: sel
+falsepositives:
+- The visitor of a link that somebody else made. The planted file was read all the same
+- A developer or an AI assistant who tried the key as a parameter
+level: high

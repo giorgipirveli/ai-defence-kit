@@ -1,0 +1,34 @@
+title: Account asked for a record of somebody else
+id: 30de101f-6318-57ac-b98c-92848f8828f4
+status: test
+description: 'The application (header X-Kit-Deny: owner, docs/accounts.md) or the owner check of this kit in front
+  of it (docs/owner-check.md) says that this record belongs to another account. Status 403: refused. Status 200:
+  the record was given out, because only a watch mode is on. Building block: one account with three different foreign
+  records in 24 hours raises an alert, in Splunk, and in Wazuh with the optional alarm. It counts for each account,
+  because attackers change their address after a few requests. One such request alone is often an old bookmark or
+  a link from a colleague.
+
+  Evidence: needs the owner check of this kit, or the header lines in your application. Tested with real nginx,
+  a small test application, and the owner check in front of the training shop OWASP Juice Shop. How often honest
+  customers are refused is different in each application: watch it first. Without both of them this rule is silent:
+  then only decoy numbers help.'
+references:
+- https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.collection
+- attack.t1213
+logsource:
+  category: webserver
+  definition: The field cs-deny comes from the nginx log format of this kit (protect/nginx-ai-agents.conf). Without
+    it this rule finds nothing.
+detection:
+  sel:
+    cs-deny: owner
+  condition: sel
+falsepositives:
+- A link that a colleague sent
+- An account that lost a right
+- A shared computer where another account is still open in one window
+level: low

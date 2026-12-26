@@ -1,0 +1,26 @@
+title: ARTEX sandbox command wrapper or runner
+id: 470f99ce-10c9-5283-a8cc-d22ae92fef50
+status: test
+description: 'ARTEX starts every sandboxed command through its own wrapper binary.
+
+  Evidence: sandbox/docker.go, Dockerfile.runner.'
+references:
+- https://github.com/BaaRai/ARTEX/tree/b750e3f
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel:
+    CommandLine|contains:
+    - artex-exec-wrap
+    - /usr/local/bin/artex-runner
+    - artex-egress-proxy
+  condition: sel
+falsepositives:
+- Authorised ARTEX use
+level: high

@@ -1,0 +1,24 @@
+title: Device code login
+id: 0e0ad6e6-0fa6-52f9-9752-74866b556fb5
+status: experimental
+description: 'AI-supported phishing makes the victim enter a login code. Best defence: block this login method and
+  alert on every attempt.
+
+  Evidence: Microsoft security blog, 6 April 2026. Finds the login method, not AI writing.'
+references:
+- https://www.microsoft.com/en-us/security/blog/2026/04/06/ai-enabled-device-code-phishing-campaign-april-2026/
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.initial-access
+- attack.t1566
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  sel:
+    AuthenticationProtocol: deviceCode
+  condition: sel
+falsepositives:
+- Meeting room devices and command-line administration tools
+level: medium
