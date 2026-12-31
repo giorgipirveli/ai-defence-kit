@@ -1,11 +1,13 @@
 title: Marker string of an AI attack framework in a request
 id: d75cdd70-43fb-5649-a56a-2a93ca81588c
 status: test
-description: 'Request contains a probe marker or callback path built into Shannon, ARTEX or HexStrike.
+description: 'Request contains a probe marker or callback path built into one of 24 AI attack tools, among them
+  ARTEX, Shannon and HexStrike.
 
-  Evidence: ARTEX and Shannon literals read in source; the HexStrike marker is from Elastic, ARTX_PERSIST_OK from
-  ThreatDefence. The Shannon marker is in the Content-Type header, so log that header. The ARTEX token (oob/oob.go)
-  arrives inside the request to the victim; a token in a POST body needs the Suricata rule.'
+  Evidence: ARTEX and Shannon literals read in source; the HexStrike marker is from Elastic, ARTX_PERSIST_OK and
+  the markers of the other tools from ThreatDefence, who read them in the source code (MIT licence). 13.1 million
+  requests of ordinary websites: 0 hits. The Shannon marker is in the Content-Type header, so log that header. The
+  ARTEX token (oob/oob.go) arrives inside the request to the victim; a token in a POST body needs the Suricata rule.'
 references:
 - https://github.com/BaaRai/ARTEX/tree/b750e3f
 - https://github.com/KeygraphHQ/shannon/tree/3bee258
@@ -23,13 +25,83 @@ detection:
     cs-uri-query|contains:
     - hexstrikeXSSTest
     - ARTX_PERSIST_OK
+    - ARTEX_WRITE_PROBE
+    - artex_control_marker
+    - ARTEX-PROBE-
+    - state=notvalidb64!!
+    - OSPROBE_
+    - OSPROBE%5F
+    - ART_MARKER_12345
+    - evil-blitz.example
+    - blitzstrike-ssrf
+    - XSS-BURP-AI
+    - burp-ai-test
+    - evil-burp-ai
+    - cainxss7f3a
+    - clpztest
+    - clpzcloak=
+    - clpzhost=
+    - '&breq='
+    - dmcb=DM1
+    - deadend7x7probe
+    - NEUROSPLOITns
+    - neurosploit.example
+    - numasec-xss
+    - StingXSS_
+    - BreachSQL_
+    - __openhack_test_
+    - oob.openhack.com
+    - XSS-AAB123
+    - ptaiRX9173
+    - ptaicanary
+    - ptai-canary
+    - r.pentestai.xyz
+    - pctsttag
+    - pctstcmd
+    - evil.pentestswarm
+    - raptornosuchparam=
+    - evil-raptor-probe
+    - __raptor_hits
+    - rEdAm0n1337XsS
+    - rdmncb=cb
+    - vigilo-probe-
+    - vigilo-callback-
+    - vigilo-control-
+    - XALG0R1XTEST
+    - osec123xss
+    - ZERO-INJ-OK
+  p:
+    cs-uri-stem|contains:
+    - zzz-nonexistent
+    - zzz_nonexistent
+    - /Notexist-xyz
+    - /clpz-
+    - /pwn-log
+    - /pwn-scan
+    - /pwn-lua
+    - /pwn-tcp
+    - /manifests/darkmoon-proof-
+    - deadend7x7probe
+    - baseline_404_check_9x7
+    - NEUROSPLOITsub
+    - /numasec_404_check_
+    - __openhack_test_
+    - ptai-canary
+    - ptai-ssrf-control
+    - does-not-exist-raptor
+    - /raptor-clzero
+    - vigilo-callback-
+    - vigilo-control-
+    - xalgorix-nonexistent-
+    - xalgorix-missing-
+    - XSS-BURP-AI
   ct:
     cs-content-type|contains: shannonPhp2shellProbe
   tq:
     cs-uri-query|re: oob_[0-9a-f]{32}
   tp:
     cs-uri-stem|re: oob_[0-9a-f]{32}
-  condition: q or ct or tq or tp
+  condition: q or p or ct or tq or tp
 falsepositives:
 - None known
 level: high

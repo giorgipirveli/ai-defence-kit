@@ -7,7 +7,7 @@
 It starts the same tests that docs/results.md, section 8 lists. What only a real Wazuh, Splunk, Falco, Suricata or nginx can prove stands there too, with the command for each."""
 import concurrent.futures, os, re, subprocess, sys, time
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-QUICK = [("Every rule for Wazuh: attacks that must raise it, harmless events that must not", "test_wazuh5.py"), ("Every search for Splunk gives the same answer as its Sigma rule", "test_splunk.py"),
+QUICK = [("Every rule for Wazuh: attacks that must raise it, harmless events that must not", "test_wazuh5.py"), ("Every search for Splunk gives the same answer as its Sigma rule", "test_splunk.py"), ("The log check finds attacks and leaves honest visitors alone", "test_check_logs.py"), ("The weekly check for new names", "test_watch_sources.py"), ("The Wazuh 4 rules match the same events as the Sigma source", "test_wazuh4.py"),
          ("Each finding of the level high raises one alarm", "test_high_alarm.py"), ("No name is lost from a list or written wrong", "test_lists.py"), ("Alarms that count web requests", "test_behaviour_score.py"), ("Alarms for an intruder over SSH", "test_login_monitors.py"),
          ("Shell rules: AI style and ordinary commands", "test_shell_style.py"), ("A service that is taken over", "test_service_rules.py"), ("Hold a whole network, and let the neighbours free", "test_network_hold.py"),
          ("Who owns this record?", "test_owner_check.py"), ("List of allowed changes", "test_write_list.py"), ("Containers that open a way to the server", "test_check_containers.py"),

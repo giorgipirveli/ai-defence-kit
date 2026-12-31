@@ -12,7 +12,7 @@ for l in [x for p in glob.glob(HOME_DIR + "/rules/suricata/*.rules") for x in op
     if got != ["ids_ai_service_from_server" if 9100030 <= int(sid) < 9100040 else "ids_ai_system_file_leaked" if sid in ("9100018", "9100019") else {"High": "ids_ai_agent_signature", "Medium": "ids_ai_weak_signature"}[conf]]: bad += 1; print("FAIL", sid, conf, msg, got)
 print("strong, weak, leak and AI use: each text reaches the right rule" if not bad else f"{bad} texts reach the wrong rule")
 CH = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"; pk, t, n = [], [1768000000.0], [0]
-def add(p, dt=0.01): t[0] += dt; p.time = t[0]; pk.append(Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02") / p)
+def add(p, dt=0.01): t[0] += dt; e = Ether(src="02:00:00:00:00:01", dst="02:00:00:00:00:02") / p; e.time = t[0]; pk.append(e)  # the time belongs to the outer layer: only that one goes into the file
 def tcp(src, data, dport=80, reply=b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok"):
     n[0] += 1; sp, d = 20000 + n[0], "10.0.0.10"; c, s = IP(src=src, dst=d) / TCP(sport=sp, dport=dport), IP(src=d, dst=src) / TCP(sport=dport, dport=sp); f = lambda b, **k: b[IP].__class__(src=b.src, dst=b.dst) / TCP(sport=b.sport, dport=b.dport, **k)
     add(f(c, flags="S", seq=100)); add(f(s, flags="SA", seq=500, ack=101)); add(f(c, flags="A", seq=101, ack=501)); a = 101 + len(data)
@@ -54,12 +54,20 @@ for i in range(4): http(M % 18, OLD, f"/p{i}")  # four requests stay below the l
 tcp("198.51.100.14", b"GET /api/tags HTTP/1.1\r\nHost: m.test\r\nUser-Agent: x\r\n\r\n", 11434); tcp("203.0.113.14", b"GET /apitags HTTP/1.1\r\nHost: m.test\r\nUser-Agent: x\r\n\r\n", 11434)
 tcp("198.51.100.15", b"GET / HTTP/1.1\r\nHost: m.test\r\nUser-Agent: x\r\n\r\n", 80, b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 17\r\n\r\nOllama is running"); tcp("203.0.113.15", b"GET / HTTP/1.1\r\nHost: m.test\r\nUser-Agent: x\r\n\r\n", 80, b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 18\r\n\r\nAll about Ollama..")
 tcp("10.0.0.114", b"GET /b HTTP/1.1\r\nHost: c2.test\r\nUser-Agent: x\r\nX-Implant-Token: t\r\nAccept: */*\r\n\r\n"); tcp("10.0.0.115", b"GET /b HTTP/1.1\r\nHost: c2.test\r\nUser-Agent: x\r\nX-Token: t\r\nAccept: */*\r\n\r\n")
-MORE = {1: ["Mozilla/5.0 ARTeX", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ARTeX-authorized-pentest", "Mozilla/5.0 (artex-recon)", "Mozilla/5.0 (X11; Linux x86_64) artex-verify/1.0", "artex-auth-pentest", "Mozilla/5.0 (compatible; artx-probe)"], 14: ["/v1/responses", "/v1/messages", "/api/blobs/sha256:0", "/api/status"]}  # further forms that must alert
+MORE = {1: ["Mozilla/5.0 ARTeX", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ARTeX-authorized-pentest", "Mozilla/5.0 (artex-recon)", "Mozilla/5.0 (X11; Linux x86_64) artex-verify/1.0", "artex-auth-pentest", "Mozilla/5.0 (compatible; artx-probe)", "ArtEx/1.0", "clpz-s9", "Vigilo-Greybox/1 (authorised security test)", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Cybermes/2.1 (Recon Crawler)"], 14: ["/v1/responses", "/v1/messages", "/api/blobs/sha256:0", "/api/status"]}  # further forms that must alert
 for i, u in enumerate(MORE[1]): http("198.51.100.%d" % (50 + i), u)
 for i, u in enumerate(MORE[14]): tcp("198.51.100.%d" % (60 + i), b"POST " + u.encode() + b" HTTP/1.1\r\nHost: m.test\r\nUser-Agent: x\r\nContent-Length: 0\r\n\r\n", 11434)
+for i, u in enumerate(("smartex-reconcile/2.0", "Cartex/1.0", "Mozilla/5.0 (compatible; smartex-verify/1.0)", "wolfpentest-ai/1.0")): http("203.0.113.%d" % (72 + i), u)  # other products whose names end in the same way
+# 9100023: the server calls a visitor back, after a visit over HTTP and over TLS. Near misses: an address that never visited, a visit 310 seconds ago, a mail server, and a computer inside
+http("198.51.100.121"); out(4444, "10.0.0.10", "198.51.100.121"); out(4444, "10.0.0.10", "198.51.100.121"); tls("198.51.100.122", "shop.test"); out(443, "10.0.0.10", "198.51.100.122"); out(4444, "10.0.0.10", "203.0.113.121"); http("203.0.113.122"); out(25, "10.0.0.10", "203.0.113.122"); http("10.0.0.77"); out(4444, "10.0.0.10", "10.0.0.77"); http("203.0.113.123"); t[0] += 310; out(4444, "10.0.0.10", "203.0.113.123")
+# 9100064: three kinds of attack within a minute, in the address, the body and a header. Near misses: two kinds, one kind three times, three kinds with a minute between them
+K3 = (dict(path="/view?file=../../etc/passwd"), dict(path="/login", m="POST", ct="application/x-www-form-urlencoded", body=b"user=x%27+OR+1%3D1--"), dict(path="/s?q=%3Cscript%3Ealert(1)%3C/script%3E")); [http("198.51.100.164", **k) for k in K3]; [http("203.0.113.164", **k) for k in K3[:2]]; [http("203.0.113.165", path=f"/v{i}?file=../../etc/passwd") for i in range(4)]
+for k in K3: http("203.0.113.166", **k); t[0] += 61
+# 9100024: a login token without a signature. Near misses: a signed token, and the text "none" in another part
+for ip, k in ((P % 24, b"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJyb2xlIjoiYWRtaW4ifQ."), ("198.51.100.124", b"eyJ0eXAiOiJKV1QiLCJhbGciOiJOb25lIn0.eyJyb2xlIjoiYWRtaW4ifQ."), (M % 24, b"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoibm9uZSJ9.c2ln")): tcp(ip, b"GET /api/users HTTP/1.1\r\nHost: shop.test\r\nUser-Agent: x\r\nAuthorization: Bearer " + k + b"\r\n\r\n")
 http("203.0.113.70", path="/api/v0/admin-export-status"); tcp("203.0.113.71", b"GET /v1/messagesboard HTTP/1.1\r\nHost: m.test\r\nUser-Agent: x\r\n\r\n", 11434)
-ALSO = {5: {P % 45, P % 46}, 17: {M % 43}, 41: {P % 43}, 1: {"198.51.100.%d" % (50 + i) for i in range(6)}, 14: {"198.51.100.%d" % (60 + i) for i in range(4)}}
-WANT = {13: "10.0.0.114", 15: "10.0.0.10", 10: "10.0.0.110", 11: "10.0.0.112", 40: "10.0.0.140"}
+ALSO = {23: {"198.51.100.122"}, 24: {"198.51.100.124"}, 5: {P % 45, P % 46}, 17: {M % 43}, 41: {P % 43}, 1: {"198.51.100.%d" % (50 + i) for i in range(10)}, 14: {"198.51.100.%d" % (60 + i) for i in range(4)}}
+WANT = {64: "198.51.100.164", 23: "198.51.100.121", 13: "10.0.0.114", 15: "10.0.0.10", 10: "10.0.0.110", 11: "10.0.0.112", 40: "10.0.0.140"}
 dns(P % 7, "strix.gateway.scarf.sh"); dns(M % 7, "gateway.scarf.sh"); ALSO[42] = {P % 44}; tls(P % 8, "update.pentagi.com"); tls(M % 8, "pentagi.com")
 # the decoys of docs/decoys.md: server name, key in a header, record in an answer (also packed). Near misses: other names, the key only in the address, a list without the record, the name in a request
 dns("10.0.0.140", "NAS-Archive-7f3a.corp.example"); dns("10.0.0.140", "nas-archive-7f3a.corp.example"); dns("10.0.0.141", "nas-archive.corp.example"); KEY = b"apk-7f3a2b9c4d1e8f60a5b3c7d2"
@@ -86,16 +94,16 @@ with tempfile.TemporaryDirectory() as d:
     wrpcap(d + "/t.pcap", pk); text = "".join(open(p).read() for p in glob.glob(HOME_DIR + "/rules/suricata/*.rules")); mine = text.replace(f"[{','.join(SERVICES.SERVERS)}] any ->", "[10.9.0.0/16] any ->"); assert mine != text; open(d + "/all.rules", "w").write(mine)
     for v in ("latest", "7.0"):
         o = f"{d}/{v}"; os.mkdir(o)
-        r = subprocess.run(["docker", "run", "--rm", "--network", "none", "--memory", "512m", "-v", f"{d}:/d", f"jasonish/suricata:{v}", "-r", "/d/t.pcap", "-S", "/d/all.rules", "-l", f"/d/{v}", "-k", "none", "--set", "vars.address-groups.HOME_NET=[10.0.0.0/8]"], capture_output=True, text=True, timeout=50, stdin=subprocess.DEVNULL)
+        r = subprocess.run(["docker", "run", "--rm", "--network", "none", "--memory", "512m", "-v", f"{d}:/d", f"jasonish/suricata:{v}", "-r", "/d/t.pcap", "-S", "/d/all.rules", "-l", f"/d/{v}", "-k", "none", "--runmode", "single", "--set", "vars.address-groups.HOME_NET=[10.0.0.0/8]"], capture_output=True, text=True, timeout=50, stdin=subprocess.DEVNULL)
         t = subprocess.run(["docker", "run", "--rm", "--network", "none", "--memory", "512m", "-v", HOME_DIR + "/rules/suricata:/r:ro", f"jasonish/suricata:{v}", "-T", "--set", "default-rule-path=/r", *[x for i, p in enumerate(sorted(glob.glob(HOME_DIR + "/rules/suricata/*.rules"))) for x in ("--set", f"rule-files.{i}={os.path.basename(p)}")], "-l", "/tmp"], capture_output=True, text=True, timeout=50, stdin=subprocess.DEVNULL)
         ok = t.returncode == 0 and "rror" not in t.stdout + t.stderr and "no rules" not in (t.stdout + t.stderr).lower(); bad += not ok; print("ok  " if ok else "FAIL", v, "suricata -T accepts our files as they are, with an ordinary configuration", "" if ok else (t.stdout + t.stderr)[-600:])
         got, count = {}, {}  # count: alerts for each source
         for l in open(o + "/eve.json"):
             e = json.loads(l)
-            if e["event_type"] == "alert": s = e["alert"]["signature_id"] - 9100000; got.setdefault(s, set()).add(e["dest_ip" if s in (18, 19, 20, 42) else "src_ip"])  # these four read answers: there the visitor is the destination
+            if e["event_type"] == "alert": s = e["alert"]["signature_id"] - 9100000; got.setdefault(s, set()).add(e["dest_ip" if s in (18, 19, 20, 23, 42) else "src_ip"])  # four of these read answers, and 23 is a call back: there the visitor is the destination
             if e["event_type"] == "alert": k = (e["alert"]["signature_id"] - 9100000, e["src_ip"]); count[k] = count.get(k, 0) + 1
-        for s in (*range(1, 21), *range(30, 35), 40, 41, 42):
-            ok = got.get(s) == (set() if 30 <= s < 35 or s in leak else {WANT.get(s, P % s)}) | ALSO.get(s, set()) | set(leak.get(s, [])); bad += not ok; print("ok  " if ok else "FAIL", v, 9100000 + s, sorted(got.get(s, [])))
+        for s in (*range(1, 25), *range(30, 35), 40, 41, 42, *range(50, 65)):
+            ok = (s in (21, 22) or 50 <= s < 64) and s not in got or got.get(s) == (set() if 30 <= s < 35 or s in leak else {WANT.get(s, P % s)}) | ALSO.get(s, set()) | set(leak.get(s, [])); bad += not ok; print("ok  " if ok else "FAIL", v, 9100000 + s, sorted(got.get(s, [])))
         ok = {k: n for k, n in count.items() if k[0] in (40, 41)} == {(40, "10.0.0.140"): 1, (41, P % 41): 1, (41, P % 43): 1, (41, P % 93): 1}; bad += not ok; print("ok  " if ok else "FAIL", v, "decoy name and key: one alert an hour for each source, also after two requests")
         subprocess.run(["docker", "run", "--rm", "--network", "none", "-v", f"{d}:/d", "--entrypoint", "chmod", "jasonish/suricata:latest", "-R", "a+rwX", f"/d/{v}"], stdin=subprocess.DEVNULL)
 print("near misses that alerted: none" if not bad else f"{bad} failures"); sys.exit(bad > 0)

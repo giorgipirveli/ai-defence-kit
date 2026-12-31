@@ -64,7 +64,7 @@ One account asked for 3+ different records of somebody else in 24 hours
 One attacker with several addresses: 4+ addresses with attack signals in 30 minutes
 High finding: decoy used, administrator login refused, attack tool or lifted block""".split("\n")
 KNOWN_AUTHORS = {"AI agent defence kit"}  # the author in the rules and decoders of all versions, also of older ones
-KNOWN_DETECTORS = ("", "-windows", "-web-network", "-server")  # the name endings of all detectors that this kit ever had. "" had all rules for servers and network, until they were too many for one detector
+KNOWN_DETECTORS = ("", "-windows", "-web-network", "-server", "-cloud", "-web", "-network")  # the name endings of all detectors that this kit ever had. "" had all rules for servers and network, until they were too many for one detector
 RUN = 65  # seconds. A detector looks once a minute at the new events
 OVERLAP = 2 * RUN  # an old detector may go when the new one has looked once and the old one has looked again after that. We do not know if a new detector also checks the events between its creation and its first look
 LAG, LOOK = 30, 125  # seconds. LAG: an event can need this long from the manager to the index (live: up to 18). LOOK: every manager looks for new content once in this time. It is also more than LAG + RUN

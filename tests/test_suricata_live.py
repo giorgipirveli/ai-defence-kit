@@ -17,6 +17,7 @@ if "--clean" in sys.argv: clean(); sys.exit("removed")
 signal.signal(signal.SIGTERM, signal.default_int_handler); clean(); TOP = tempfile.mkdtemp(prefix="aisoc-surlive-", dir=os.environ.get("AISOC_TMP")); T = TOP + "/t"; os.mkdir(T); os.chmod(T, 0o755)
 if "--keep" not in sys.argv: atexit.register(shutil.rmtree, TOP, True); atexit.register(clean)
 RULES = "".join(open(p).read() for p in sorted(glob.glob(H + "/rules/suricata/*.rules"))); SIDS = {int(x) - 9100000 for x in re.findall(r"(?m)^alert .*sid:(\d+);", RULES)}
+SIDS -= {21, 22, *range(50, 64)}  # they only remember something and never alert. 23 and 64 prove that they work
 SERVER, NET, WEB, ATTACK, VISIT, OTHER = "192.0.2.10", "192.0.2.200", "198.51.100.10", "198.51.100.20", "198.51.100.30", "198.51.100.40"  # the server has two cards. 192.0.2.0/24 is the example in ai-services.rules: servers that need no AI service
 
 # ---- what the web server gives away: the files are made here, or belong to the container itself
@@ -66,7 +67,7 @@ for n in ("s7", "s8"):
         if time.time() - T0 > 60: sys.exit(f"{n} did not start:\n" + sh("docker", "logs", "--tail", "20", f"{N}-{n}", must=False) + log[-900:])
         time.sleep(.5)
 version = {n: re.search(r"Suricata version (\S+)", open(f"{T}/{n}/suricata.log").read())[1] for n in ("s7", "s8")}; loaded = {n: re.search(r"(\d+) rules successfully loaded, (\d+) rules failed", open(f"{T}/{n}/suricata.log").read()).groups() for n in ("s7", "s8")}
-ok(f"Suricata {version['s7']} and {version['s8']} listen on {', '.join(cards)} and lo, with all {len(SIDS)} signatures", all(x == (str(len(SIDS)), "0") for x in loaded.values()), loaded)
+ok(f"Suricata {version['s7']} and {version['s8']} listen on {', '.join(cards)} and lo, with all {len(SIDS) + 16} signatures", all(x == (str(len(SIDS) + 16), "0") for x in loaded.values()), loaded)
 
 # ---- the traffic: one line, one request of a real program
 CH = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%s Safari/537.36"; NEW, OLD = CH % "143.0.0.0", CH % "131.0.0.0"; HEX = "a1" * 16; KEY = "apk-7f3a2b9c4d1e8f60a5b3c7d2"
@@ -82,6 +83,8 @@ SIGNAL = {  # signature: (who sends it, the lines). server -> the internet is on
  6: ("attacker", ["curl -s -o /dev/null -X POST %s/api/contact" % S] * 3), 7: ("server", [dns("strix.gateway.scarf.sh", NET)]), 8: ("server", [tls("update.pentagi.com")]), 9: ("attacker", [post(S + "/feedback", '{"note":"https://cb.example/oob_%s"}' % HEX)]),
  10: ("server", [web(I + ":28001/")]), 11: ("server", [dns("c9x1.oast.fun", NET)]), 12: ("attacker", [web(S + f"/p{i}", ua=OLD) for i in range(5)]), 13: ("server", [web(I + "/b", "-H", "X-Implant-Token: t")]), 14: ("attacker", [web(S + ":11434/api/tags")]), 15: ("attacker", [web(S + ":11434/")]),
  16: ("attacker", [web(S + f":3000/rest/p{i}") for i in range(5)]), 17: ("attacker", [post(S + "/rest/user/login", '{"email":"svc-backup-7f3a@shop.example","password":"x"}')]), 18: ("attacker", [web(S + "/passwd")]), 19: ("attacker", [web(S + "/passwd.b64")]), 20: ("attacker", [web(S + "/leak/new.key")]),
+ 23: ("later", [f"curl -s -m 2 -o /dev/null http://{ATTACK}:4444/"]), 24: ("attacker", [web(S + "/", "-H", "Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJyb2xlIjoiYWRtaW4ifQ.")]),  # later: the server calls the attacker, after the visits of the attacker
+ 64: ("attacker", [web(S + "/view?file=..%2F..%2Fetc%2Fpasswd"), post(S + "/find", "q=x%27+OR+1%3D1--", kind="application/x-www-form-urlencoded"), web(S + "/s?q=%3Cscript%3Ealert(1)%3C/script%3E")]),
  30: ("server", [tls("api.openai.com")]), 31: ("server", [post(I + ":8000/v1/chat/completions", ASK)]), 32: ("server", [post(I + ":1234/v1/messages", ASK, "-H", "anthropic-version: 2023-06-01")]), 33: ("server", [post(I + ":8080/api/chat", ASK)]), 34: ("server", [web(I + ":11434/")]),
  40: ("server", [dns("nas-archive-7f3a.corp.example", NET)]), 41: ("attacker", [web(S + "/", "-H", "X-Api-Key: " + KEY)]), 42: ("attacker", [web(S + "/users.json")])}
 ok("there is a signal for every signature of the kit", set(SIGNAL) == SIDS, set(SIGNAL) ^ SIDS)
@@ -110,8 +113,10 @@ seen = {n: sum('"event_type":"http"' in l for l in open(f"{T}/{n}/eve.json")) fo
 
 # ---- 2. the signals
 for who in ("server", "attacker"): run(who, *[l for w, lines in SIGNAL.values() if w == who for l in lines])
+run("server", *SIGNAL[23][1])
 now = settled(); ANSWER = {15, 18, 19, 20, 42}; print("      signature   fired in " + " and ".join(version.values()))
 def want(s):  # who must stand in the alert. An answer goes from the server to the attacker
+    if s == 23: return (s, WEB, ATTACK)
     who = SIGNAL[s][0]; a, b = (SERVER, NET) if who == "server" else (ATTACK, WEB); return (s, b, a) if s in ANSWER else (s, a, b)
 for s in sorted(SIDS): ok(f"{9100000 + s}: {re.search(r'msg:.(?:AISOC )?([^;]*?).; .*sid:' + str(9100000 + s), RULES)[1][:90]}", all(now[n][want(s)] >= 1 for n in now), {n: [k for k in now[n] if k[0] == s] for n in now})
 fired = {n: sum(now[n][want(s)] >= 1 for s in SIDS) for n in now}

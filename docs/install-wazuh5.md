@@ -14,12 +14,12 @@ The script `tools/install_wazuh5.py` loads our content through the Wazuh API.
 |---|---|---|
 | Integration | 1 | `ai-attack-agents` |
 | Decoders and rules | see dry run | inside the integration |
-| Detectors | 3 | `ai-attack-agents-web-network` for websites and the network, `ai-attack-agents-server` for programs and files on a server, `ai-attack-agents-windows` for Windows computers, and for commands that Wazuh collects itself on Linux servers ("Servers without Falco") |
+| Detectors | 5 | `ai-attack-agents-cloud` for AWS, Azure and Kubernetes (`cloud.md`), `ai-attack-agents-web` for websites, `ai-attack-agents-network` for the network, the web firewall and the blocks, `ai-attack-agents-server` for programs and files on a server, `ai-attack-agents-windows` for Windows computers, and for commands that Wazuh collects itself on Linux servers ("Servers without Falco") |
 | Monitors | see dry run | see dry run |
 
 It also sets the root decoder of your policy, if you have none.
 
-**Why three detectors?** Wazuh 5.0.0 takes at most 50 rules in one detector, and at most 10 detectors. All three must be switched on.
+**Why five detectors?** Wazuh 5.0.0 takes at most 50 rules in one detector, and at most 10 detectors. All five must be switched on.
 
 Source: `docs/ref/modules/ruleset-management/configuration.md` in the plugins of the Wazuh indexer, settings `plugins.security_analytics.max_rules_per_detector` and `plugins.security_analytics.max_detectors`.
 
@@ -154,10 +154,10 @@ The event then has the visitor in `source.ip`, the address of the packet in `sou
 proxy_set_header X-Forwarded-For $remote_addr;
 ```
 
-**Test it** from an outside address that may be blocked for some minutes, because the name `artex-test` raises alarms on purpose:
+**Test it** from an outside address that may be blocked for some minutes, because the name `ARTEX-Assessment` raises alarms on purpose:
 
 ```
-curl -s -o /dev/null -A artex-test -H 'X-Forwarded-For: 203.0.113.5' https://YOUR-SITE/
+curl -s -o /dev/null -A ARTEX-Assessment/1.0 -H 'X-Forwarded-For: 203.0.113.5' https://YOUR-SITE/
 ```
 
 Then look at the finding "Suricata reported a strong sign of an attack":
@@ -541,7 +541,7 @@ An event can be stored in Wazuh, and still no rule looked at it: a detector was 
 python3 tools/check_gaps.py --judged --from "2027-01-15 05:30" --to "2027-01-15 06:30"
 ```
 
-It needs no log files and takes all servers, or one with `--agent web1`. Without a time it takes the last 24 hours. It only reads. It takes the rules and the detectors from the server, so your own changes count. An example, shortened, with invented names:
+It needs no log files and takes all servers, or one with `--agent web1`. Without a time it takes the last 24 hours. It only reads. It takes the rules and the detectors from the server, so your own changes count. An example from version 10, which had other detectors, shortened, with invented names:
 
 ```
 detector                           rules    events  must find    found  missing

@@ -14,8 +14,8 @@ Give out ONLY the package. Never the project folder and never its git history: t
 The same files give the same package, byte by byte, with the same version of Python. So somebody else can build it again and compare."""
 import fnmatch, getpass, glob, gzip, hashlib, os, pwd, re, socket, subprocess, sys, tarfile
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = H + "/dist/ai-defence-kit.tar.gz"; NAMES = "rules/decoy-names.txt"; WORDS = "lab/private-words.txt"
-TOP = ("README.md", "CHANGES.md", "SECURITY.md", "LICENSE", "NOTICE", ".gitignore", ".github/workflows/check.yml", "lab/splunk_real_logs.py"); FOLDERS = ("docs", "protect", "rules", "tools", "tests", "lab/pipeline")
-KNOWN = (".md", ".py", ".yml", ".yaml", ".json", ".conf", ".cil", ".nft", ".rules", ".yar", ".sh", ".xml", ".ps1", ".service"); NO_ENDING = ("protect/waf/logrotate-ai-waf", "protect/watchdog/cron-ai-alive", "tests/known-values.txt")
+TOP = ("README.md", "CHANGES.md", "SECURITY.md", "LICENSE", "NOTICE", ".gitignore", ".github/workflows/check.yml", ".github/workflows/sources.yml", "lab/splunk_real_logs.py"); FOLDERS = ("docs", "protect", "rules", "tools", "tests", "lab/pipeline")
+KNOWN = (".md", ".py", ".yml", ".yaml", ".json", ".conf", ".cil", ".nft", ".rules", ".yar", ".sh", ".xml", ".ps1", ".service"); NO_ENDING = ("protect/waf/logrotate-ai-waf", "protect/watchdog/cron-ai-alive", "tests/known-values.txt", "rules/sources-seen.txt")
 DIARY = "docs/live-test-*.md"; STAMP = 1767225600  # the time of every file in the package: January 1, 2026. So the same files always give the same package
 # ---------- private text
 ORDINARY = "root user admin administrator ubuntu debian fedora test tester build builder runner person people alice bob deploy web server node nginx worker visitor nobody service kali".split()  # as an account name on this computer they prove nothing
@@ -38,7 +38,7 @@ def lab_words():
     if not out: print(f"NOTE: there is no {WORDS}. Only general patterns are searched: private paths, your name, keys and passwords")
     return out, ""
 # ---------- links
-START = r"(?:docs|protect|rules|tools|tests|lab)"; TOKEN = re.compile(rf"(?<![\w./:@-]){START}/[\w.*/-]*[\w*/]|(?<![\w./:*-])[\w-]+(?:/[\w-]+)*\.md\b"); URL = re.compile(r"\w+://[^\s)>\"'`]+")
+START = r"(?:docs|protect|rules|tools|tests|lab)"; TOKEN = re.compile(rf"(?<![\w./:@-]){START}/[\w.*/-]*[\w*/]|(?<![\w./:*%-])[\w-]+(?:/[\w-]+)*\.md\b"); URL = re.compile(r"\w+://[^\s)>\"'`]+")
 ELSEWHERE = {NAMES, WORDS, "CLAUDE.md", "AGENTS.md", "GEMINI.md", "docs/ref/modules/ruleset-management/configuration.md", "docs/llm-providers/overview.mdx"}  # made by a tool, files that AI programs read, documents of Wazuh and of Strix
 def links(name, text, have):
     """Tokens that look like a file of this kit, and are not in the package. have: the names in the package."""
@@ -81,7 +81,7 @@ def pack(files):
 def main():
     if set(sys.argv[1:]) - {"--internal"}: sys.exit(__doc__)
     internal = "--internal" in sys.argv; [os.remove(f) for f in (OUT, OUT + ".sha256", OUT + ".sig") if os.path.exists(f)]  # an older package must not look like the result of this run
-    for b in ("build_sigma.py", "build_splunk.py", "build_wazuh5.py"): subprocess.run([sys.executable, f"{H}/tools/{b}"], check=True)  # so that no product is one build behind the Sigma rules
+    for b in ("build_sigma.py", "build_splunk.py", "build_wazuh5.py", "build_wazuh4.py"): subprocess.run([sys.executable, f"{H}/tools/{b}"], check=True)  # so that no product is one build behind the Sigma rules
     files, stop, soft = problems(internal)
     if soft: print("TO DO:\n  " + "\n  ".join(soft))
     if stop: sys.exit(f"NOT BUILT. {len(stop)} problem(s):\n  " + "\n  ".join(stop[:40]) + (f"\n  and {len(stop) - 40} more" if len(stop) > 40 else ""))

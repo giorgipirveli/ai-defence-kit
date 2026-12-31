@@ -4,6 +4,16 @@
 
 It works with nginx, ModSecurity, fail2ban, nftables, Falco and Suricata, and with Wazuh 5 or Splunk for the alerts. Everything is open text.
 
+## Was I attacked? One command
+
+You need no installation, only Python and the logs that you already have:
+
+```
+python3 tools/check_logs.py /var/log/nginx
+```
+
+It answers in plain words: who attacked, what they got, and what to do now. It reads web logs, SSH logins, typed commands, AWS CloudTrail and Kubernetes logs, and it says clearly what it could not read. In our test it reported all 13 recorded attacks, and called no honest visitor an attacker: `docs/check-logs.md`.
+
 ## First we studied the attackers
 
 We read the source code of these four tools and analysed 23,554 recorded commands of AI attackers. In two recorded ARTEX attacks, rules for names found nothing. Rules for behaviour found both. So the kit closes doors and counts behaviour. Its strongest parts do not depend on the tool or on the language model.
@@ -15,6 +25,8 @@ Then we wrote the rules, and hardened them in our lab with live AI attacks, roun
 - **Closes doors:** open folders, administrator pages, the application port, changes that customers never need, records of other customers.
 - **Blocks attackers** by their behaviour: 10 minutes first, 4 hours for those who come again.
 - **Sets traps:** decoy pages, files, keys and record numbers.
+- **Watches stolen keys** in AWS, Azure and Kubernetes: `docs/cloud.md`.
+- **Sees a server that calls a visitor back,** the sign of a remote shell. It needs no name and works with HTTPS.
 - **Guards itself:** an alert when somebody lifts a block, changes the allow list or stops a protection program.
 - **Tells you what to do:** every alert has a row in `protect/playbook.md`.
 
@@ -28,16 +40,18 @@ Then we wrote the rules, and hardened them in our lab with live AI attacks, roun
 | Stolen administrator key | 9 of 9 requests refused |
 | Dangerous uploads | 43 of 43 refused, 16 of 16 honest files passed |
 | Records of other customers, 60 spellings of the address, in a test application | 58 opened without the owner check, 0 with it |
-| Wazuh 5.0.0 and Splunk 10.9 | 98 of 98 Wazuh rules and 110 of 110 searches found their test events |
+| Log of a real break-in with stolen AWS keys, published by ThreatDefence | 1,052 lines of the attacker raise an alert, 0 of 891 lines of staff |
+| Wazuh 5.0.0 and Splunk 10.9 | 121 of 121 Wazuh rules and 138 of 138 searches found their test events |
 
 False alarms of the web rules were counted in 13.0 million requests of public web logs. Every number: `docs/results.md`.
 
-## Start: four steps that install nothing
+## Start: five steps that install nothing
 
 1. **Check the package** (see below) and unpack it on the computer of an administrator, not on the web server, into a folder that only you can read: `chmod 700`.
-2. **Find open folders and leaking pages:** `docs/close-open-folders.md`, step 1, and `python3 tools/check_open_answers.py https://YOUR-SITE`.
-3. **Close doors:** `docs/any-model-checklist.md`, 17 doors, each with a test of a few minutes.
-4. **Check containers and monitoring:** `sudo python3 tools/check_containers.py` and, on the server of Wazuh or Splunk, `sudo python3 tools/check_monitoring.py --passwords`. The second one tries the public factory passwords, once each: use it only on your own systems.
+2. **Look at your old logs:** `python3 tools/check_logs.py LOGS`.
+3. **Find open folders and leaking pages:** `docs/close-open-folders.md`, step 1, and `python3 tools/check_open_answers.py https://YOUR-SITE`.
+4. **Close doors:** `docs/any-model-checklist.md`, 17 doors, each with a test of a few minutes.
+5. **Check containers and monitoring:** `sudo python3 tools/check_containers.py` and, on the server of Wazuh or Splunk, `sudo python3 tools/check_monitoring.py --passwords`. The second one tries the public factory passwords, once each: use it only on your own systems.
 
 The measures for the whole organisation, most useful first: `docs/defence-plan.md`.
 
@@ -46,7 +60,7 @@ The measures for the whole organisation, most useful first: `docs/defence-plan.m
 Follow `docs/install.md` step by step. The most important points:
 
 1. **Choose your own decoy names first** (`tools/set_decoys.py`). The names in the kit are public.
-2. Load the rules: `docs/install-wazuh5.md` or `docs/install-splunk.md`. In Splunk, all 110 searches are switched off at first.
+2. Load the rules: `docs/install-wazuh5.md` or `docs/install-splunk.md`. In Splunk, all 138 searches are switched off at first. Still on Wazuh 4? `docs/install-wazuh4.md`.
 3. Watch for one or two weeks. Let the alarms reach people: `docs/send-alarms.md`.
 4. Switch on the blocks, one after the other, and prove each one with a test. **Never for medical devices, industrial control or the servers they need.**
 
@@ -60,14 +74,17 @@ Follow `docs/install.md` step by step. The most important points:
 
 All limits and all tested versions: `docs/tested-with.md`.
 
+**More rules:** [ThreatDefence](https://github.com/ThreatDefence/agentic-attack-detections) publishes free rules for the names and traces of more than 80 AI attack tools, for Microsoft Sentinel and Elastic, and more for the cloud. Both sets work side by side. We ran both on the same recorded attacks: `docs/compare.md`. Some rules of this kit began with their ideas: `NOTICE`.
+
 ## What is inside
 
 | Folder | Content |
 |---|---|
-| `rules/wazuh5` | 98 rules (92 for servers and network, 6 for Windows), 12 decoders, 10 counting monitors |
-| `rules/splunk` | 110 searches as a Splunk app |
-| `rules/sigma` | 104 Sigma rules, the source of the two above. For other products, convert these. Read the field `definition` first: 36 rules need a log field or a text that this kit makes. A rule with the words "Building block" must not raise an alert alone |
-| `rules/suricata`, `rules/yara` | 28 network signatures, 20 file rules |
+| `rules/wazuh5` | 121 rules (115 for servers and network, 6 for Windows), 15 decoders, 10 counting monitors |
+| `rules/splunk` | 138 searches as a Splunk app |
+| `rules/sigma` | 126 Sigma rules, the source of the two above. For other products, convert these. Read the field `definition` first: 36 rules need a log field or a text that this kit makes. A rule with the words "Building block" must not raise an alert alone |
+| `rules/wazuh4` | The same alerts as classic Wazuh 4 rules, for servers not yet on Wazuh 5: `docs/install-wazuh4.md` |
+| `rules/suricata`, `rules/yara` | 47 network signatures, 20 file rules |
 | `protect` | Blocks, web firewall, block keeper, watchdog, Falco rules, playbook |
 | `tools`, `tests` | Installer, checks, and the tests. Try `python3 tests/quick_check.py`: it needs only Python 3.10 with PyYAML, no server, and changes nothing |
 | `docs` | The guides. `docs/tools` shows how each of the four tools works |

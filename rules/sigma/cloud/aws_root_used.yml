@@ -1,0 +1,33 @@
+title: Root account of AWS used
+id: 8e911c8d-689c-599c-97ff-cd41f4ae74df
+status: experimental
+description: 'Somebody signed in or worked with the root account. It can do everything, and no rule limits it. Nobody
+  needs it for daily work. A wrong password, or a click on "forgot password", raises no alert: everybody who knows
+  the e-mail address can do that.
+
+  Evidence: Advice of AWS itself. The published break-in has no such line, so this rule is checked with written
+  lines only.'
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.initial-access
+- attack.privilege-escalation
+- attack.t1078.004
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  root:
+    userIdentity.type: Root
+  service:
+    eventType: AwsServiceEvent
+  by:
+    userIdentity.invokedBy|re: '[a-z]'
+  wrong:
+    errorMessage: Failed authentication
+  asked:
+    eventName: PasswordRecoveryRequested
+  condition: root and not service and not by and not wrong and not asked
+falsepositives:
+- The few tasks that only this account can do. Announce them before
+level: high

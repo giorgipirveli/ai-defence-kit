@@ -10,7 +10,7 @@
    - **Every other line with `CHANGE-ME` is a public example too:** `grep -rn CHANGE-ME protect rules tools`. An example that you leave raises no error, and then the protection does nothing.
    - **Tell the rules where people log in:** `docs/admin-logins.md`, step 4.
 2. **Send the logs:** `protect/nginx-ai-agents.conf` (commands: `docs/behaviour-block.md`, part 1, step 1), `protect/falco-ai-agents.yaml`, `rules/suricata/ai-agents.rules`. For servers that need no AI service also `rules/suricata/ai-services.rules`: **it watches nobody until you name these servers** in `rules/ai-services.yaml`, line `servers`. For Windows computers also `protect/sysmon-ai-agents.xml`.
-3. **Load the rules:** `docs/install-wazuh5.md` or `docs/install-splunk.md`.
+3. **Load the rules:** `docs/install-wazuh5.md` or `docs/install-splunk.md` (still on Wazuh 4? `docs/install-wazuh4.md`). **Do you use AWS, Azure or Kubernetes?** Then also `docs/cloud.md`.
 4. **Watch for one or two weeks.** Exclude your scanners, API clients and shared addresses.
 5. **Read `protect/playbook.md` with your analysts:** it has one row for every alert. **Then let the alarms reach people:** `docs/send-alarms.md`. Without this step they stay inside Wazuh or Splunk, and at night nobody sees them.
 6. **Switch on blocking,** one step at a time, in the order of the table below. **Never let it cut off medical devices, industrial control or the servers they need.**

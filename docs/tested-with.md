@@ -30,8 +30,10 @@ All results are from our lab: a training shop behind this kit, live attacks by a
 | Part | Products and versions that we ran |
 |---|---|
 | Wazuh | Wazuh 5.0.0: server, indexer and agent. Every rule and every counting monitor, with made events |
-| Splunk | Splunk Enterprise 10.9: all 110 searches, 3,388 events. Splunk's own schedule ran 108 of them. The test started the two searches for silence, with a limit of 60 seconds in place of 25 minutes |
-| Network | Suricata 7.0.17 and 8.0.9: all 28 signatures with live traffic between containers. About 2,500 ordinary requests raised no alert |
+| Wazuh 4 | `rules/wazuh4` (`docs/install-wazuh4.md`): built from the same source, checked offline against the Sigma rules (131,032 checks). **Not yet proven on a real Wazuh 4 server by us** — the image is large; `tests/test_wazuh4.py` does it when you pull it |
+| Splunk | Splunk Enterprise 10.9: all 138 searches, 3,910 events. Splunk's own schedule ran 136 of them. The test started the two searches for silence, with a limit of 60 seconds in place of 25 minutes |
+| Network | Suricata 7.0.17 and 8.0.9: all 31 signatures that alert, with live traffic between containers. About 2,500 ordinary requests raised no alert |
+| Cloud | Logs of two real break-ins and one attack in a lab, published by ThreatDefence: AWS CloudTrail, Azure key vault, Kubernetes audit log. We have not attacked a cloud ourselves |
 | Programs on a server | Falco 0.45.2, auditd, systemd and OpenSSH on Debian 13. SSH settings and session guard also on Ubuntu 24.04 and Rocky Linux 9, there with written Falco lines |
 | Web | nginx, ModSecurity 3 with the OWASP Core Rule Set 4.25.3 |
 | Whole protected web server | Debian 13, Ubuntu 24.04 and Rocky Linux 9 with real systemd, nginx, fail2ban, nftables, block keeper and watchdog: 35 of 35 checks on each. Rocky Linux 9.8 as a virtual machine with SELinux enforcing: 36 of 36 |

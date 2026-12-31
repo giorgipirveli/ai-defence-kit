@@ -1,0 +1,37 @@
+title: AWS key tried the administrator role of the whole organisation
+id: 3915ce5d-3328-57ba-9b91-bfb43412b688
+status: test
+description: 'A key asked for the role that has full power in every account of the organisation. Such a role is
+  for emergencies and for setting up accounts.
+
+  Evidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a
+  label on each line: 319 lines of the attacker, 0 of all others.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.privilege-escalation
+- attack.t1078.004
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  what:
+    eventName: AssumeRole
+  role:
+    requestParameters.roleArn|contains:
+    - OrganizationAccountAccessRole
+    - AWSControlTowerExecution
+  denied:
+    errorMessage|contains:
+    - OrganizationAccountAccessRole
+    - AWSControlTowerExecution
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: what and (role or denied) and (user or server)
+falsepositives:
+- An administrator who still works with a long-lived key
+level: high

@@ -41,6 +41,28 @@ Names, addresses and file names of attacks were published by Elastic, Datadog, T
 Microsoft, StepSecurity, Socket, Sysdig, Splunk, Tracebit, AIR Security, OALABS, SANS ISC and CERT-UA.
 The description of each rule names its source.
 
+ThreatDefence, agentic-attack-detections (github.com/ThreatDefence/agentic-attack-detections), MIT License.
+From this project come names and probe texts of further AI attack tools (rules web_ai_agent_declared_user_agent and
+web_ai_agent_markers), the first version of the signatures 9100021 to 9100023 (a server calls a visitor back), the signatures 9100050 to 9100064
+(three kinds of attack, with small changes), and the ideas
+of the rules in rules/sigma/cloud, which we wrote anew and checked with their published logs. The logs are not in this kit.
+Its licence:
+
+  Copyright (c) 2026 ThreatDefence Pty Ltd and contributors
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+  files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+  modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+  Software is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+  Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+  WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+  COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+  ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 
 4. AI services and AI programs
 ------------------------------
@@ -68,5 +90,5 @@ The rules hold numbers and names of techniques from MITRE ATT&CK(R).
 7. The format of the rules
 --------------------------
 rules/sigma uses the Sigma format (sigmahq.io). All rules were made for this kit. No rule of the collection SigmaHQ is in this kit.
-We compared our 104 rules with the 4,068 rules of github.com/SigmaHQ/sigma: no rule has the same id, title or detection.
+We compared our 126 rules with the 4,076 rules of github.com/SigmaHQ/sigma and the 425 of ThreatDefence: no rule has the same id, title or detection.
 Some lists name the same programs or public test addresses, for example the names of shells and web servers.

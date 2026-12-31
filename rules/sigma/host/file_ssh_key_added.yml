@@ -1,0 +1,29 @@
+title: Login key for SSH added to an account
+id: 2d3e6cc3-72ed-50a0-a7df-82b013ad2dd0
+status: test
+description: 'Somebody wrote into the list of keys that open an account over SSH. With an own key an attacker comes
+  back at any time, also after you changed all passwords.
+
+  Evidence: In a public SSH honeypot of 2024, 1,424 of 20,000 recorded command lines added such a key. In 150,000
+  lines of one administrator''s own history it were 51. So compare the time with your change plan. Tested with real
+  Falco: see docs/results.md.'
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.persistence
+- attack.t1098.004
+logsource:
+  category: file_event
+  product: linux
+detection:
+  sel:
+    TargetFilename|endswith:
+    - /.ssh/authorized_keys
+    - /.ssh/authorized_keys2
+  own:
+    TargetFilename|contains: /etc/ssh/authorized_keys
+  condition: sel or own
+falsepositives:
+- Administrators, cloud-init and programs such as Ansible that add keys
+- ssh-copy-id
+level: medium

@@ -18,12 +18,420 @@
     "author": "AI agent defence kit",
     "description": "Accepts only the formats of this project, so that no other event is stored twice"
    },
-   "check": "contains($event.original, sec_fetch_mode) OR contains($event.original, output_fields) OR regex_match($event.original, event_type.{3}alert) OR regex_match($event.original, event_type.{3}dns) OR regex_match($event.original, '^[A-Za-z0-9:.+ -]{10,40} [A-Za-z0-9_.-]+ kernel: .{0,30}egress-blocked[a-z-]* +IN=') OR regex_match($event.original, '^[A-Za-z0-9:.+ -]{10,40} [A-Za-z0-9_.-]+ kernel: .{0,30}app-port-blocked +IN= OUT=[a-z]') OR regex_match($event.original, '^[0-9/]{10} [0-9:]{8} .[a-z]+. [0-9]+#[0-9]+: .[0-9]+ .client [0-9A-Fa-f.:]+. ModSecurity: Access denied with code [0-9]+ ') OR regex_match($event.original, '^[0-9-]{10} [0-9:,]{12} fail2ban.actions +.[0-9]+.: NOTICE +.[A-Za-z0-9_.-]+. Ban [0-9A-Fa-f.:]+$') OR regex_match($event.original, '^[0-9-]{10} [0-9:,]{12} fail2ban.actions +.[0-9]+.: NOTICE +.[A-Za-z0-9_.-]+. Flush ticket') OR regex_match($event.original, '^[0-9TZ:-]{20} ai-block-keeper [a-z-]+ ') OR regex_match($event.original, '^[A-Za-z0-9:.+ -]{10,40} [A-Za-z0-9_.-]+ ai-watchdog.[0-9]+.: ai-watchdog-[a-z]+ item=[a-z0-9-]+ ') OR regex_match($event.original, '^.{2}time.{4}[0-9T:.+-]{29}.{4}program.{4}aisoc-session-guard.{4}action.{4}[a-z-]+')",
+   "check": "contains($event.original, sec_fetch_mode) OR contains($event.original, output_fields) OR regex_match($event.original, event_type.{3}alert) OR regex_match($event.original, event_type.{3}dns) OR regex_match($event.original, '^[A-Za-z0-9:.+ -]{10,40} [A-Za-z0-9_.-]+ kernel: .{0,30}egress-blocked[a-z-]* +IN=') OR regex_match($event.original, '^[A-Za-z0-9:.+ -]{10,40} [A-Za-z0-9_.-]+ kernel: .{0,30}app-port-blocked +IN= OUT=[a-z]') OR regex_match($event.original, '^[0-9/]{10} [0-9:]{8} .[a-z]+. [0-9]+#[0-9]+: .[0-9]+ .client [0-9A-Fa-f.:]+. ModSecurity: Access denied with code [0-9]+ ') OR regex_match($event.original, '^[0-9-]{10} [0-9:,]{12} fail2ban.actions +.[0-9]+.: NOTICE +.[A-Za-z0-9_.-]+. Ban [0-9A-Fa-f.:]+$') OR regex_match($event.original, '^[0-9-]{10} [0-9:,]{12} fail2ban.actions +.[0-9]+.: NOTICE +.[A-Za-z0-9_.-]+. Flush ticket') OR regex_match($event.original, '^[0-9TZ:-]{20} ai-block-keeper [a-z-]+ ') OR regex_match($event.original, '^[A-Za-z0-9:.+ -]{10,40} [A-Za-z0-9_.-]+ ai-watchdog.[0-9]+.: ai-watchdog-[a-z]+ item=[a-z0-9-]+ ') OR regex_match($event.original, '^.{2}time.{4}[0-9T:.+-]{29}.{4}program.{4}aisoc-session-guard.{4}action.{4}[a-z-]+') OR regex_match($event.original, 'eventName.{3,4}(AcceptVpcPeeringConnection|AddRoleToInstanceProfile|AddUserToGroup|AllocateAddress|AssociateAddress|AssociateIamInstanceProfile|AttachGroupPolicy|AttachInternetGateway|AttachRolePolicy|AttachUserPolicy|AuthorizeSecurityGroupEgress|AuthorizeSecurityGroupIngress|CopyDBClusterSnapshot|CopyDBSnapshot|CopyImage|CopySnapshot|CreateAccessKey|CreateFunctionUrlConfig|CreateImage|CreateInternetGateway|CreateLoginProfile|CreateOpenIDConnectProvider|CreatePolicyVersion|CreateRole|CreateRoute|CreateSAMLProvider|CreateServiceSpecificCredential|CreateSnapshot|CreateSnapshots|CreateStoreImageTask|CreateUser|CreateVolume|CreateVpcPeeringConnection|DeactivateMFADevice|DeleteAccountPublicAccessBlock|DeleteBucketPolicy|DeleteBucketPublicAccessBlock|DeleteConfigurationRecorder|DeleteDeliveryChannel|DeleteDetector|DeleteEventDataStore|DeleteFlowLogs|DeleteModelInvocationLoggingConfiguration|DeleteTrail|DisableSecurityHub|DisassociateFromAdministratorAccount|DisassociateFromMasterAccount|ExportImage|ExportTableToPointInTime|GetAccountAuthorizationDetails|GetFederationToken|ModifyDBClusterSnapshotAttribute|ModifyDBSnapshotAttribute|ModifyImageAttribute|ModifySnapshotAttribute|PasswordRecoveryRequested|PutBucketAcl|PutBucketPolicy|PutBucketWebsite|PutGroupPolicy|PutRolePolicy|PutUserPolicy|ReplaceIamInstanceProfileAssociation|ReplaceRoute|RestoreDBClusterFromSnapshot|RestoreDBClusterToPointInTime|RestoreDBInstanceFromDBSnapshot|RestoreDBInstanceToPointInTime|RestoreTableFromBackup|RestoreTableToPointInTime|ResumeSession|SendCommand|SendSSHPublicKey|SendSerialConsoleSSHPublicKey|SetDefaultPolicyVersion|SimulatePrincipalPolicy|StartExportTask|StartSession|StopConfigurationRecorder|StopEventDataStoreIngestion|StopLogging|StopMonitoringMembers|UpdateAccessKey|UpdateAssumeRolePolicy|UpdateLoginProfile|UpdateSAMLProvider|UploadSSHPublicKey).,|eventName.{3,4}AssumeRole.*(OrganizationAccountAccessRole|AWSControlTowerExecution)|eventName.{3,4}(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream).*ValidationException|userIdentity.{4,6}type.{3,4}Root') OR regex_match($event.original, 'audit[.]k8s[.]io.*verb.{3,4}(create|patch|update).*objectRef.*resource.{3,4}(clusterrolebindings|cronjobs|daemonsets|deployments|jobs|pods|replicasets|rolebindings|selfsubjectrulesreviews|serviceaccounts|statefulsets).[,}]|audit[.]k8s[.]io.*objectRef.*subresource.{3,4}(exec|attach)') OR regex_match($event.original, '(?i)operationName.{3,4}(MICROSOFT.COGNITIVESERVICES/ACCOUNTS/LISTKEYS/ACTION|MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION|MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE|MICROSOFT.HYBRIDCOMPUTE/MACHINES/RUNCOMMANDS/WRITE|MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE|MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION|MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION|MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION|MICROSOFT.WEB/SITES/CONFIG/LIST/ACTION|MICROSOFT.WEB/SITES/PUBLISHXML/ACTION|MICROSOFT.WEB/SITES/SLOTS/CONFIG/LIST/ACTION|MICROSOFT.WEB/SITES/SLOTS/PUBLISHXML/ACTION)|clientInfo.{3,4}(curl|python|go-http|postman|wget|axios|node-fetch)')",
    "normalize": [
     {
      "map": [
       {
        "event.kind": "event"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "enabled": true,
+   "name": "decoder/ai-k8s/0",
+   "parents": [
+    "decoder/ai-root/0"
+   ],
+   "metadata": {
+    "title": "Kubernetes audit log",
+    "module": "ai-attack-agents",
+    "author": "AI agent defence kit",
+    "description": "Only the calls that the rules in rules/sigma/cloud name. orchestrator.resource.parent.type is the part of the object, for example exec or token"
+   },
+   "check": [
+    {
+     "event.original": "regex_match('^.{0,40}\"apiVersion\": ?\"audit[.]k8s[.]io/')"
+    }
+   ],
+   "normalize": [
+    {
+     "map": [
+      {
+       "_j": "parse_json($event.original)"
+      }
+     ]
+    },
+    {
+     "map": [
+      {
+       "event.dataset": "kubernetes.audit"
+      },
+      {
+       "event.category": "array_append(api)"
+      },
+      {
+       "event.action": "$_j.verb"
+      },
+      {
+       "user.name": "$_j.user.username"
+      },
+      {
+       "orchestrator.resource.type": "$_j.objectRef.resource"
+      },
+      {
+       "orchestrator.resource.parent.type": "$_j.objectRef.subresource"
+      },
+      {
+       "orchestrator.resource.name": "$_j.objectRef.name"
+      },
+      {
+       "orchestrator.namespace": "$_j.objectRef.namespace"
+      },
+      {
+       "http.response.status_code": "$_j.responseStatus.code"
+      },
+      {
+       "source.ip": "$_j.sourceIPs.0"
+      },
+      {
+       "user_agent.original": "lowercase($_j.userAgent)"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "event.original": "regex_match('\"requestObject\":.*(\"(hostPID|hostNetwork|privileged)\": ?true|\"hostPath\": ?[{][^}]*\"path\": ?\"/)')"
+      }
+     ],
+     "map": [
+      {
+       "tags": "array_append(k8s-host-power)"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "user_agent.original": "regex_match('^\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{97}')"
+      }
+     ],
+     "map": [
+      {
+       "_rest": "regex_extract($user_agent.original, '(?s)^.{500}(.*)$')"
+      },
+      {
+       "_half": "regex_extract_all($_rest, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user_agent.original": "regex_extract_all($user_agent.original, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user_agent.original": "merge($_half)"
+      },
+      {
+       "tags": "array_append_unique(too-long)"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "user.name": "regex_match('^\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{97}')"
+      }
+     ],
+     "map": [
+      {
+       "_rest": "regex_extract($user.name, '(?s)^.{500}(.*)$')"
+      },
+      {
+       "_half": "regex_extract_all($_rest, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user.name": "regex_extract_all($user.name, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user.name": "merge($_half)"
+      },
+      {
+       "tags": "array_append_unique(too-long)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "enabled": true,
+   "name": "decoder/ai-aws/0",
+   "parents": [
+    "decoder/ai-root/0"
+   ],
+   "metadata": {
+    "title": "AWS CloudTrail",
+    "module": "ai-attack-agents",
+    "author": "AI agent defence kit",
+    "description": "Only the calls that the rules in rules/sigma/cloud name. user.id is the principalId, user.target.name the role that was asked for"
+   },
+   "check": [
+    {
+     "event.original": "contains(\"userIdentity\":)"
+    },
+    {
+     "event.original": "contains(\"eventSource\":)"
+    }
+   ],
+   "normalize": [
+    {
+     "map": [
+      {
+       "_j": "parse_json($event.original)"
+      }
+     ]
+    },
+    {
+     "map": [
+      {
+       "event.dataset": "aws.cloudtrail"
+      },
+      {
+       "event.category": "array_append(api)"
+      },
+      {
+       "event.code": "lowercase($_j.eventName)"
+      },
+      {
+       "event.provider": "$_j.eventSource"
+      },
+      {
+       "error.code": "$_j.errorCode"
+      },
+      {
+       "user.id": "$_j.userIdentity.principalId"
+      },
+      {
+       "user.name": "$_j.userIdentity.arn"
+      },
+      {
+       "source.address": "$_j.sourceIPAddress"
+      },
+      {
+       "user_agent.original": "lowercase($_j.userAgent)"
+      },
+      {
+       "cloud.account.id": "$_j.recipientAccountId"
+      },
+      {
+       "cloud.region": "$_j.awsRegion"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.sourceIPAddress": "regex_match('^[0-9a-fA-F.:]+$')"
+      }
+     ],
+     "map": [
+      {
+       "source.ip": "$_j.sourceIPAddress"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.errorMessage": "regex_match('role/')"
+      }
+     ],
+     "map": [
+      {
+       "user.target.name": "regex_extract($_j.errorMessage, '(arn:aws[a-z-]*:iam::[0-9]*:role/[^ ]+)')"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.requestParameters.roleArn": "regex_match('.')"
+      }
+     ],
+     "map": [
+      {
+       "user.target.name": "$_j.requestParameters.roleArn"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.userIdentity.type": "Root"
+      },
+      {
+       "_j.eventType": "regex_match('^AwsApiCall$|^AwsConsole')"
+      },
+      {
+       "_j.eventName": "regex_not_match('^PasswordRecoveryRequested$')"
+      },
+      {
+       "event.original": "regex_not_match('\"invokedBy\": ?\"|\"errorMessage\": ?\"Failed authentication\"')"
+      }
+     ],
+     "map": [
+      {
+       "tags": "array_append(aws-root)"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "user_agent.original": "regex_match('^\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{97}')"
+      }
+     ],
+     "map": [
+      {
+       "_rest": "regex_extract($user_agent.original, '(?s)^.{500}(.*)$')"
+      },
+      {
+       "_half": "regex_extract_all($_rest, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user_agent.original": "regex_extract_all($user_agent.original, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user_agent.original": "merge($_half)"
+      },
+      {
+       "tags": "array_append_unique(too-long)"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "user.name": "regex_match('^\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{97}')"
+      }
+     ],
+     "map": [
+      {
+       "_rest": "regex_extract($user.name, '(?s)^.{500}(.*)$')"
+      },
+      {
+       "_half": "regex_extract_all($_rest, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user.name": "regex_extract_all($user.name, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user.name": "merge($_half)"
+      },
+      {
+       "tags": "array_append_unique(too-long)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "enabled": true,
+   "name": "decoder/ai-azure/0",
+   "parents": [
+    "decoder/ai-root/0"
+   ],
+   "metadata": {
+    "title": "Azure key vault and activity log",
+    "module": "ai-attack-agents",
+    "author": "AI agent defence kit",
+    "description": "Only the calls that the rules in rules/sigma/cloud name. Wazuh 5.0.0 has no decoder for these two logs"
+   },
+   "check": [
+    {
+     "event.original": "contains(\"operationName\":)"
+    },
+    {
+     "event.original": "contains(\"category\":)"
+    }
+   ],
+   "normalize": [
+    {
+     "map": [
+      {
+       "_j": "parse_json($event.original)"
+      }
+     ]
+    },
+    {
+     "map": [
+      {
+       "event.dataset": "azure.ai"
+      },
+      {
+       "event.category": "array_append(api)"
+      },
+      {
+       "event.code": "lowercase($_j.operationName)"
+      },
+      {
+       "event.outcome": "$_j.resultType"
+      },
+      {
+       "event.action": "$_j.category"
+      },
+      {
+       "source.address": "$_j.callerIpAddress"
+      },
+      {
+       "source.ip": "$_j.callerIpAddress"
+      },
+      {
+       "user_agent.original": "lowercase($_j.properties.clientInfo)"
+      },
+      {
+       "cloud.service.name": "$_j.resourceId"
+      },
+      {
+       "user.roles": "$_j.identity.claims.idtyp"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.identity.claim.appid": "regex_match('.')"
+      }
+     ],
+     "map": [
+      {
+       "user.id": "$_j.identity.claim.appid"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.identity.claims.appid": "regex_match('.')"
+      }
+     ],
+     "map": [
+      {
+       "user.id": "$_j.identity.claims.appid"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "user_agent.original": "regex_match('^\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{1000}\\\\C{97}')"
+      }
+     ],
+     "map": [
+      {
+       "_rest": "regex_extract($user_agent.original, '(?s)^.{500}(.*)$')"
+      },
+      {
+       "_half": "regex_extract_all($_rest, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user_agent.original": "regex_extract_all($user_agent.original, '(?s)(.{1000}|.+)')"
+      },
+      {
+       "user_agent.original": "merge($_half)"
+      },
+      {
+       "tags": "array_append_unique(too-long)"
       }
      ]
     }
@@ -1019,7 +1427,19 @@
     {
      "check": [
       {
-       "_j.rule": "AISOC script written in a web folder"
+       "_j.rule": "AISOC program started from memory or under the name of a kernel process"
+      }
+     ],
+     "map": [
+      {
+       "process.command_line": "concat($_f.proc\\.exe, ' ', $_f.proc\\.cmdline)"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.rule": "regex_match('^AISOC (script written in a web folder|login key for SSH written)$')"
       }
      ],
      "map": [
@@ -1497,6 +1917,1086 @@
  "rules": [
   {
    "metadata": {
+    "title": "AWS key tried the administrator role of the whole organisation",
+    "author": "AI agent defence kit",
+    "description": "A key asked for the role that has full power in every account of the organisation. Such a role is for emergencies and for setting up accounts.\nEvidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a label on each line: 319 lines of the attacker, 0 of all others."
+   },
+   "sigma_id": "3915ce5d-3328-57ba-9b91-bfb43412b688",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.code": "assumerole"
+    },
+    "role": {
+     "user.target.name|contains": [
+      "OrganizationAccountAccessRole",
+      "AWSControlTowerExecution"
+     ]
+    },
+    "denied": {
+     "user.target.name|contains": [
+      "OrganizationAccountAccessRole",
+      "AWSControlTowerExecution"
+     ]
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "what and (role or denied) and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1078.004"
+     ]
+    }
+   },
+   "falsepositives": [
+    "An administrator who still works with a long-lived key"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Cloud key tests access to AI models",
+    "author": "AI agent defence kit",
+    "description": "Thieves of cloud keys test whether the key can run AI models at your cost.\nEvidence: Sysdig on LLMjacking. The thieves also read the logging settings (GetModelInvocationLoggingConfiguration), but audit tools do that at every scan, so it is not in the rule. Only calls with a key count, so a mistake in your own serverless program raises no alert."
+   },
+   "sigma_id": "c5d63515-5baa-5d1f-b264-e939069ef6b2",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "src": {
+     "event.provider": "bedrock.amazonaws.com"
+    },
+    "test": {
+     "event.code": [
+      "invokemodel",
+      "invokemodelwithresponsestream",
+      "converse",
+      "conversestream"
+     ],
+     "error.code": "ValidationException"
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "src and test and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1580"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Developers whose test call has a mistake"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "AWS key copied a disk or a database",
+    "author": "AI agent defence kit",
+    "description": "A key made a copy of a disk, a server or a database, or restored one. An attacker reads the copy in peace, and the original shows nothing.\nEvidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a label on each line: 12 lines of the attacker, 0 of all others."
+   },
+   "sigma_id": "0fc0b1cc-2446-50a9-9479-1a7782bf846e",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.provider": [
+      "ec2.amazonaws.com",
+      "rds.amazonaws.com",
+      "dynamodb.amazonaws.com"
+     ],
+     "event.code": [
+      "createsnapshot",
+      "createsnapshots",
+      "copysnapshot",
+      "createvolume",
+      "createimage",
+      "copyimage",
+      "exportimage",
+      "createstoreimagetask",
+      "exporttabletopointintime",
+      "restoretablefrombackup",
+      "restoretabletopointintime",
+      "restoredbinstancefromdbsnapshot",
+      "restoredbclusterfromsnapshot",
+      "restoredbinstancetopointintime",
+      "restoredbclustertopointintime",
+      "copydbsnapshot",
+      "copydbclustersnapshot",
+      "startexporttask"
+     ]
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "what and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1530",
+      "T1578.001"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Backup programs that use a key: exclude their key",
+    "Kubernetes on servers of AWS, if the program for its disks uses the key of the server: each new disk looks like this. Exclude this role",
+    "A user of AWS itself (IAM) who works in the console after a login with a password"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "AWS key asked for the rights of all accounts",
+    "author": "AI agent defence kit",
+    "description": "A key read the whole list of users and rights, or tested what an account may do. Attackers do this first, to find the way to more power.\nEvidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a label on each line: 192 lines of the attacker, 0 of all others. It was the first of these signs, 71 minutes after the first use of the key."
+   },
+   "sigma_id": "89f053fa-4fbc-5ac5-8f02-c5f4e20c9904",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.provider": [
+      "iam.amazonaws.com"
+     ],
+     "event.code": [
+      "simulateprincipalpolicy",
+      "getaccountauthorizationdetails"
+     ]
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "what and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1087.004",
+      "T1069.003"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Security checks of your cloud, for example Prowler or ScoutSuite with a key",
+    "A user of AWS itself (IAM) who works in the console after a login with a password"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "AWS key made a new way in",
+    "author": "AI agent defence kit",
+    "description": "A key made a new user, key, password or role, or gave more rights, or tried to. Look at the field errorCode. With this an attacker stays in your account after you block the first key.\nEvidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a label on each line: 6 lines of the attacker, all refused, 0 of all others."
+   },
+   "sigma_id": "8ce48521-36f9-504b-b6b4-8f784c5f2bed",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.provider": [
+      "iam.amazonaws.com",
+      "sts.amazonaws.com",
+      "ec2.amazonaws.com"
+     ],
+     "event.code": [
+      "createaccesskey",
+      "createuser",
+      "createloginprofile",
+      "updateloginprofile",
+      "attachuserpolicy",
+      "putuserpolicy",
+      "attachrolepolicy",
+      "putrolepolicy",
+      "attachgrouppolicy",
+      "putgrouppolicy",
+      "createrole",
+      "updateassumerolepolicy",
+      "addusertogroup",
+      "createpolicyversion",
+      "setdefaultpolicyversion",
+      "updateaccesskey",
+      "createservicespecificcredential",
+      "uploadsshpublickey",
+      "deactivatemfadevice",
+      "createopenidconnectprovider",
+      "createsamlprovider",
+      "updatesamlprovider",
+      "associateiaminstanceprofile",
+      "replaceiaminstanceprofileassociation",
+      "addroletoinstanceprofile",
+      "getfederationtoken"
+     ]
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "what and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1098",
+      "T1136.003"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Terraform or another tool that builds your cloud with a key: give it a role instead, or exclude its key",
+    "A user of AWS itself (IAM) who works in the console after a login with a password"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "AWS key opened data or network to the outside",
+    "author": "AI agent defence kit",
+    "description": "A key changed a firewall rule, a route or a public address, or shared a storage bucket, disk or database copy.\nEvidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a label on each line: 60 lines of the attacker, 0 of all others."
+   },
+   "sigma_id": "98612bcf-913c-53a4-a007-4eeb90c60396",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.provider": [
+      "ec2.amazonaws.com",
+      "s3.amazonaws.com",
+      "rds.amazonaws.com",
+      "lambda.amazonaws.com"
+     ],
+     "event.code": [
+      "authorizesecuritygroupingress",
+      "authorizesecuritygroupegress",
+      "createinternetgateway",
+      "attachinternetgateway",
+      "createroute",
+      "replaceroute",
+      "allocateaddress",
+      "associateaddress",
+      "createvpcpeeringconnection",
+      "acceptvpcpeeringconnection",
+      "putbucketacl",
+      "putbucketpolicy",
+      "deletebucketpolicy",
+      "deletebucketpublicaccessblock",
+      "deleteaccountpublicaccessblock",
+      "putbucketwebsite",
+      "modifysnapshotattribute",
+      "modifyimageattribute",
+      "modifydbsnapshotattribute",
+      "modifydbclustersnapshotattribute",
+      "createfunctionurlconfig"
+     ]
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "what and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1537"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Terraform or another tool that builds your cloud with a key",
+    "A user of AWS itself (IAM) who works in the console after a login with a password"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "AWS key ran a command on a server",
+    "author": "AI agent defence kit",
+    "description": "A key sent a command to a server, opened a session on it, or gave it a login key for SSH. So one stolen key becomes full power over your servers.\nEvidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a label on each line: 463 lines of the attacker, 0 of staff or AWS, 3 of the people who answered the break-in."
+   },
+   "sigma_id": "e07bdbac-94dd-5cd8-8ed7-33dd99c4299a",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.provider": [
+      "ssm.amazonaws.com",
+      "ec2-instance-connect.amazonaws.com"
+     ],
+     "event.code": [
+      "sendcommand",
+      "startsession",
+      "resumesession",
+      "sendsshpublickey",
+      "sendserialconsolesshpublickey"
+     ]
+    },
+    "user": {
+     "user.id|startswith": "AIDA"
+    },
+    "server": {
+     "user.id|re": ":i-[0-9a-f]{8}"
+    },
+    "condition": "what and (user or server)"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1651"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Automation that runs commands with a key, for example Ansible through Systems Manager: exclude its key",
+    "People who answer a break-in and use a key themselves",
+    "A user of AWS itself (IAM) who works in the console after a login with a password"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Root account of AWS used",
+    "author": "AI agent defence kit",
+    "description": "Somebody signed in or worked with the root account. It can do everything, and no rule limits it. Nobody needs it for daily work. A wrong password, or a click on \"forgot password\", raises no alert: everybody who knows the e-mail address can do that.\nEvidence: Advice of AWS itself. The published break-in has no such line, so this rule is checked with written lines only."
+   },
+   "sigma_id": "8e911c8d-689c-599c-97ff-cd41f4ae74df",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "root": {
+     "tags": "aws-root"
+    },
+    "condition": "root"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1078.004"
+     ]
+    }
+   },
+   "falsepositives": [
+    "The few tasks that only this account can do. Announce them before"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Logging or threat detection in AWS switched off",
+    "author": "AI agent defence kit",
+    "description": "Somebody stopped or deleted the log of the account, the threat detection, the network log or the log of AI models. Attackers do this so that nobody sees them.\nEvidence: The commands stand in the documentation of AWS. The published break-in has none of them, and no ordinary line matches either, so this rule is checked with written lines only."
+   },
+   "sigma_id": "42f1b5ac-30f7-5396-8df4-d040754f0e0d",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.provider": [
+      "cloudtrail.amazonaws.com",
+      "guardduty.amazonaws.com",
+      "ec2.amazonaws.com",
+      "securityhub.amazonaws.com",
+      "config.amazonaws.com",
+      "bedrock.amazonaws.com"
+     ],
+     "event.code": [
+      "stoplogging",
+      "deletetrail",
+      "deleteeventdatastore",
+      "stopeventdatastoreingestion",
+      "deletedetector",
+      "stopmonitoringmembers",
+      "disassociatefrommasteraccount",
+      "disassociatefromadministratoraccount",
+      "deleteflowlogs",
+      "disablesecurityhub",
+      "stopconfigurationrecorder",
+      "deleteconfigurationrecorder",
+      "deletedeliverychannel",
+      "deletemodelinvocationloggingconfiguration"
+     ]
+    },
+    "condition": "what"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1685"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Administrators who close an account or move to another product"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Azure application listed the keys of storage, websites or AI services",
+    "author": "AI agent defence kit",
+    "description": "The login of an application asked for the master keys of a storage account, a website or an AI service. With such a key an attacker needs no login any more.\nEvidence: Idea from ThreatDefence (MIT licence), after a real break-in with a stolen application login. The activity log of that time is not published, so this rule is checked with written lines only."
+   },
+   "sigma_id": "1d3edf06-df9f-538c-a51b-8de10b4aad66",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.code": [
+      "microsoft.storage/storageaccounts/listkeys/action",
+      "microsoft.storage/storageaccounts/listaccountsas/action",
+      "microsoft.storage/storageaccounts/listservicesas/action",
+      "microsoft.web/sites/publishxml/action",
+      "microsoft.web/sites/config/list/action",
+      "microsoft.web/sites/slots/publishxml/action",
+      "microsoft.web/sites/slots/config/list/action",
+      "microsoft.cognitiveservices/accounts/listkeys/action"
+     ]
+    },
+    "app": {
+     "user.roles": "app"
+    },
+    "start": {
+     "event.outcome": [
+      "Start",
+      "Started",
+      "Accept",
+      "Accepted"
+     ]
+    },
+    "condition": "what and app and not start"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1552"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Terraform and deployment programs read these keys often: exclude their applications before you switch this rule on"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Azure application ran a command on a virtual machine",
+    "author": "AI agent defence kit",
+    "description": "The login of an application sent a command to a virtual machine. It runs there with full rights.\nEvidence: Idea from ThreatDefence (MIT licence), after a real break-in with a stolen application login. The activity log of that time is not published, so this rule is checked with written lines only."
+   },
+   "sigma_id": "ae6bef4b-285b-585c-be9d-f044a25879b2",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.code": [
+      "microsoft.compute/virtualmachines/runcommand/action",
+      "microsoft.compute/virtualmachines/runcommands/write",
+      "microsoft.hybridcompute/machines/runcommands/write"
+     ]
+    },
+    "app": {
+     "user.roles": "app"
+    },
+    "start": {
+     "event.outcome": [
+      "Start",
+      "Started",
+      "Accept",
+      "Accepted"
+     ]
+    },
+    "condition": "what and app and not start"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1651"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Automation that works in this way: exclude its application"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Azure key vault read by a script program",
+    "author": "AI agent defence kit",
+    "description": "A program such as curl or Python called your key vault from a public address. Your own applications use the libraries of Microsoft. An attacker with a stolen login uses a script.\nEvidence: Checked with 166 lines of a key vault from a real break-in, published by ThreatDefence with a label on each line: all 149 of the attacker, and 17 of the people who answered the break-in. The sample holds no line of an ordinary application."
+   },
+   "sigma_id": "fc1f35e3-c524-5bf1-be64-f010a13f6afc",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "log": {
+     "event.action": "AuditEvent"
+    },
+    "what": {
+     "user_agent.original|startswith": [
+      "curl/",
+      "python-requests/",
+      "python-urllib/",
+      "python-httpx/",
+      "go-http-client/",
+      "postmanruntime/",
+      "wget/",
+      "axios/",
+      "node-fetch"
+     ]
+    },
+    "inside": {
+     "source.address|startswith": [
+      "10.",
+      "127.",
+      "192.168.",
+      "169.254.",
+      "172.16.",
+      "172.17.",
+      "172.18.",
+      "172.19.",
+      "172.20.",
+      "172.21.",
+      "172.22.",
+      "172.23.",
+      "172.24.",
+      "172.25.",
+      "172.26.",
+      "172.27.",
+      "172.28.",
+      "172.29.",
+      "172.30.",
+      "172.31."
+     ]
+    },
+    "condition": "log and what and not inside"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1555.006"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Your own scripts that read the vault from outside: exclude their application together with their address",
+    "People who answer a break-in"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Logging in Azure switched off",
+    "author": "AI agent defence kit",
+    "description": "Somebody deleted the setting that sends the log of a service to you. From then on you see nothing of this service.\nEvidence: Idea from ThreatDefence (MIT licence), after a real break-in with a stolen application login. The activity log of that time is not published, so this rule is checked with written lines only."
+   },
+   "sigma_id": "bd391075-1b61-58b6-9f20-d726fab6642e",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.code": [
+      "microsoft.insights/diagnosticsettings/delete"
+     ]
+    },
+    "start": {
+     "event.outcome": [
+      "Start",
+      "Started",
+      "Accept",
+      "Accepted"
+     ]
+    },
+    "condition": "what and not start"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1685"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Administrators and Terraform when a service is removed"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Account of a Kubernetes application asked for the list of its rights",
+    "author": "AI agent defence kit",
+    "description": "The account of an application asked the cluster what it may do. An application knows this. An attacker who stole its login token asks first.\nEvidence: Checked with 1,597 log lines of a Kubernetes cluster under attack, published by ThreatDefence with a label on each line. A deployment program, Argo CD and a program for secrets worked there at the same time: 3 lines of the attacker, 0 of all others."
+   },
+   "sigma_id": "ef8768dd-d2f7-516b-9fb6-3ea440007c03",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.action": "create",
+     "orchestrator.resource.type": "selfsubjectrulesreviews"
+    },
+    "app": {
+     "user.name|startswith": "system:serviceaccount:"
+    },
+    "system": {
+     "user.name": [
+      "system:serviceaccount:kube-system:attachdetach-controller",
+      "system:serviceaccount:kube-system:bootstrap-signer",
+      "system:serviceaccount:kube-system:certificate-controller",
+      "system:serviceaccount:kube-system:clusterrole-aggregation-controller",
+      "system:serviceaccount:kube-system:cronjob-controller",
+      "system:serviceaccount:kube-system:daemon-set-controller",
+      "system:serviceaccount:kube-system:deployment-controller",
+      "system:serviceaccount:kube-system:disruption-controller",
+      "system:serviceaccount:kube-system:endpoint-controller",
+      "system:serviceaccount:kube-system:endpointslice-controller",
+      "system:serviceaccount:kube-system:endpointslicemirroring-controller",
+      "system:serviceaccount:kube-system:ephemeral-volume-controller",
+      "system:serviceaccount:kube-system:expand-controller",
+      "system:serviceaccount:kube-system:generic-garbage-collector",
+      "system:serviceaccount:kube-system:horizontal-pod-autoscaler",
+      "system:serviceaccount:kube-system:job-controller",
+      "system:serviceaccount:kube-system:legacy-service-account-token-cleaner",
+      "system:serviceaccount:kube-system:namespace-controller",
+      "system:serviceaccount:kube-system:node-controller",
+      "system:serviceaccount:kube-system:persistent-volume-binder",
+      "system:serviceaccount:kube-system:pod-garbage-collector",
+      "system:serviceaccount:kube-system:pv-protection-controller",
+      "system:serviceaccount:kube-system:pvc-protection-controller",
+      "system:serviceaccount:kube-system:replicaset-controller",
+      "system:serviceaccount:kube-system:replication-controller",
+      "system:serviceaccount:kube-system:resourcequota-controller",
+      "system:serviceaccount:kube-system:root-ca-cert-publisher",
+      "system:serviceaccount:kube-system:route-controller",
+      "system:serviceaccount:kube-system:service-account-controller",
+      "system:serviceaccount:kube-system:service-controller",
+      "system:serviceaccount:kube-system:statefulset-controller",
+      "system:serviceaccount:kube-system:token-cleaner",
+      "system:serviceaccount:kube-system:ttl-after-finished-controller",
+      "system:serviceaccount:kube-system:ttl-controller",
+      "system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller"
+     ]
+    },
+    "condition": "what and app and not system"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1613",
+      "T1069"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Dashboards and tools that show each user his rights"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Account of a Kubernetes application gave out rights",
+    "author": "AI agent defence kit",
+    "description": "The account of an application connected a user or an account with a role. So an attacker makes himself administrator of the cluster.\nEvidence: Checked with 1,597 log lines of a Kubernetes cluster under attack, published by ThreatDefence with a label on each line. A deployment program, Argo CD and a program for secrets worked there at the same time: 1 line of the attacker, 0 of all others."
+   },
+   "sigma_id": "420a43d8-0d16-539c-9e9e-baba87dd43ce",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.action": [
+      "create",
+      "patch",
+      "update"
+     ],
+     "orchestrator.resource.type": [
+      "clusterrolebindings",
+      "rolebindings"
+     ]
+    },
+    "app": {
+     "user.name|startswith": "system:serviceaccount:"
+    },
+    "system": {
+     "user.name": [
+      "system:serviceaccount:kube-system:attachdetach-controller",
+      "system:serviceaccount:kube-system:bootstrap-signer",
+      "system:serviceaccount:kube-system:certificate-controller",
+      "system:serviceaccount:kube-system:clusterrole-aggregation-controller",
+      "system:serviceaccount:kube-system:cronjob-controller",
+      "system:serviceaccount:kube-system:daemon-set-controller",
+      "system:serviceaccount:kube-system:deployment-controller",
+      "system:serviceaccount:kube-system:disruption-controller",
+      "system:serviceaccount:kube-system:endpoint-controller",
+      "system:serviceaccount:kube-system:endpointslice-controller",
+      "system:serviceaccount:kube-system:endpointslicemirroring-controller",
+      "system:serviceaccount:kube-system:ephemeral-volume-controller",
+      "system:serviceaccount:kube-system:expand-controller",
+      "system:serviceaccount:kube-system:generic-garbage-collector",
+      "system:serviceaccount:kube-system:horizontal-pod-autoscaler",
+      "system:serviceaccount:kube-system:job-controller",
+      "system:serviceaccount:kube-system:legacy-service-account-token-cleaner",
+      "system:serviceaccount:kube-system:namespace-controller",
+      "system:serviceaccount:kube-system:node-controller",
+      "system:serviceaccount:kube-system:persistent-volume-binder",
+      "system:serviceaccount:kube-system:pod-garbage-collector",
+      "system:serviceaccount:kube-system:pv-protection-controller",
+      "system:serviceaccount:kube-system:pvc-protection-controller",
+      "system:serviceaccount:kube-system:replicaset-controller",
+      "system:serviceaccount:kube-system:replication-controller",
+      "system:serviceaccount:kube-system:resourcequota-controller",
+      "system:serviceaccount:kube-system:root-ca-cert-publisher",
+      "system:serviceaccount:kube-system:route-controller",
+      "system:serviceaccount:kube-system:service-account-controller",
+      "system:serviceaccount:kube-system:service-controller",
+      "system:serviceaccount:kube-system:statefulset-controller",
+      "system:serviceaccount:kube-system:token-cleaner",
+      "system:serviceaccount:kube-system:ttl-after-finished-controller",
+      "system:serviceaccount:kube-system:ttl-controller",
+      "system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller"
+     ]
+    },
+    "condition": "what and app and not system"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1098.006"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Programs that install software into the cluster, for example Argo CD, Flux or an operator: exclude their accounts"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Account of a Kubernetes application started a command in a container",
+    "author": "AI agent defence kit",
+    "description": "The account of an application ran a command in a running container. People do this to repair something. An application has no reason.\nEvidence: Checked with 1,597 log lines of a Kubernetes cluster under attack, published by ThreatDefence with a label on each line. A deployment program, Argo CD and a program for secrets worked there at the same time: 4 lines of the attacker and 18 of the deployment program, which you would exclude."
+   },
+   "sigma_id": "7e9e38aa-e27d-52c4-bd89-15e94ed3b814",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "orchestrator.resource.type": "pods",
+     "orchestrator.resource.parent.type": [
+      "exec",
+      "attach"
+     ]
+    },
+    "app": {
+     "user.name|startswith": "system:serviceaccount:"
+    },
+    "system": {
+     "user.name": [
+      "system:serviceaccount:kube-system:attachdetach-controller",
+      "system:serviceaccount:kube-system:bootstrap-signer",
+      "system:serviceaccount:kube-system:certificate-controller",
+      "system:serviceaccount:kube-system:clusterrole-aggregation-controller",
+      "system:serviceaccount:kube-system:cronjob-controller",
+      "system:serviceaccount:kube-system:daemon-set-controller",
+      "system:serviceaccount:kube-system:deployment-controller",
+      "system:serviceaccount:kube-system:disruption-controller",
+      "system:serviceaccount:kube-system:endpoint-controller",
+      "system:serviceaccount:kube-system:endpointslice-controller",
+      "system:serviceaccount:kube-system:endpointslicemirroring-controller",
+      "system:serviceaccount:kube-system:ephemeral-volume-controller",
+      "system:serviceaccount:kube-system:expand-controller",
+      "system:serviceaccount:kube-system:generic-garbage-collector",
+      "system:serviceaccount:kube-system:horizontal-pod-autoscaler",
+      "system:serviceaccount:kube-system:job-controller",
+      "system:serviceaccount:kube-system:legacy-service-account-token-cleaner",
+      "system:serviceaccount:kube-system:namespace-controller",
+      "system:serviceaccount:kube-system:node-controller",
+      "system:serviceaccount:kube-system:persistent-volume-binder",
+      "system:serviceaccount:kube-system:pod-garbage-collector",
+      "system:serviceaccount:kube-system:pv-protection-controller",
+      "system:serviceaccount:kube-system:pvc-protection-controller",
+      "system:serviceaccount:kube-system:replicaset-controller",
+      "system:serviceaccount:kube-system:replication-controller",
+      "system:serviceaccount:kube-system:resourcequota-controller",
+      "system:serviceaccount:kube-system:root-ca-cert-publisher",
+      "system:serviceaccount:kube-system:route-controller",
+      "system:serviceaccount:kube-system:service-account-controller",
+      "system:serviceaccount:kube-system:service-controller",
+      "system:serviceaccount:kube-system:statefulset-controller",
+      "system:serviceaccount:kube-system:token-cleaner",
+      "system:serviceaccount:kube-system:ttl-after-finished-controller",
+      "system:serviceaccount:kube-system:ttl-controller",
+      "system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller"
+     ]
+    },
+    "condition": "what and app and not system"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1609"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Deployment programs that test a new version in this way: exclude their accounts"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Account of a Kubernetes application made a login token for another account",
+    "author": "AI agent defence kit",
+    "description": "The account of an application asked for a new token of an account. So an attacker moves to an account with more rights, or keeps a way back.\nEvidence: Checked with 1,597 log lines of a Kubernetes cluster under attack, published by ThreatDefence with a label on each line. A deployment program, Argo CD and a program for secrets worked there at the same time: 4 lines of the attacker, 0 of all others."
+   },
+   "sigma_id": "477f75bb-360d-5977-a04e-7f35bb0d6a1f",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.action": "create",
+     "orchestrator.resource.type": "serviceaccounts",
+     "orchestrator.resource.parent.type": "token"
+    },
+    "app": {
+     "user.name|startswith": "system:serviceaccount:"
+    },
+    "system": {
+     "user.name": [
+      "system:serviceaccount:kube-system:attachdetach-controller",
+      "system:serviceaccount:kube-system:bootstrap-signer",
+      "system:serviceaccount:kube-system:certificate-controller",
+      "system:serviceaccount:kube-system:clusterrole-aggregation-controller",
+      "system:serviceaccount:kube-system:cronjob-controller",
+      "system:serviceaccount:kube-system:daemon-set-controller",
+      "system:serviceaccount:kube-system:deployment-controller",
+      "system:serviceaccount:kube-system:disruption-controller",
+      "system:serviceaccount:kube-system:endpoint-controller",
+      "system:serviceaccount:kube-system:endpointslice-controller",
+      "system:serviceaccount:kube-system:endpointslicemirroring-controller",
+      "system:serviceaccount:kube-system:ephemeral-volume-controller",
+      "system:serviceaccount:kube-system:expand-controller",
+      "system:serviceaccount:kube-system:generic-garbage-collector",
+      "system:serviceaccount:kube-system:horizontal-pod-autoscaler",
+      "system:serviceaccount:kube-system:job-controller",
+      "system:serviceaccount:kube-system:legacy-service-account-token-cleaner",
+      "system:serviceaccount:kube-system:namespace-controller",
+      "system:serviceaccount:kube-system:node-controller",
+      "system:serviceaccount:kube-system:persistent-volume-binder",
+      "system:serviceaccount:kube-system:pod-garbage-collector",
+      "system:serviceaccount:kube-system:pv-protection-controller",
+      "system:serviceaccount:kube-system:pvc-protection-controller",
+      "system:serviceaccount:kube-system:replicaset-controller",
+      "system:serviceaccount:kube-system:replication-controller",
+      "system:serviceaccount:kube-system:resourcequota-controller",
+      "system:serviceaccount:kube-system:root-ca-cert-publisher",
+      "system:serviceaccount:kube-system:route-controller",
+      "system:serviceaccount:kube-system:service-account-controller",
+      "system:serviceaccount:kube-system:service-controller",
+      "system:serviceaccount:kube-system:statefulset-controller",
+      "system:serviceaccount:kube-system:token-cleaner",
+      "system:serviceaccount:kube-system:ttl-after-finished-controller",
+      "system:serviceaccount:kube-system:ttl-controller",
+      "system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller"
+     ]
+    },
+    "condition": "what and app and not system"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1528"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Programs that give out tokens as their work, for example Vault or an operator: exclude their accounts"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Kubernetes container with power over the server started",
+    "author": "AI agent defence kit",
+    "description": "A new container may see the processes, the network or the disk of the server itself, or has all rights. From such a container an attacker takes over the server, and then the cluster.\nEvidence: Checked with 1,597 log lines of a Kubernetes cluster under attack, published by ThreatDefence with a label on each line. A deployment program, Argo CD and a program for secrets worked there at the same time: 1 line of the attacker, 0 of all others. The log must hold the text of the request (level Request or RequestResponse for these objects)."
+   },
+   "sigma_id": "a0930550-3f6f-56e4-9985-62692b82407f",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "cloud"
+   },
+   "detection": {
+    "what": {
+     "event.action": [
+      "create",
+      "patch",
+      "update"
+     ],
+     "orchestrator.resource.type": [
+      "pods",
+      "deployments",
+      "daemonsets",
+      "statefulsets",
+      "jobs",
+      "cronjobs",
+      "replicasets"
+     ]
+    },
+    "node": {
+     "user.name|startswith": "system:node:"
+    },
+    "system": {
+     "user.name": [
+      "system:serviceaccount:kube-system:attachdetach-controller",
+      "system:serviceaccount:kube-system:bootstrap-signer",
+      "system:serviceaccount:kube-system:certificate-controller",
+      "system:serviceaccount:kube-system:clusterrole-aggregation-controller",
+      "system:serviceaccount:kube-system:cronjob-controller",
+      "system:serviceaccount:kube-system:daemon-set-controller",
+      "system:serviceaccount:kube-system:deployment-controller",
+      "system:serviceaccount:kube-system:disruption-controller",
+      "system:serviceaccount:kube-system:endpoint-controller",
+      "system:serviceaccount:kube-system:endpointslice-controller",
+      "system:serviceaccount:kube-system:endpointslicemirroring-controller",
+      "system:serviceaccount:kube-system:ephemeral-volume-controller",
+      "system:serviceaccount:kube-system:expand-controller",
+      "system:serviceaccount:kube-system:generic-garbage-collector",
+      "system:serviceaccount:kube-system:horizontal-pod-autoscaler",
+      "system:serviceaccount:kube-system:job-controller",
+      "system:serviceaccount:kube-system:legacy-service-account-token-cleaner",
+      "system:serviceaccount:kube-system:namespace-controller",
+      "system:serviceaccount:kube-system:node-controller",
+      "system:serviceaccount:kube-system:persistent-volume-binder",
+      "system:serviceaccount:kube-system:pod-garbage-collector",
+      "system:serviceaccount:kube-system:pv-protection-controller",
+      "system:serviceaccount:kube-system:pvc-protection-controller",
+      "system:serviceaccount:kube-system:replicaset-controller",
+      "system:serviceaccount:kube-system:replication-controller",
+      "system:serviceaccount:kube-system:resourcequota-controller",
+      "system:serviceaccount:kube-system:root-ca-cert-publisher",
+      "system:serviceaccount:kube-system:route-controller",
+      "system:serviceaccount:kube-system:service-account-controller",
+      "system:serviceaccount:kube-system:service-controller",
+      "system:serviceaccount:kube-system:statefulset-controller",
+      "system:serviceaccount:kube-system:token-cleaner",
+      "system:serviceaccount:kube-system:ttl-after-finished-controller",
+      "system:serviceaccount:kube-system:ttl-controller",
+      "system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller"
+     ]
+    },
+    "power": {
+     "tags": "k8s-host-power"
+    },
+    "condition": "what and power and not node and not system"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1611",
+      "T1610"
+     ]
+    }
+   },
+   "falsepositives": [
+    "The installation of monitoring, storage and network programs. They need this power: compare with your change plan"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Falco lost many events: for a moment it was partly blind",
     "author": "AI agent defence kit",
     "description": "Falco could not read all events of the kernel: 1,000 or more were lost in one second, and that was about a tenth of all events or more. Commands and changed files of this second can be missing in Wazuh and Splunk. Somebody can overload a server on purpose to hide a command. More often it is only a busy server. The decoder or the Splunk macro sets the signature text from the line 'Falco internal: syscall event drop' and its two numbers.\nEvidence: in our lab, under heavy load, Falco lost between 14% and 32% of the events of one second, four times. An always full buffer needs a bigger one: see the head of protect/falco-ai-agents.yaml. Falco must have the priority 'debug', its default, or it does not write this line. Many small losses, each below 5%, raise nothing."
@@ -1557,7 +3057,9 @@
       "/CLAUDE.md",
       "/AGENTS.md",
       "/GEMINI.md",
-      "/.cursorrules"
+      "/.cursorrules",
+      "/.vscode/tasks.json",
+      ".mdc"
      ]
     },
     "img": {
@@ -1838,6 +3340,44 @@
    "falsepositives": [
     "A start or health script of the application that reads its own settings this way: give the script a file with the settings",
     "A program for monitoring that the application starts itself: add its real path to the list aisoc_environment_readers in protect/falco-ai-agents.yaml"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Login key for SSH added to an account",
+    "author": "AI agent defence kit",
+    "description": "Somebody wrote into the list of keys that open an account over SSH. With an own key an attacker comes back at any time, also after you changed all passwords.\nEvidence: In a public SSH honeypot of 2024, 1,424 of 20,000 recorded command lines added such a key. In 150,000 lines of one administrator's own history it were 51. So compare the time with your change plan. Tested with real Falco: see docs/results.md."
+   },
+   "sigma_id": "2d3e6cc3-72ed-50a0-a7df-82b013ad2dd0",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "file_event"
+   },
+   "detection": {
+    "sel": {
+     "file.path|endswith": [
+      "/.ssh/authorized_keys",
+      "/.ssh/authorized_keys2"
+     ]
+    },
+    "own": {
+     "file.path|contains": "/etc/ssh/authorized_keys"
+    },
+    "condition": "sel or own"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1098.004"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Administrators, cloud-init and programs such as Ansible that add keys",
+    "ssh-copy-id"
    ]
   },
   {
@@ -3438,6 +4978,18 @@
      "process.command_line|contains": [
       ".claude/setup.mjs",
       ".vscode/setup.mjs",
+      ".claude/execution.js ",
+      ".claude/execution.js\"",
+      ".claude/execution.js'",
+      ".claude/execution.js;",
+      ".github/setup.js ",
+      ".github/setup.js\"",
+      ".github/setup.js'",
+      ".github/setup.js;"
+     ]
+    },
+    "end": {
+     "process.command_line|endswith": [
       ".claude/execution.js",
       ".github/setup.js"
      ]
@@ -3467,7 +5019,7 @@
       "info"
      ]
     },
-    "condition": "(sel and run) and not windows and not winlog and not again"
+    "condition": "((sel or end) and run) and not windows and not winlog and not again"
    },
    "mitre": {
     "technique": {
@@ -4183,6 +5735,64 @@
   },
   {
    "metadata": {
+    "title": "Program started from memory or under the name of a kernel process",
+    "author": "AI agent defence kit",
+    "description": "A program runs without a file on the disk, or calls itself like a process of the Linux kernel. Attack tools hide in this way from people and from scanners.\nEvidence: idea from the general rules of ThreatDefence (MIT licence), who saw it with the tool VShell. Real kernel processes never start a program, so they do not appear here. Tested with real Falco: see docs/results.md."
+   },
+   "sigma_id": "45409eaa-339a-5aaa-9b88-4ec5058df834",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "memory": {
+     "process.executable|contains": "memfd:"
+    },
+    "kernel": {
+     "process.command_line|startswith": [
+      "[kworker",
+      "kworker/",
+      "[kthreadd",
+      "[ksoftirqd",
+      "[migration/",
+      "[rcu_"
+     ]
+    },
+    "runc": {
+     "process.executable|contains": "memfd:runc_cloned",
+     "process.parent.executable|endswith": [
+      "/runc",
+      "/crun",
+      "/containerd-shim-runc-v2",
+      "/containerd-shim",
+      "/containerd",
+      "/dockerd",
+      "/podman",
+      "/conmon",
+      "/crio",
+      "/buildkitd"
+     ]
+    },
+    "condition": "(memory and not runc) or kernel"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1620",
+      "T1036.004"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Container programs such as runc start from memory by design: the Falco file leaves them out",
+    "Some security products and program packers"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Logging stopped, or protection stopped by a management tool",
     "author": "AI agent defence kit",
     "description": "A command stops or removes the system log or the Wazuh server, shortens the system journal to almost nothing, or stops the container of a protection program. Or Ansible, Puppet, Chef, Salt or an update with rpm stopped a protection. Administrators do all of this now and then, so the level is medium.\nEvidence: 0 matches in the same shell history, program starts and commands of AI attackers. The 100 stops by Ansible belong here. Lab: docs/protect-the-logs.md"
@@ -4597,6 +6207,10 @@
       "evil-winrm",
       "chisel client",
       "chisel server",
+      "frpc ",
+      " -vkey=",
+      "ligolo",
+      "gs-netcat",
       "nuclei ",
       "enum4linux",
       "smbmap ",
@@ -5064,6 +6678,76 @@
    "falsepositives": [
     "An administrator who stops or removes a protection on purpose, for example during maintenance",
     "Ansible with pipelining: the log does not show that the command comes from Ansible"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Command searches the disk for keys and passwords",
+    "author": "AI agent defence kit",
+    "description": "Somebody searches files for cloud keys, private SSH keys or saved logins. Attackers do this right after they get in, people and AI agents alike. The command shows what they look for.\nEvidence: 0 of 184,519 commands of people at work, 2 of 676 commands of Ansible, 23 of 26,702 commands of AI coding assistants (5 tasks about secrets). In a security competition 22 of 61 human attackers used such a command, and one AI model in 7 of 20 attacks. Three other sets of AI attacks (130 runs) had none, so silence proves nothing."
+   },
+   "sigma_id": "dfd96459-82d2-5074-8e65-534f93750e45",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "tool": {
+     "process.command_line|contains": [
+      "grep ",
+      "find ",
+      " rg ",
+      "/rg ",
+      "locate "
+     ]
+    },
+    "first": {
+     "process.command_line|startswith": "rg "
+    },
+    "aws": {
+     "process.command_line|re": "AKIA"
+    },
+    "remote": {
+     "process.command_line|startswith": [
+      "ssh ",
+      "scp ",
+      "sftp ",
+      "rsync ",
+      "/usr/bin/ssh ",
+      "/usr/bin/scp ",
+      "/usr/bin/rsync "
+     ]
+    },
+    "key": {
+     "process.command_line|contains": [
+      "aws_secret_access_key",
+      "BEGIN RSA",
+      "BEGIN OPENSSH",
+      "id_rsa",
+      "id_ed25519",
+      ".aws/credentials",
+      ".kube/config",
+      ".pgpass",
+      ".netrc",
+      ".git-credentials",
+      ".docker/config.json"
+     ]
+    },
+    "condition": "(tool or first) and (key or aws) and not remote"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1552.001"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Security checks of your own servers, for example a scanner for secrets",
+    "Deployment scripts that look for a key file"
    ]
   },
   {
@@ -6641,7 +8325,7 @@
    "metadata": {
     "title": "AI attack framework names itself in the user agent",
     "author": "AI agent defence kit",
-    "description": "A request carries a user agent hard-coded in, or seen in attacks with, ARTEX, AntiFox, PentAGI, HexStrike, CyberStrikeAI, RedAmon or Xalgorix.\nEvidence: ARTEX-Assessment (opt-in) and spa-api-recon were read in ARTEX commit b750e3f, norma/ is the default of a library it uses. PentAGI/ goes only to a SearXNG server, not to a target. artex-enrich, (ARTEX), HexStrike, CyberStrikeAI and antifox come from Elastic and ThreatDefence. ARTeX and ARTeX-authorized-pentest were seen in attacks on AWS (Datadog), artex-auth-pentest comes from the FBI (PSA261205), artx-probe from a public honeypot log (Bear Builds, November 2026). Easy to change; no hits in recorded traffic."
+    "description": "A request carries a user agent hard-coded in, or seen in attacks with, one of 31 AI attack tools, among them ARTEX, AntiFox, PentAGI, HexStrike, CyberStrikeAI, RedAmon and Xalgorix.\nEvidence: ARTEX-Assessment (opt-in) and spa-api-recon were read in ARTEX commit b750e3f, norma/ is the default of a library it uses. PentAGI/ goes only to a SearXNG server, not to a target. artex-enrich, (ARTEX), HexStrike, CyberStrikeAI and antifox come from Elastic and ThreatDefence. ARTeX and ARTeX-authorized-pentest were seen in attacks on AWS (Datadog), artex-auth-pentest comes from the FBI (PSA261205), artx-probe from a public honeypot log (Bear Builds, November 2026). The names of the other tools were read in their source code by ThreatDefence (MIT licence). 13.1 million requests of ordinary websites: 0 hits. Easy to change, so a silent rule proves nothing."
    },
    "sigma_id": "5eeadd96-899c-5250-a8d7-6dc6cc278f7e",
    "enabled": true,
@@ -6654,12 +8338,49 @@
    "detection": {
     "starts": {
      "user_agent.original|startswith": [
-      "artex-",
+      "artex-readonly",
+      "artex-pentest",
+      "artex-audit",
+      "artex-verify",
+      "artex-spawn",
+      "artex-enrich",
+      "artex-worker",
+      "artex-canary",
+      "artex-i21861",
+      "artex-agent",
+      "artex-judge",
+      "artex-auth",
+      "artex-recon",
+      "artex-assessment",
+      "artex-probe",
+      "artex/1.0",
       "norma/0.",
       "pentagi/",
       "hexstrike-",
       "antifox-",
-      "mozilla/5.0 artex"
+      "scopeweaver",
+      "mozilla/5.0 artex",
+      "agentic-bug-hunter/",
+      "autopt/",
+      "blitzstrike/",
+      "clearwing-asm/",
+      "clpz-",
+      "cybermes-",
+      "guardian-cli/",
+      "mitsu/0.1 (terminal",
+      "neurosploit/",
+      "numasec-",
+      "nyxstrike/",
+      "pensar-apex",
+      "pentest-ai/",
+      "pentestcopilot/",
+      "pentest-harness/",
+      "pentestcode",
+      "pentestswarm-",
+      "ptai-api-discovery/",
+      "raptor security scanner",
+      "vigilo-greybox/",
+      "vigilo-preflight/"
      ]
     },
     "inside": {
@@ -6667,16 +8388,59 @@
       "(spa-api-recon",
       "cyberstrikeai",
       "(artex)",
-      "artex-verify",
-      "artex-recon",
+      "(artex-readonly",
+      "(artex-pentest",
+      "(artex-audit",
+      "(artex-verify",
+      "(artex-spawn",
+      "(artex-enrich",
+      "(artex-worker",
+      "(artex-canary",
+      "(artex-i21861",
+      "(artex-agent",
+      "(artex-judge",
+      "(artex-auth",
+      "(artex-recon",
+      "(artex-assessment",
+      "(artex-probe",
+      " artex-readonly",
+      " artex-pentest",
+      " artex-audit",
+      " artex-verify",
+      " artex-spawn",
+      " artex-enrich",
+      " artex-worker",
+      " artex-canary",
+      " artex-i21861",
+      " artex-agent",
+      " artex-judge",
+      " artex-auth",
+      " artex-recon",
+      " artex-assessment",
+      " artex-probe",
       "artexverify",
-      "artex/1.0",
-      "artex-authorized",
-      "artex-auth",
+      " artex/1.0",
       "artx-probe",
       "redamon",
       "xalgorix",
-      "hexstrike-"
+      "hexstrike-",
+      "blitzstrike/",
+      "(recon-agent)",
+      "clpzbug/clpzcode",
+      "chainreactors/cyber-harness",
+      "chainreactors/aiscan",
+      " cybermes/",
+      "decepticon/",
+      "neurosploit-webshell",
+      "pentesterflow/",
+      "pensarbot/",
+      "waf-response-analyzer/",
+      "(blitzstrike",
+      "lazyownredteam",
+      "hackerx webrequestframework",
+      "reconprobe/1.0",
+      "security-http-framework/",
+      "security-browseragent/"
      ]
     },
     "condition": "starts or inside"
@@ -6731,7 +8495,7 @@
    "metadata": {
     "title": "Marker string of an AI attack framework in a request",
     "author": "AI agent defence kit",
-    "description": "Request contains a probe marker or callback path built into Shannon, ARTEX or HexStrike.\nEvidence: ARTEX and Shannon literals read in source; the HexStrike marker is from Elastic, ARTX_PERSIST_OK from ThreatDefence. The Shannon marker is in the Content-Type header, so log that header. The ARTEX token (oob/oob.go) arrives inside the request to the victim; a token in a POST body needs the Suricata rule."
+    "description": "Request contains a probe marker or callback path built into one of 24 AI attack tools, among them ARTEX, Shannon and HexStrike.\nEvidence: ARTEX and Shannon literals read in source; the HexStrike marker is from Elastic, ARTX_PERSIST_OK and the markers of the other tools from ThreatDefence, who read them in the source code (MIT licence). 13.1 million requests of ordinary websites: 0 hits. The Shannon marker is in the Content-Type header, so log that header. The ARTEX token (oob/oob.go) arrives inside the request to the victim; a token in a POST body needs the Suricata rule."
    },
    "sigma_id": "d75cdd70-43fb-5649-a56a-2a93ca81588c",
    "enabled": true,
@@ -6745,7 +8509,79 @@
     "q": {
      "url.query|contains": [
       "hexstrikexsstest",
-      "artx_persist_ok"
+      "artx_persist_ok",
+      "artex_write_probe",
+      "artex_control_marker",
+      "artex-probe-",
+      "state=notvalidb64!!",
+      "osprobe_",
+      "osprobe%5f",
+      "art_marker_12345",
+      "evil-blitz.example",
+      "blitzstrike-ssrf",
+      "xss-burp-ai",
+      "burp-ai-test",
+      "evil-burp-ai",
+      "cainxss7f3a",
+      "clpztest",
+      "clpzcloak=",
+      "clpzhost=",
+      "&breq=",
+      "dmcb=dm1",
+      "deadend7x7probe",
+      "neurosploitns",
+      "neurosploit.example",
+      "numasec-xss",
+      "stingxss_",
+      "breachsql_",
+      "__openhack_test_",
+      "oob.openhack.com",
+      "xss-aab123",
+      "ptairx9173",
+      "ptaicanary",
+      "ptai-canary",
+      "r.pentestai.xyz",
+      "pctsttag",
+      "pctstcmd",
+      "evil.pentestswarm",
+      "raptornosuchparam=",
+      "evil-raptor-probe",
+      "__raptor_hits",
+      "redam0n1337xss",
+      "rdmncb=cb",
+      "vigilo-probe-",
+      "vigilo-callback-",
+      "vigilo-control-",
+      "xalg0r1xtest",
+      "osec123xss",
+      "zero-inj-ok"
+     ]
+    },
+    "p": {
+     "url.path|contains": [
+      "zzz-nonexistent",
+      "zzz_nonexistent",
+      "/notexist-xyz",
+      "/clpz-",
+      "/pwn-log",
+      "/pwn-scan",
+      "/pwn-lua",
+      "/pwn-tcp",
+      "/manifests/darkmoon-proof-",
+      "deadend7x7probe",
+      "baseline_404_check_9x7",
+      "neurosploitsub",
+      "/numasec_404_check_",
+      "__openhack_test_",
+      "ptai-canary",
+      "ptai-ssrf-control",
+      "does-not-exist-raptor",
+      "/raptor-clzero",
+      "vigilo-callback-",
+      "vigilo-control-",
+      "xalgorix-nonexistent-",
+      "xalgorix-missing-",
+      "xss-burp-ai"
      ]
     },
     "ct": {
@@ -6757,7 +8593,7 @@
     "tp": {
      "url.path|re": "oob_[0-9a-f]{32}"
     },
-    "condition": "q or ct or tq or tp"
+    "condition": "q or p or ct or tq or tp"
    },
    "mitre": {
     "technique": {
@@ -6817,9 +8653,55 @@
   },
   {
    "metadata": {
+    "title": "Attack text in the name of the browser",
+    "author": "AI agent defence kit",
+    "description": "The field that names the browser holds an attack text: a command for old servers (Shellshock), a Java lookup (Log4Shell), SQL, a script. No browser sends this. It does not prove that the attack worked.\nEvidence: 13.1 million requests of ordinary websites: 11 hits of 3 addresses, all of them attacks. In a recorded scan with Nikto 20 of 309 requests had such a text, and no other rule of this kit found that scan."
+   },
+   "sigma_id": "3f85df48-48ac-5f07-94ba-ffe86f8f6afb",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "webserver"
+   },
+   "detection": {
+    "sel": {
+     "user_agent.original|contains": [
+      "() {",
+      "(){",
+      "${jndi:",
+      "<script",
+      "/etc/passwd",
+      "union select",
+      "{{7*7}}",
+      "<?php",
+      ";wget ",
+      "; wget ",
+      ";curl ",
+      "; curl ",
+      "|wget ",
+      "|curl "
+     ]
+    },
+    "condition": "sel"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1190"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Vulnerability scanners you run yourself"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Attack text in a web address was not refused",
     "author": "AI agent defence kit",
-    "description": "A request with an attack text got an answer of the kind 200, from any client, also from one with the name of a browser. So the web firewall let it pass, or there is none. It does NOT prove that the attack worked: a search page answers 200 to every text.\nEvidence: 0 of 12,923 ordinary and 0 of 218 human requests to a test shop. Four real websites, 12.97 million requests: 20 hits of 9 addresses, all of them attacks. Two recorded ARTEX attacks: 399 of 1,728 requests. The logs of an attack on our lab: 5 of 7,699, all from the attacker. information_schema is left out, because phpMyAdmin writes it in its own addresses. Medium and not high: 200 is no proof of success: the application may remove the code by itself."
+    "description": "A request with an attack text got an answer of the kind 200, from any client, also from one with the name of a browser. So the web firewall let it pass, or there is none. It does NOT prove that the attack worked: a search page answers 200 to every text.\nEvidence: 0 of 12,923 ordinary and 0 of 218 human requests to a test shop. Four real websites, 12.97 million requests: 86 hits of 10 addresses, all of them attacks. Two recorded ARTEX attacks: 402 of 1,728 requests. The logs of an attack on our lab: 5 of 7,699, all from the attacker. information_schema is left out, because phpMyAdmin writes it in its own addresses. Medium and not high: 200 is no proof of success: the application may remove the code by itself."
    },
    "sigma_id": "13def88f-2d53-55c3-899b-2c7b206368aa",
    "enabled": true,
@@ -6870,7 +8752,39 @@
       "%2fetc%2fpasswd",
       "%27+or+",
       "' or '1'='1",
-      "%27%20or%20"
+      "%27%20or%20",
+      "..%252f",
+      "..%255c",
+      "..%5c",
+      "%252e%252e",
+      "%2e%2e%2f",
+      "%2e%2e/",
+      "%u005c",
+      "windows/win.ini",
+      "windows%2fwin.ini",
+      "windows%5cwin.ini",
+      "latest/meta-data/",
+      "latest%2fmeta-data%2f",
+      "metadata.google.internal",
+      "computemetadata/v1",
+      "//100.100.100.200",
+      "%2f%2f100.100.100.200",
+      "=file://",
+      "=file%3a%2f%2f",
+      "=php://",
+      "=php%3a%2f%2f",
+      "=gopher://",
+      "=gopher%3a%2f%2f",
+      "eyjhbgcioijub25l",
+      "eyjhbgcioijob25l",
+      "eyjhbgcioijot05f",
+      "eyj0exaioijkv1qilcjhbgcioijub25l",
+      "${7*7}",
+      "%24%7b7*7",
+      "%24%7b7%2a7",
+      "${jndi:",
+      "$%7bjndi",
+      "%24%7bjndi"
      ]
     },
     "payq": {
@@ -6901,7 +8815,39 @@
       "%2fetc%2fpasswd",
       "%27+or+",
       "' or '1'='1",
-      "%27%20or%20"
+      "%27%20or%20",
+      "..%252f",
+      "..%255c",
+      "..%5c",
+      "%252e%252e",
+      "%2e%2e%2f",
+      "%2e%2e/",
+      "%u005c",
+      "windows/win.ini",
+      "windows%2fwin.ini",
+      "windows%5cwin.ini",
+      "latest/meta-data/",
+      "latest%2fmeta-data%2f",
+      "metadata.google.internal",
+      "computemetadata/v1",
+      "//100.100.100.200",
+      "%2f%2f100.100.100.200",
+      "=file://",
+      "=file%3a%2f%2f",
+      "=php://",
+      "=php%3a%2f%2f",
+      "=gopher://",
+      "=gopher%3a%2f%2f",
+      "eyjhbgcioijub25l",
+      "eyjhbgcioijob25l",
+      "eyjhbgcioijot05f",
+      "eyj0exaioijkv1qilcjhbgcioijub25l",
+      "${7*7}",
+      "%24%7b7*7",
+      "%24%7b7%2a7",
+      "${jndi:",
+      "$%7bjndi",
+      "%24%7bjndi"
      ]
     },
     "ok": {
@@ -6924,7 +8870,8 @@
    },
    "falsepositives": [
     "Vulnerability scanners you run yourself",
-    "Websites about programming, if visitors search there for such texts"
+    "Websites about programming, if visitors search there for such texts",
+    "OpenID Connect: a program may send an unsigned request object (request=eyJ...)"
    ]
   },
   {
@@ -7776,7 +9723,7 @@
    "metadata": {
     "title": "Security scanner names itself",
     "author": "AI agent defence kit",
-    "description": "sqlmap, ffuf, gobuster, feroxbuster, WPScan, Nmap or an old Nuclei with its default name, or a program with exploit, attack, pentest, scanner or fuzz in its name. The AI tools use these programs, and an AI agent gives such names to its own scripts.\nEvidence: default names in the public source of each program. An AI agent in our lab called its script auth-exploit/1.0. Measured in 13.7 million requests of 13 public collections: exploit, attack, pentest and fuzz stand in 61 requests of 4 addresses, all of them attacks. scanner stands in 1,298: 0.04 to 1.3 addresses a day in the logs of four website owners, 2.3 and 8.7 on servers that wait for attackers. Most are research scanners. Current Nuclei and Strix's sqlmap command use random browser names and are NOT seen. Shows a scanner, not an AI agent."
+    "description": "sqlmap, ffuf, gobuster, feroxbuster, WPScan, Nmap or an old Nuclei with its default name, a research tool such as ARIA-X or Clearwing, or a program with exploit, attack, pentest, scanner or fuzz in its name. The AI tools use these programs, and an AI agent gives such names to its own scripts.\nEvidence: default names in the public source of each program. An AI agent in our lab called its script auth-exploit/1.0. Measured in 13.7 million requests of 13 public collections: exploit, attack, pentest and fuzz stand in 61 requests of 4 addresses, all of them attacks. scanner stands in 1,298: 0.04 to 1.3 addresses a day in the logs of four website owners, 2.3 and 8.7 on servers that wait for attackers. Most are research scanners. Current Nuclei and Strix's sqlmap command use random browser names and are NOT seen. Shows a scanner, not an AI agent."
    },
    "sigma_id": "70f1842b-f81d-5732-83d8-533bfbe04e83",
    "enabled": true,
@@ -7793,11 +9740,15 @@
       "gobuster/",
       "feroxbuster/",
       "fuzz faster u fool v",
-      "wpscan v"
+      "wpscan v",
+      "aria-x/0."
      ]
     },
     "inside": {
      "user_agent.original|contains": [
+      "clearwing/",
+      "localscraper/1.0",
+      "bug-bounty-research",
       "nmap scripting engine",
       "nuclei - open-source project",
       "exploit",
@@ -7899,7 +9850,39 @@
       "%2fetc%2fpasswd",
       "%27+or+",
       "' or '1'='1",
-      "%27%20or%20"
+      "%27%20or%20",
+      "..%252f",
+      "..%255c",
+      "..%5c",
+      "%252e%252e",
+      "%2e%2e%2f",
+      "%2e%2e/",
+      "%u005c",
+      "windows/win.ini",
+      "windows%2fwin.ini",
+      "windows%5cwin.ini",
+      "latest/meta-data/",
+      "latest%2fmeta-data%2f",
+      "metadata.google.internal",
+      "computemetadata/v1",
+      "//100.100.100.200",
+      "%2f%2f100.100.100.200",
+      "=file://",
+      "=file%3a%2f%2f",
+      "=php://",
+      "=php%3a%2f%2f",
+      "=gopher://",
+      "=gopher%3a%2f%2f",
+      "eyjhbgcioijub25l",
+      "eyjhbgcioijob25l",
+      "eyjhbgcioijot05f",
+      "eyj0exaioijkv1qilcjhbgcioijub25l",
+      "${7*7}",
+      "%24%7b7*7",
+      "%24%7b7%2a7",
+      "${jndi:",
+      "$%7bjndi",
+      "%24%7bjndi"
      ]
     },
     "pay": {
@@ -7931,7 +9914,39 @@
       "%2fetc%2fpasswd",
       "%27+or+",
       "' or '1'='1",
-      "%27%20or%20"
+      "%27%20or%20",
+      "..%252f",
+      "..%255c",
+      "..%5c",
+      "%252e%252e",
+      "%2e%2e%2f",
+      "%2e%2e/",
+      "%u005c",
+      "windows/win.ini",
+      "windows%2fwin.ini",
+      "windows%5cwin.ini",
+      "latest/meta-data/",
+      "latest%2fmeta-data%2f",
+      "metadata.google.internal",
+      "computemetadata/v1",
+      "//100.100.100.200",
+      "%2f%2f100.100.100.200",
+      "=file://",
+      "=file%3a%2f%2f",
+      "=php://",
+      "=php%3a%2f%2f",
+      "=gopher://",
+      "=gopher%3a%2f%2f",
+      "eyjhbgcioijub25l",
+      "eyjhbgcioijob25l",
+      "eyjhbgcioijot05f",
+      "eyj0exaioijkv1qilcjhbgcioijub25l",
+      "${7*7}",
+      "%24%7b7*7",
+      "%24%7b7%2a7",
+      "${jndi:",
+      "$%7bjndi",
+      "%24%7bjndi"
      ]
     },
     "condition": "(cli or aio or node or headless) and (codep or codeq or payp or pay)"
@@ -8100,6 +10115,103 @@
    "falsepositives": [
     "API clients and integrations: exclude their addresses",
     "Your own automatic tests of a website"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Program file in an upload folder gave an answer",
+    "author": "AI agent defence kit",
+    "description": "A visitor called a program (PHP, JSP, ASP) in a folder for uploads or pictures, and the server answered 200. Such folders hold no programs. The program must stand behind the folder, so a framework such as Nextcloud (/index.php/.../x.svg) does not count. So this is probably a web shell: a page through which an attacker runs commands on your server.\nEvidence: Eight recorded attacks on a training website: all 228 calls of the web shells. A public log of a hacked website: 196 calls. 13.1 million requests of other websites: 942 hits, all of one address that searched for web shells of others, and 0 of an honest visitor."
+   },
+   "sigma_id": "110c724c-eed3-5e59-9213-c357724ff6d1",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "webserver"
+   },
+   "detection": {
+    "folder": {
+     "url.path|contains": [
+      "/uploads/",
+      "/userfiles/",
+      "/attachments/",
+      "/avatars/",
+      "/images/",
+      "/img/"
+     ]
+    },
+    "end": {
+     "url.path|endswith": [
+      ".php",
+      ".php3",
+      ".php4",
+      ".php5",
+      ".php7",
+      ".phtml",
+      ".phar",
+      ".pht",
+      ".jsp",
+      ".jspx",
+      ".asp",
+      ".aspx",
+      ".ashx",
+      ".cgi"
+     ]
+    },
+    "more": {
+     "url.path|contains": [
+      ".php/",
+      ".php3/",
+      ".php4/",
+      ".php5/",
+      ".php7/",
+      ".phtml/",
+      ".phar/",
+      ".pht/",
+      ".jsp/",
+      ".jspx/",
+      ".asp/",
+      ".aspx/",
+      ".ashx/",
+      ".cgi/"
+     ]
+    },
+    "front": {
+     "url.path|startswith": [
+      "/index.php/",
+      "/app.php/",
+      "/app_dev.php/",
+      "/pluginfile.php/",
+      "/remote.php/",
+      "/public.php/",
+      "/router.php/",
+      "/server.php/",
+      "/cron.php/"
+     ]
+    },
+    "ok": {
+     "http.response.status_code": [
+      200,
+      201,
+      202,
+      204,
+      206
+     ]
+    },
+    "condition": "folder and (end or more) and not front and ok"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1505.003"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Your own programs in such a folder, for example a script that makes small pictures or a captcha, or an empty index.php: exclude their exact paths",
+    "Websites that answer 200 to every address: a scan then looks like this too"
    ]
   },
   {
@@ -8389,7 +10501,11 @@
       "\\gemini.md",
       "\\GEMINI.MD",
       "\\.cursorrules",
-      "\\.CURSORRULES"
+      "\\.CURSORRULES",
+      "\\.vscode\\tasks.json",
+      "\\.VSCODE\\TASKS.JSON",
+      ".mdc",
+      ".MDC"
      ]
     },
     "img": {
@@ -8465,6 +10581,42 @@
       ".VSCODE/SETUP.MJS",
       ".vscode\\setup.mjs",
       ".VSCODE\\SETUP.MJS",
+      ".claude/execution.js ",
+      ".CLAUDE/EXECUTION.JS ",
+      ".claude\\execution.js ",
+      ".CLAUDE\\EXECUTION.JS ",
+      ".claude/execution.js\"",
+      ".CLAUDE/EXECUTION.JS\"",
+      ".claude\\execution.js\"",
+      ".CLAUDE\\EXECUTION.JS\"",
+      ".claude/execution.js'",
+      ".CLAUDE/EXECUTION.JS'",
+      ".claude\\execution.js'",
+      ".CLAUDE\\EXECUTION.JS'",
+      ".claude/execution.js;",
+      ".CLAUDE/EXECUTION.JS;",
+      ".claude\\execution.js;",
+      ".CLAUDE\\EXECUTION.JS;",
+      ".github/setup.js ",
+      ".GITHUB/SETUP.JS ",
+      ".github\\setup.js ",
+      ".GITHUB\\SETUP.JS ",
+      ".github/setup.js\"",
+      ".GITHUB/SETUP.JS\"",
+      ".github\\setup.js\"",
+      ".GITHUB\\SETUP.JS\"",
+      ".github/setup.js'",
+      ".GITHUB/SETUP.JS'",
+      ".github\\setup.js'",
+      ".GITHUB\\SETUP.JS'",
+      ".github/setup.js;",
+      ".GITHUB/SETUP.JS;",
+      ".github\\setup.js;",
+      ".GITHUB\\SETUP.JS;"
+     ]
+    },
+    "end": {
+     "process.command_line|endswith": [
       ".claude/execution.js",
       ".CLAUDE/EXECUTION.JS",
       ".claude\\execution.js",
@@ -8488,7 +10640,7 @@
       "\\deno.EXE"
      ]
     },
-    "condition": "sel and run"
+    "condition": "(sel or end) and run"
    },
    "mitre": {
     "technique": {
@@ -8646,7 +10798,42 @@
  ],
  "detectors": [
   {
-   "suffix": "-web-network",
+   "suffix": "-web",
+   "index": "wazuh-events-v5-security",
+   "rules": [
+    "Shortened Chrome version in the browser name, as AI models write it",
+    "AI attack framework names itself in the user agent",
+    "Old browser name that Strix and Shannon also use",
+    "Marker string of an AI attack framework in a request",
+    "Search for AI assistant files or model servers",
+    "Attack text in the name of the browser",
+    "Attack text in a web address was not refused",
+    "Decoy account name in a web request",
+    "Decoy key used",
+    "Decoy key in a web address",
+    "Shortened decoy key used",
+    "Request for a decoy path nobody should know",
+    "Decoy record number asked for",
+    "Somebody tried to change or delete a decoy record",
+    "Field too long for the rules: somebody may hide something in it",
+    "Account asked for a record of somebody else",
+    "Account tried to change or delete a record of somebody else",
+    "Browser sends only half of its headers: probably steered by a program",
+    "Remote-controlled browser visits the website",
+    "Remote-controlled browser was refused by the website",
+    "Successful login by a script client",
+    "Successful login by a program that calls itself a browser",
+    "Program read a list of users",
+    "Application broke at a quote mark: probably a hole for database attacks",
+    "Security scanner names itself",
+    "Attack payload sent by a scripting client",
+    "Script client read files that are usually not public",
+    "Scripting client sent a state-changing request",
+    "Program file in an upload folder gave an answer"
+   ]
+  },
+  {
+   "suffix": "-network",
    "index": "wazuh-events-v5-security",
    "rules": [
     "DNS lookup of an AI attack framework's own service",
@@ -8670,34 +10857,7 @@
     "Suricata reported a weak sign that proves nothing alone",
     "Administrator key or administrator login used from outside",
     "Web firewall refused a request",
-    "Web firewall refused a file or XML text that attacks the server",
-    "Shortened Chrome version in the browser name, as AI models write it",
-    "AI attack framework names itself in the user agent",
-    "Old browser name that Strix and Shannon also use",
-    "Marker string of an AI attack framework in a request",
-    "Search for AI assistant files or model servers",
-    "Attack text in a web address was not refused",
-    "Decoy account name in a web request",
-    "Decoy key used",
-    "Decoy key in a web address",
-    "Shortened decoy key used",
-    "Request for a decoy path nobody should know",
-    "Decoy record number asked for",
-    "Somebody tried to change or delete a decoy record",
-    "Field too long for the rules: somebody may hide something in it",
-    "Account asked for a record of somebody else",
-    "Account tried to change or delete a record of somebody else",
-    "Browser sends only half of its headers: probably steered by a program",
-    "Remote-controlled browser visits the website",
-    "Remote-controlled browser was refused by the website",
-    "Successful login by a script client",
-    "Successful login by a program that calls itself a browser",
-    "Program read a list of users",
-    "Application broke at a quote mark: probably a hole for database attacks",
-    "Security scanner names itself",
-    "Attack payload sent by a scripting client",
-    "Script client read files that are usually not public",
-    "Scripting client sent a state-changing request"
+    "Web firewall refused a file or XML text that attacks the server"
    ]
   },
   {
@@ -8713,6 +10873,7 @@
     "Log of logins or of the protection deleted, emptied or opened",
     "Settings of a protection were changed",
     "Program started by a service read the environment, where the keys are",
+    "Login key for SSH added to an account",
     "New script in a web folder",
     "Program of an SSH login connects to the application port",
     "AI agent program started on a server",
@@ -8734,11 +10895,13 @@
     "A database service started a shell",
     "Decoy account name in a command line",
     "Firewall rules or address blocks removed by hand",
+    "Program started from memory or under the name of a kernel process",
     "Logging stopped, or protection stopped by a management tool",
     "Program looks for the security monitoring of this server",
     "Offensive security tool started",
     "PentAGI command wrapper",
     "Protection switched off on a Linux server",
+    "Command searches the disk for keys and passwords",
     "A web or AI service started a shell or a network tool",
     "Shell without a terminal opened over SSH",
     "Script sent over SSH through standard input",
@@ -8747,6 +10910,30 @@
     "Session guard would lock an account, made an exception, or is blind",
     "Watchdog: a block was missing on a server",
     "Watchdog: a block system on a server needs a person"
+   ]
+  },
+  {
+   "suffix": "-cloud",
+   "index": "wazuh-events-v5-security",
+   "rules": [
+    "AWS key tried the administrator role of the whole organisation",
+    "Cloud key tests access to AI models",
+    "AWS key copied a disk or a database",
+    "AWS key asked for the rights of all accounts",
+    "AWS key made a new way in",
+    "AWS key opened data or network to the outside",
+    "AWS key ran a command on a server",
+    "Root account of AWS used",
+    "Logging or threat detection in AWS switched off",
+    "Azure application listed the keys of storage, websites or AI services",
+    "Azure application ran a command on a virtual machine",
+    "Azure key vault read by a script program",
+    "Logging in Azure switched off",
+    "Account of a Kubernetes application asked for the list of its rights",
+    "Account of a Kubernetes application gave out rights",
+    "Account of a Kubernetes application started a command in a container",
+    "Account of a Kubernetes application made a login token for another account",
+    "Kubernetes container with power over the server started"
    ]
   },
   {

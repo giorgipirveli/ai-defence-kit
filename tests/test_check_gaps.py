@@ -186,10 +186,10 @@ def judged_tests():
     code, out = run2(Store(rows, gone=lambda x, n, _: n == title, change=newer)); after = sum(x["wazuh.rule.title"] == title and x["ms"] / 1000 >= A + 3300 + 180 for x in full.found); check(code == 1 and missing(out)[1] == after > 0 and "no fault" in out, f"  still missing after its date: end 1, {after} findings", out)
     # detectors
     def off(s): s.dets[0]["enabled"] = False
-    code, out = run2(Store(rows, gone=lambda x, *_: x > A + 5000, change=off)); check(code == 1 and "web-network is switched off" in out and all_ok not in out, "a detector is switched off, and events came since then: end 1", out)
+    code, out = run2(Store(rows, gone=lambda x, *_: x > A + 5000, change=off)); check(code == 1 and "agents-web is switched off" in out and all_ok not in out, "a detector is switched off, and events came since then: end 1", out)
     quiet = [x for x in rows if x[2].get("source.ip") == "198.51.100.9" and "/page" in str(x[2].get("url.path"))]; code, out = run2(Store(quiet, change=off)); check(code == 2 and "switched off" in out and "fits one of our rules" not in out, "  no event fits a rule: end 2, never \"all is well\"", out)
     def away(s): del s.dets[1]
-    code, out = run2(Store(rows, change=away)); check(code == 2 and "agents-server is not there" in out and all_ok not in out, "a detector was deleted: end 2, with its name", out)
+    code, out = run2(Store(rows, change=away)); check(code == 2 and "agents-network is not there" in out and all_ok not in out, "a detector was deleted: end 2, with its name", out)
     def late(s): s.dets[0]["enabled_time"] = (A + 4000) * 1000
     code, out = run2(Store(rows, gone=lambda x, n, _: x < A + 4000 and n in BUNDLE["detectors"][0]["rules"], change=late)); check(code == 2 and "works since then" in out and "oldest finding" not in out and all_ok not in out, "a detector that was switched off and is on again: end 2, with the time", out)
     def none(s): s.dets[:] = s.dets[-1:]

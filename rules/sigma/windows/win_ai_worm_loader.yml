@@ -26,6 +26,24 @@ detection:
     - .claude\setup.mjs
     - .vscode/setup.mjs
     - .vscode\setup.mjs
+    - '.claude/execution.js '
+    - '.claude\execution.js '
+    - .claude/execution.js"
+    - .claude\execution.js"
+    - .claude/execution.js'
+    - .claude\execution.js'
+    - .claude/execution.js;
+    - .claude\execution.js;
+    - '.github/setup.js '
+    - '.github\setup.js '
+    - .github/setup.js"
+    - .github\setup.js"
+    - .github/setup.js'
+    - .github\setup.js'
+    - .github/setup.js;
+    - .github\setup.js;
+  end:
+    CommandLine|endswith:
     - .claude/execution.js
     - .claude\execution.js
     - .github/setup.js
@@ -35,7 +53,7 @@ detection:
     - \node.exe
     - \bun.exe
     - \deno.exe
-  condition: sel and run
+  condition: (sel or end) and run
 falsepositives:
 - A project with its own script of the same name
 level: high

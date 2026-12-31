@@ -1,9 +1,9 @@
 title: Security scanner names itself
 id: 70f1842b-f81d-5732-83d8-533bfbe04e83
 status: test
-description: 'sqlmap, ffuf, gobuster, feroxbuster, WPScan, Nmap or an old Nuclei with its default name, or a program
-  with exploit, attack, pentest, scanner or fuzz in its name. The AI tools use these programs, and an AI agent gives
-  such names to its own scripts.
+description: 'sqlmap, ffuf, gobuster, feroxbuster, WPScan, Nmap or an old Nuclei with its default name, a research
+  tool such as ARIA-X or Clearwing, or a program with exploit, attack, pentest, scanner or fuzz in its name. The
+  AI tools use these programs, and an AI agent gives such names to its own scripts.
 
   Evidence: default names in the public source of each program. An AI agent in our lab called its script auth-exploit/1.0.
   Measured in 13.7 million requests of 13 public collections: exploit, attack, pentest and fuzz stand in 61 requests
@@ -25,8 +25,12 @@ detection:
     - feroxbuster/
     - Fuzz Faster U Fool v
     - WPScan v
+    - ARIA-X/0.
   inside:
     cs-user-agent|contains:
+    - Clearwing/
+    - LocalScraper/1.0
+    - Bug-Bounty-Research
     - Nmap Scripting Engine
     - Nuclei - Open-source project
     - exploit

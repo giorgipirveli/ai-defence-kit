@@ -36,15 +36,15 @@ Every rule stands in one place, `tools/build_sigma.py`, and becomes a file in th
 
 | Program | Makes |
 |---|---|
-| `tools/build_sigma.py` | 104 Sigma rules |
-| `tools/build_wazuh5.py` | 98 rules, 12 decoders and the counting monitors for Wazuh 5 |
-| `tools/build_splunk.py` | 110 searches as a Splunk app |
+| `tools/build_sigma.py` | 126 Sigma rules |
+| `tools/build_wazuh5.py` | 121 rules, 15 decoders and the counting monitors for Wazuh 5 |
+| `tools/build_splunk.py` | 138 searches as a Splunk app |
 
 So a repair reaches all products at the same time. The builders also refuse what a product accepts but never runs, see step 6.
 
 ## 4. Put the evidence into the rule
 
-All 104 rules hold these four things, and you can read them before you switch a rule on:
+All 126 rules hold these four things, and you can read them before you switch a rule on:
 
 - **What it sees,** and what it does not prove.
 - **Evidence:** the source or the recording, and how often the rule matched there, in attacks and in ordinary data.
@@ -83,15 +83,18 @@ A rule that is right on paper can be silent in the product. So every Wazuh rule,
 
 | Product | Result |
 |---|---|
-| Wazuh 5.0.0, running server | 98 of 98 rules. 1,167 events, 918 of 918 expected findings, none too many |
-| Engine of Wazuh 5.0.0 | 1,891 cases and 356 raw log lines right. The decoders ran in the engine, the rules were calculated |
-| Splunk 10.9 | 110 of 110 searches, 3,388 events. 108 of them also with Splunk's own schedule |
-| Suricata 7 and 8 | 28 of 28 signatures with live traffic, none of about 2,515 ordinary requests |
+| Wazuh 5.0.0, running server | 121 of 121 rules. 1,310 events, 999 of 999 expected findings, none too many |
+| Engine of Wazuh 5.0.0 | 2,121 cases and 366 raw log lines right. The decoders ran in the engine, the rules were calculated |
+| Splunk 10.9 | 138 of 138 searches, 3,910 events. 136 of them also with Splunk's own schedule |
+| Suricata 7 and 8 | All 31 signatures that alert, with live traffic, none of about 2,515 ordinary requests |
 | Falco 0.45.2, ModSecurity 3 with the OWASP rules | Harmless copies of each step, see `results.md` |
 | Windows 11 and Windows Server 2022 | 14 of 14 cases raised the right alert, 11 of 11 near misses stayed silent, on each system |
 
 **What the real products made us strengthen:**
 
+- In Wazuh the name of a web visitor's program and of a caller in the cloud stand in the same field. So the rule for the Azure key vault now also asks for the log it came from.
+- Falco writes the true name of a hidden program into the command line, and the false one into another field. The rule now reads both. The same for a key file that is moved to its place.
+- In Kubernetes an attacker chooses the names of labels, and Wazuh reads them as names of fields. So the log is now known by the beginning of its line, which nobody can choose.
 - Two rules needed a shorter query in Wazuh: the long form was accepted but matched 0 of 88 expected findings. Now the builder and the installer measure every rule, and a test asks a running server about each one.
 - One sign for Python code did not match in Wazuh, because `<` has a special meaning in its patterns. Now the builder refuses such a pattern.
 - Three Splunk searches did not see a command shorter than 60 characters, until we corrected them.

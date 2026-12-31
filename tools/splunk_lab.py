@@ -6,7 +6,9 @@ import atexit, base64, json, os, re, secrets, shutil, ssl, subprocess, sys, temp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from falco_lost import FALCO_DROP, LOST
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); APP = "TA-ai-attack-agents"; LAB = "/opt/splunk/lab"; LONGLAB = "/opt/splunk/lab-long"  # LAB/<name of the server>/<log file>. The second folder goes into the index ai_long, which our searches do not read by themselves
 WEB = 'FIELDALIAS-cim = src_ip AS src method AS http_method ua AS http_user_agent uri AS uri_path args AS uri_query content_type AS http_content_type\nEVAL-dest = mvindex(host,0)'
-FAL = 'FIELDALIAS-cim = "output_fields.user.name" AS user "output_fields.proc.cmdline" AS process "output_fields.proc.exepath" AS process_path "output_fields.proc.pexepath" AS parent_process_path "output_fields.proc.pcmdline" AS parent_process "output_fields.container.name" AS container "output_fields.fd.name" AS file_path\nEVAL-dest = host'
+# A file that was moved has no fd.name. Its new name stands in one of two other fields, and Splunk writes an empty field of Falco as the text "null"
+FILE = """coalesce(nullif('output_fields.fd.name',"null"), if(match('output_fields.evt.arg.newpath',"^/"),'output_fields.evt.arg.newpath',null()), nullif('output_fields.fs.path.target',"null"))"""
+FAL = 'FIELDALIAS-cim = "output_fields.user.name" AS user "output_fields.proc.cmdline" AS process "output_fields.proc.exepath" AS process_path "output_fields.proc.pexepath" AS parent_process_path "output_fields.proc.pcmdline" AS parent_process "output_fields.container.name" AS container \nEVAL-dest = host\nEVAL-file_path = ' + FILE
 ISO = "%Y-%m-%dT%H:%M:%S"
 # log file -> (what stands before the time, the time, fields read by Splunk itself, more lines for props.conf, {macro: search for the events that get its tags})
 PROPS = {"nginx.json": (r'^\{"time": ?"', ISO + "%:z", "json", WEB, {"ai_web": ""}), "waf.json": (r'^\{"time": ?"', ISO + "%:z", "json", WEB, {"ai_web": ""}),
@@ -15,9 +17,10 @@ PROPS = {"nginx.json": (r'^\{"time": ?"', ISO + "%:z", "json", WEB, {"ai_web": "
  "guard.json": (r'^\{"time": ?"', ISO + ".%3N%:z", "json", "", {}), "error.log": ("^", "%Y/%m/%d %H:%M:%S", "auto", "", {}), "fail2ban.log": ("^", "%Y-%m-%d %H:%M:%S,%3N", "auto", "", {}),
  "keeper.log": ("^", ISO + "Z", "none", "", {}), "journal.log": ("^", ISO + "%:z", "none", "", {}), "journal-old.log": ("^", "%b %d %H:%M:%S", "none", "", {}), "audit.log": (r"msg=audit\(", "%s.%3N", "auto", "", {}),
  "kern.log": ("^", "%b %d %H:%M:%S", "auto", "FIELDALIAS-cim = SRC AS src DST AS dest DPT AS dest_port", {"ai_firewall": ""}), "kern-iso.log": ("^", ISO + ".%6N%:z", "auto", "FIELDALIAS-cim = SRC AS src DST AS dest DPT AS dest_port", {"ai_firewall": ""}),
+ "cloudtrail.json": (r'"eventTime": ?"', ISO + "Z", "json", "", {}), "kube.json": (r'"requestReceivedTimestamp": ?"', ISO + ".%6NZ", "json", "", {}), "azure.json": (r'^\{"time": ?"', ISO + ".%7NZ", "json", "", {}),
  "auth.log": ("^", "%b %d %H:%M:%S", "none", r"EXTRACT-login = ssh2?d(?:-session)?\[\d+\]: (?:Accepted|Failed) \S+ for (?:invalid user )?(?<user>\S+) from (?<src>\S+) port" + "\nEVAL-dest = host\nEVAL-app = \"sshd\"\nEVAL-action = if(match(_raw,\": Accepted \"),\"success\",\"failure\")", {"ai_auth": '("Accepted" OR "Failed")'})}
 TAGS = {"ai_web": "web", "ai_process": "process report", "ai_file": "endpoint filesystem", "ai_dns": "network resolution dns", "ai_ids": "ids attack", "ai_firewall": "network communicate", "ai_auth": "authentication"}
-CLOUD = {"ai_azure": "azure:monitor:aad", "ai_aws": "aws:cloudtrail"}  # source types that the macros name
+CLOUD = {"ai_azure": "azure:monitor:aad"}; TYPES = {"cloudtrail.json": "aws:cloudtrail", "kube.json": "kube:apiserver-audit", "azure.json": "azure:monitor:activity"}  # source types that the macros name
 LONG = "[spath]\nextraction_cutoff = 100000\n[kv]\nmaxchars = 100000\n"  # limits.conf of docs/install-splunk.md
 EXTRA = "splunk_secure_gateway splunk_assist splunk_rapid_diag splunk_instrumentation splunk_archiver splunk_metrics_workspace splunk_monitoring_console python_upgrade_readiness_app splunk-dashboard-studio splunk_gdi SplunkDeploymentServerConfig"
 def confs(truncate=100000):
@@ -29,7 +32,7 @@ def confs(truncate=100000):
         p.append(f"[source::{LAB}*/.../{name}]\nsourcetype = {st}\n{binary}\n[{st}]\nKV_MODE = {mode}\nSHOULD_LINEMERGE = false\nLINE_BREAKER = ([\\r\\n]+)\nTIME_PREFIX = {prefix}\nTIME_FORMAT = {form}\nMAX_TIMESTAMP_LOOKAHEAD = 40\nTZ = UTC\nMAX_DAYS_AGO = 3650\n" + (f"TRUNCATE = {cut}\n{binary}" if cut is not None else "") + more + "\n")
         for m, q in tags.items():
             w = re.sub(r"\W", "_", f"lab_{name}_{m}"); e.append(f'[{w}]\nsearch = sourcetype="{st}" {q}\n'); t.append(f"[eventtype={w}]\n" + "".join(f"{x} = enabled\n" for x in TAGS[m].split()))
-    for name, x in PROPS.items(): add(name, *x, truncate)
+    for name, x in PROPS.items(): add(name, *x, truncate, TYPES.get(name))
     for m in [*TAGS, *CLOUD]: add(f"fields-{m}.json", '"time": ?', "%s.%3N", "json", "", {m: ""} if m in TAGS else {}, truncate, CLOUD.get(m))
     for name in ("waf", "falco"): add(name + "-default.json", *PROPS[name + ".json"], None)  # the same logs without TRUNCATE, for the test of long lines
     add("falco-spath.json", *PROPS["falco.json"][:2], "none", "", {}, truncate); add("small.json", *PROPS["nginx.json"][:3], "", {}, truncate)  # fields only by the command spath, and a line with many small fields
@@ -41,10 +44,20 @@ def read(line):
         try: j = json.loads(line)
         except ValueError: return []
         pick = lambda d, names: {b: d[a] for a, b in names if d.get(a) is not None}
+        def flat(o, p="", out=None):  # cloud logs: {"a": {"b": 1}} is the field a.b, and a list gives all its values to one field
+            out = {} if out is None else out
+            if isinstance(o, dict): [flat(v, f"{p}{k}.", out) for k, v in o.items()]
+            elif isinstance(o, list): [flat(v, p, out) for v in o]
+            elif o is not None: out[p[:-1]] = out[p[:-1]] + [o] if isinstance(out.get(p[:-1]), list) else [out[p[:-1]], o] if p[:-1] in out else o
+            return out
+        for key, m in (("eventName", "ai_aws"), ("objectRef", "ai_kube"), ("operationName", "ai_azure_log")):
+            if key in j: return [(m, flat(j))]
         if j.get("program") == "aisoc-session-guard": return [("ai_guard", {"Signature": f"session-guard {j.get('action')}"})]
         if "output_fields" in j:
             o = j["output_fields"]; e = pick(o, (("proc.cmdline", "CommandLine"), ("proc.pexepath", "ParentImage"), ("proc.pcmdline", "ParentCommandLine"), ("proc.exepath", "Image"), ("fd.name", "TargetFilename"), ("user.name", "User"), ("container.name", "ContainerName")))
             s = {"AISOC shell without a terminal over SSH": "ssh-shell-without-terminal", "AISOC application port used from a login": "app-port-from-login", "AISOC shell started from outside in a listed container": "container-shell-from-outside", "AISOC protected log removed or changed": "log-tampering", "AISOC log removed or changed": "log-cleared", "AISOC protection settings removed or changed": "settings-changed", "AISOC environment of a service read": "service-environment-read", **({FALCO_DROP: "falco-events-lost"} if re.match(LOST, f"lost {o.get('n_drops')} of {o.get('n_evts')}") else {})}.get(j.get("rule"))
+            if "TargetFilename" not in e and j.get("rule") in ("AISOC script written in a web folder", "AISOC login key for SSH written"): e |= {"TargetFilename": o["evt.arg.newpath"] if str(o.get("evt.arg.newpath")).startswith("/") else o.get("fs.path.target")}
+            if "proc.exe" in o: e["CommandLine"] = f"{o['proc.exe']} {e.get('CommandLine', '')}"
             return [("ai_process", e)] * ("CommandLine" in e) + [("ai_file", e)] * ("TargetFilename" in e) + [("ai_falco_login", {**e, "Signature": s})] * bool(s)
         if j.get("event_type") == "alert": return [("ai_ids", {"Signature": j["alert"]["signature"]})]
         if j.get("event_type") == "dns": return [("ai_dns", {"QueryName": q["rrname"]}) for q in j["dns"].get("queries", [j["dns"]]) if "rrname" in q]

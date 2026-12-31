@@ -1,14 +1,15 @@
 title: AI attack framework names itself in the user agent
 id: 5eeadd96-899c-5250-a8d7-6dc6cc278f7e
 status: test
-description: 'A request carries a user agent hard-coded in, or seen in attacks with, ARTEX, AntiFox, PentAGI, HexStrike,
-  CyberStrikeAI, RedAmon or Xalgorix.
+description: 'A request carries a user agent hard-coded in, or seen in attacks with, one of 31 AI attack tools,
+  among them ARTEX, AntiFox, PentAGI, HexStrike, CyberStrikeAI, RedAmon and Xalgorix.
 
   Evidence: ARTEX-Assessment (opt-in) and spa-api-recon were read in ARTEX commit b750e3f, norma/ is the default
   of a library it uses. PentAGI/ goes only to a SearXNG server, not to a target. artex-enrich, (ARTEX), HexStrike,
   CyberStrikeAI and antifox come from Elastic and ThreatDefence. ARTeX and ARTeX-authorized-pentest were seen in
   attacks on AWS (Datadog), artex-auth-pentest comes from the FBI (PSA261205), artx-probe from a public honeypot
-  log (Bear Builds, November 2026). Easy to change; no hits in recorded traffic.'
+  log (Bear Builds, November 2026). The names of the other tools were read in their source code by ThreatDefence
+  (MIT licence). 13.1 million requests of ordinary websites: 0 hits. Easy to change, so a silent rule proves nothing.'
 references:
 - https://github.com/BaaRai/ARTEX/tree/b750e3f
 - https://github.com/vxcontrol/pentagi/tree/bfe9bf1
@@ -25,30 +26,110 @@ logsource:
 detection:
   starts:
     cs-user-agent|startswith:
-    - artex-
-    - ARTEX-
+    - artex-readonly
+    - artex-pentest
+    - artex-audit
+    - artex-verify
+    - artex-spawn
+    - artex-enrich
+    - artex-worker
+    - artex-canary
+    - artex-i21861
+    - artex-agent
+    - artex-judge
+    - artex-auth
+    - artex-recon
+    - artex-assessment
+    - artex-probe
+    - ArtEx/1.0
     - norma/0.
     - PentAGI/
     - HexStrike-
     - antifox-
+    - scopeweaver
     - Mozilla/5.0 ARTeX
     - Mozilla/5.0 ARTEX
     - Mozilla/5.0 artex
+    - agentic-bug-hunter/
+    - AutoPT/
+    - blitzstrike/
+    - clearwing-asm/
+    - CLPZ-
+    - clpz-
+    - Cybermes-
+    - Guardian-CLI/
+    - Mitsu/0.1 (terminal
+    - NeuroSploit/
+    - numasec-
+    - NyxStrike/
+    - pensar-apex
+    - pentest-ai/
+    - PentestCopilot/
+    - pentest-harness/
+    - pentestcode
+    - pentestswarm-
+    - ptai-api-discovery/
+    - RAPTOR Security Scanner
+    - Vigilo-Greybox/
+    - Vigilo-Preflight/
   inside:
     cs-user-agent|contains:
     - (spa-api-recon
     - CyberStrikeAI
     - (ARTEX)
-    - artex-verify
-    - artex-recon
+    - (artex-readonly
+    - (artex-pentest
+    - (artex-audit
+    - (artex-verify
+    - (artex-spawn
+    - (artex-enrich
+    - (artex-worker
+    - (artex-canary
+    - (artex-i21861
+    - (artex-agent
+    - (artex-judge
+    - (artex-auth
+    - (artex-recon
+    - (artex-assessment
+    - (artex-probe
+    - ' artex-readonly'
+    - ' artex-pentest'
+    - ' artex-audit'
+    - ' artex-verify'
+    - ' artex-spawn'
+    - ' artex-enrich'
+    - ' artex-worker'
+    - ' artex-canary'
+    - ' artex-i21861'
+    - ' artex-agent'
+    - ' artex-judge'
+    - ' artex-auth'
+    - ' artex-recon'
+    - ' artex-assessment'
+    - ' artex-probe'
     - ArtExVerify
-    - ArtEx/1.0
-    - ARTeX-authorized
-    - artex-auth
+    - ' ArtEx/1.0'
     - artx-probe
     - RedAmon
     - xalgorix
     - HexStrike-
+    - BlitzStrike/
+    - (recon-agent)
+    - clpzbug/clpzcode
+    - chainreactors/cyber-harness
+    - chainreactors/aiscan
+    - ' Cybermes/'
+    - Decepticon/
+    - NeuroSploit-WebShell
+    - pentesterflow/
+    - PensarBot/
+    - waf-response-analyzer/
+    - (blitzstrike
+    - LAzyOwnRedTeam
+    - HackerX WebRequestFramework
+    - ReconProbe/1.0
+    - Security-HTTP-Framework/
+    - Security-BrowserAgent/
   condition: starts or inside
 falsepositives:
 - An authorised penetration test

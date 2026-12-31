@@ -1,0 +1,61 @@
+title: AWS key made a new way in
+id: 8ce48521-36f9-504b-b6b4-8f784c5f2bed
+status: test
+description: 'A key made a new user, key, password or role, or gave more rights, or tried to. Look at the field
+  errorCode. With this an attacker stays in your account after you block the first key.
+
+  Evidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a
+  label on each line: 6 lines of the attacker, all refused, 0 of all others.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.persistence
+- attack.t1098
+- attack.t1136.003
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  what:
+    eventSource:
+    - iam.amazonaws.com
+    - sts.amazonaws.com
+    - ec2.amazonaws.com
+    eventName:
+    - CreateAccessKey
+    - CreateUser
+    - CreateLoginProfile
+    - UpdateLoginProfile
+    - AttachUserPolicy
+    - PutUserPolicy
+    - AttachRolePolicy
+    - PutRolePolicy
+    - AttachGroupPolicy
+    - PutGroupPolicy
+    - CreateRole
+    - UpdateAssumeRolePolicy
+    - AddUserToGroup
+    - CreatePolicyVersion
+    - SetDefaultPolicyVersion
+    - UpdateAccessKey
+    - CreateServiceSpecificCredential
+    - UploadSSHPublicKey
+    - DeactivateMFADevice
+    - CreateOpenIDConnectProvider
+    - CreateSAMLProvider
+    - UpdateSAMLProvider
+    - AssociateIamInstanceProfile
+    - ReplaceIamInstanceProfileAssociation
+    - AddRoleToInstanceProfile
+    - GetFederationToken
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: what and (user or server)
+falsepositives:
+- 'Terraform or another tool that builds your cloud with a key: give it a role instead, or exclude its key'
+- A user of AWS itself (IAM) who works in the console after a login with a password
+level: high

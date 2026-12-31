@@ -48,7 +48,7 @@ case("query text: not (a or b)", "the same", lambda: same({"sel": {"process.comm
 case("query text: numbers, whole texts, all of a list", "the same", lambda: same({"a": {"http.response.status_code": [400, 401]}, "b": {"rule.name": ["session-guard locked"]}, "c": {"process.command_line|contains|all": ['trap "" HUP', "exec"]}, "condition": "(a and b) or c"},
      r"""(((http.response.status_code: 400) OR (http.response.status_code: 401)) AND (rule.name: "session\-guard_ws_locked")) OR ((process.command_line: *trap\ \"\"\ HUP*) AND (process.command_line: *exec*))"""))
 case("every comparison gets the index and the id", "46", lambda: sys.exit(str(len(bw.query_text({"s": {"rule.name": "x"}, "condition": "s"}, "_wazuh-events-v5-security_" + "x" * 20)) - len('rule.name: "x"'))))
-case("a folder of rules without a detector", "no detector has these rules", lambda: limit("PARTS", {"-web-network": ("web", "network")}))
+case("a folder of rules without a detector", "no detector has these rules", lambda: limit("PARTS", {"-web": ("web",), "-network": ("network",)}))
 
 # Every text that a file in protect/ writes into a log must be read by a rule, or stand here with a reason
 UNREAD = {
@@ -69,7 +69,8 @@ UNREAD = {
 FALCO = {"AISOC decoy account name used": "proc_decoy_account", "AISOC attack framework process": "proc_artex_exec_wrapper proc_pentagi_exec_wrapper proc_strix_or_shannon", "AISOC offensive tool": "proc_offensive_tool", "AISOC AI tool without approvals or known loader": "proc_ai_cli_approvals_off proc_ai_worm_loader proc_cairn_cyberstrike proc_claude_code_shell",
  "AISOC AI agent or model server": "proc_ai_agent_on_server proc_ai_model_server", "AISOC AI-style shell command": "proc_ai_shell_idiom proc_ai_shell_label proc_ai_shell_comment", "AISOC search for security monitoring": "proc_monitoring_search", "AISOC protection switched off": "proc_protection_stopped proc_logging_reduced proc_firewall_opened", "AISOC script through standard input over SSH": "proc_ssh_stdin_script",
  "AISOC attack framework workspace file": "file_ai_agent_workspace", "AISOC AI assistant files": "file_ai_agent_config_changed file_ai_agent_on_server", "AISOC decoy file opened": "file_decoy_read",
- "AISOC service started a shell or network tool": "proc_database_shell proc_service_shell", "AISOC script written in a web folder": "file_web_script"}
+ "AISOC service started a shell or network tool": "proc_database_shell proc_service_shell", "AISOC script written in a web folder": "file_web_script",
+ "AISOC search for keys and passwords": "proc_secret_search", "AISOC program started from memory or under the name of a kernel process": "proc_hidden_program", "AISOC login key for SSH written": "file_ssh_key_added"}
 import ast, glob, re; from sigma_eval import Rule
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; src = open(H + "tests/test_wazuh5.py").read(); ns = {}; exec(src[src.index("CH = "):src.index("def raw(e)")], ns)
 files = {p[len(H):]: open(p, errors="replace").read() for p in sorted(glob.glob(H + "protect/**/*", recursive=True)) if p.endswith((".nft", ".conf", ".yaml", ".rules", ".py")) and "/test_" not in p}

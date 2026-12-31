@@ -1,14 +1,15 @@
 title: Cloud key tests access to AI models
-id: bfb1f43e-8e37-5754-b0d9-34cf0235860c
-status: experimental
+id: c5d63515-5baa-5d1f-b264-e939069ef6b2
+status: test
 description: 'Thieves of cloud keys test whether the key can run AI models at your cost.
 
   Evidence: Sysdig on LLMjacking. The thieves also read the logging settings (GetModelInvocationLoggingConfiguration),
-  but audit tools do that at every scan, so it is not in the rule.'
+  but audit tools do that at every scan, so it is not in the rule. Only calls with a key count, so a mistake in
+  your own serverless program raises no alert.'
 references:
 - https://sysdig.com/blog/llmjacking-evolved-attackers-are-using-stolen-ai-compute-to-build-offensive-agentic-tools/
 author: AI agent defence kit
-date: '2026-12-24'
+date: '2026-12-29'
 tags:
 - attack.discovery
 - attack.t1580
@@ -25,7 +26,11 @@ detection:
     - Converse
     - ConverseStream
     errorCode: ValidationException
-  condition: src and test
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: src and test and (user or server)
 falsepositives:
 - Developers whose test call has a mistake
 level: medium

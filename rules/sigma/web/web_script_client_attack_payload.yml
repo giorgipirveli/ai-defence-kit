@@ -69,6 +69,38 @@ detection:
     - '%27+or+'
     - ''' or ''1''=''1'
     - '%27%20or%20'
+    - ..%252f
+    - ..%255c
+    - ..%5c
+    - '%252e%252e'
+    - '%2e%2e%2f'
+    - '%2e%2e/'
+    - '%u005c'
+    - windows/win.ini
+    - windows%2fwin.ini
+    - windows%5cwin.ini
+    - latest/meta-data/
+    - latest%2fmeta-data%2f
+    - metadata.google.internal
+    - computemetadata/v1
+    - //100.100.100.200
+    - '%2f%2f100.100.100.200'
+    - =file://
+    - =file%3a%2f%2f
+    - =php://
+    - =php%3a%2f%2f
+    - =gopher://
+    - =gopher%3a%2f%2f
+    - eyJhbGciOiJub25l
+    - eyJhbGciOiJOb25l
+    - eyJhbGciOiJOT05F
+    - eyJ0eXAiOiJKV1QiLCJhbGciOiJub25l
+    - ${7*7}
+    - '%24%7b7*7'
+    - '%24%7b7%2a7'
+    - '${jndi:'
+    - $%7bjndi
+    - '%24%7bjndi'
   pay:
     cs-uri-query|contains:
     - ../..
@@ -99,6 +131,38 @@ detection:
     - '%27+or+'
     - ''' or ''1''=''1'
     - '%27%20or%20'
+    - ..%252f
+    - ..%255c
+    - ..%5c
+    - '%252e%252e'
+    - '%2e%2e%2f'
+    - '%2e%2e/'
+    - '%u005c'
+    - windows/win.ini
+    - windows%2fwin.ini
+    - windows%5cwin.ini
+    - latest/meta-data/
+    - latest%2fmeta-data%2f
+    - metadata.google.internal
+    - computemetadata/v1
+    - //100.100.100.200
+    - '%2f%2f100.100.100.200'
+    - =file://
+    - =file%3a%2f%2f
+    - =php://
+    - =php%3a%2f%2f
+    - =gopher://
+    - =gopher%3a%2f%2f
+    - eyJhbGciOiJub25l
+    - eyJhbGciOiJOb25l
+    - eyJhbGciOiJOT05F
+    - eyJ0eXAiOiJKV1QiLCJhbGciOiJub25l
+    - ${7*7}
+    - '%24%7b7*7'
+    - '%24%7b7%2a7'
+    - '${jndi:'
+    - $%7bjndi
+    - '%24%7bjndi'
   condition: (cli or aio or node or headless) and (codep or codeq or payp or pay)
 falsepositives:
 - Vulnerability scanners you run yourself

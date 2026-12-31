@@ -1,0 +1,42 @@
+title: Azure application listed the keys of storage, websites or AI services
+id: 1d3edf06-df9f-538c-a51b-8de10b4aad66
+status: experimental
+description: 'The login of an application asked for the master keys of a storage account, a website or an AI service.
+  With such a key an attacker needs no login any more.
+
+  Evidence: Idea from ThreatDefence (MIT licence), after a real break-in with a stolen application login. The activity
+  log of that time is not published, so this rule is checked with written lines only.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.credential-access
+- attack.t1552
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  what:
+    operationName:
+    - MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION
+    - MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION
+    - MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION
+    - MICROSOFT.WEB/SITES/PUBLISHXML/ACTION
+    - MICROSOFT.WEB/SITES/CONFIG/LIST/ACTION
+    - MICROSOFT.WEB/SITES/SLOTS/PUBLISHXML/ACTION
+    - MICROSOFT.WEB/SITES/SLOTS/CONFIG/LIST/ACTION
+    - MICROSOFT.COGNITIVESERVICES/ACCOUNTS/LISTKEYS/ACTION
+  app:
+    identity.claims.idtyp: app
+  start:
+    resultType:
+    - Start
+    - Started
+    - Accept
+    - Accepted
+  condition: what and app and not start
+falsepositives:
+- 'Terraform and deployment programs read these keys often: exclude their applications before you switch this rule
+  on'
+level: medium

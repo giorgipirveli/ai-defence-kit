@@ -9,9 +9,9 @@ class NoLine(Exception): pass
 src = open(H + "/tests/test_wazuh5.py").read(); ns = {"json": json}; exec("from build_wazuh5 import HEADS\n" + src[src.index("CH = "):src.index("text = lambda")], ns)
 b = open(H + "/tools/build_splunk.py").read(); g = {}; exec(b[b.index("MAP = {"):b.index("esc = lambda")], g); MAP, MAC = g["MAP"], g["MAC"]
 rules = {p.split("/")[-1][:-4]: (Rule(p), yaml.safe_load(open(p))) for p in glob.glob(H + "/rules/sigma/*/*.yml") if "/macos/" not in p}; title = {r[1]["title"]: n for n, r in rules.items()}
-def kind(n): log = rules[n][1]["logsource"]; return MAC[log["product"] if log.get("product") in MAC else log["category"]]
+def kind(n): log = rules[n][1]["logsource"]; return "ai_azure_log" if log.get("service") in ("keyvault", "activitylogs") else MAC[log["product"] if log.get("product") in MAC else log["category"]]
 mc = configparser.RawConfigParser(strict=True, delimiters=("=",)); mc.optionxform = str; mc.read(f"{H}/rules/splunk/{APP}/default/macros.conf"); sv = configparser.RawConfigParser(strict=True, delimiters=("=",)); sv.optionxform = str; sv.read(f"{H}/rules/splunk/{APP}/default/savedsearches.conf")
-RAW = {m for m in mc.sections() if re.search(r"rex field=_raw|\| spath", mc[m]["definition"])}  # these macros read the text of the line, so an event with ready field names would not test them
+CLOUDLOG = {"ai_aws", "ai_kube", "ai_azure_log"}; RAW = CLOUDLOG | {m for m in mc.sections() if re.search(r"rex field=_raw|\| spath", mc[m]["definition"])}  # these macros read the text of the line, so an event with ready field names would not test them
 SURI = set(re.findall(r'msg:"([^"]+)"', "".join(open(p).read() for p in glob.glob(H + "/rules/suricata/*.rules"))))
 OLD = tuple(rules["ids_ai_weak_signature"][1]["detection"]["weak"]["Signature|startswith"][1:])  # names from older versions of our Suricata rules, which the Sigma rule still knows
 def raw(macro, e):
@@ -19,12 +19,12 @@ def raw(macro, e):
     s = e.get("Signature")
     if s is not None and "log" not in e and not any(s in ns[k] for k in ("LINE", "NFT", "FALCO")) and not (s in SURI or s.startswith(OLD) if macro == "ai_ids" and s.startswith("AISOC ") else s.startswith("ET ")):
         raise NoLine(f'The signature "{s}" (macro {macro}) has no real log line, so the searches of this macro cannot be tested. ' + ("There is no Suricata rule with this name in rules/suricata." if macro == "ai_ids" else "Add the line that the program really writes to tests/test_wazuh5.py: LINE, NFT or FALCO, or the field \"log\" for the log of the web firewall."))
-    if macro in ("ai_auth", "ai_azure", "ai_aws"): return None
+    if macro in ("ai_auth", "ai_azure"): return None
     r = ns["raw"](e)
     if isinstance(r, dict) and "output_fields" in r: r = {"hostname": "web1", "output": "", **r, "source": "syscall", "tags": [], "time": "2026-01-14T10:00:28.123456789Z"}  # Falco writes the time at the end
     if isinstance(r, dict) and "event_type" in r: r = {"timestamp": "2026-01-14T10:00:04.123456+0000", **r}
     return r if isinstance(r, str) else json.dumps(r, separators=(",", ":"))
-STAMP = [(r'^\{"time": ?"()[^"]+', "%Y-%m-%dT%H:%M:%S+00:00", None), (r"^()\d{4}/\d\d/\d\d [\d:]{8}", "%Y/%m/%d %H:%M:%S", "error.log"), (r"^()\d{4}-\d\d-\d\d [\d:]{8}(?=,\d{3} fail2ban)", "%Y-%m-%d %H:%M:%S", "fail2ban.log"), (r"^()\d{4}-\d\d-\d\dT[\d:]{8}Z(?= ai-block-keeper)", "%Y-%m-%dT%H:%M:%SZ", "keeper.log"),
+STAMP = [(r'"eventTime":"()[^"]+', "%Y-%m-%dT%H:%M:%SZ", "cloudtrail.json"), (r'"requestReceivedTimestamp":"()[^"]+', "%Y-%m-%dT%H:%M:%S.000000Z", "kube.json"), (r'^\{"time":"()[^"]+(?=","category")', "%Y-%m-%dT%H:%M:%S.0000000Z", "azure.json"), (r'^\{"time": ?"()[^"]+', "%Y-%m-%dT%H:%M:%S+00:00", None), (r"^()\d{4}/\d\d/\d\d [\d:]{8}", "%Y/%m/%d %H:%M:%S", "error.log"), (r"^()\d{4}-\d\d-\d\d [\d:]{8}(?=,\d{3} fail2ban)", "%Y-%m-%d %H:%M:%S", "fail2ban.log"), (r"^()\d{4}-\d\d-\d\dT[\d:]{8}Z(?= ai-block-keeper)", "%Y-%m-%dT%H:%M:%SZ", "keeper.log"),
  (r"^()\d{4}-\d\d-\d\dT[\d:]{8}\.\d{6}[+-]\d\d:\d\d(?= \S+ kernel: )", "%Y-%m-%dT%H:%M:%S.000000+00:00", "kern-iso.log"), (r"^()\d{4}-\d\d-\d\dT[\d:.]+[+-]\d\d:\d\d(?= )", "%Y-%m-%dT%H:%M:%S+00:00", "journal.log"), (r"^()[A-Z][a-z]{2} [ \d]\d [\d:]{8}(?= \S+ kernel: )", "%b %d %H:%M:%S", "kern.log"), (r"^()[A-Z][a-z]{2} [ \d]\d [\d:]{8}", "%b %d %H:%M:%S", "journal-old.log"),
  (r"msg=audit\(()\d+", "%s", "audit.log"), (r'"time":"()[^"]+(?="\}$)', "%Y-%m-%dT%H:%M:%S.000000000Z", "falco.json"), (r'^\{"timestamp":"()[^"]+', "%Y-%m-%dT%H:%M:%S.000000+0000", "eve.json")]
 def stamp(line, when=None):
@@ -37,14 +37,13 @@ def stamp(line, when=None):
 ADDR = {}; EV = []  # address -> name of the case; events: name, seconds ago, log file, text or fields, {(macro, event for the evaluator)}
 def address(name): return next((a for a, n in ADDR.items() if n == name), None) or (lambda a: ADDR.__setitem__(a, name) or a)(f"2001:db8::{len(ADDR) + 256:x}")
 def put_line(name, ago, line, edit=None):
-    line = line.replace("203.0.113.7", address(name)).replace(" web1 ", f" {name} ").replace(" web1.corp.example ", f" {name} "); line = line.replace(*edit) if edit else line; f = stamp(line)[0]
+    line = line.replace("CASE-NAME", name).replace("203.0.113.7", address(name)).replace(" web1 ", f" {name} ").replace(" web1.corp.example ", f" {name} "); line = line.replace(*edit) if edit else line; f = stamp(line)[0]
     EV.append((name, ago, f, line, read(line)))
 def put_fields(name, ago, macro, e):
     f = {MAP.get(k, k): v for k, v in e.items()}; f = {"src": name, "dest": name, **({} if "user" in f else {"user": name}), **f}
-    if macro == "ai_azure": f = {"category": "SignInLogs", "properties": {"userPrincipalName": name, "ipAddress": name, "appDisplayName": "x", **{k: v for k, v in f.items() if k.startswith("auth")}}}
-    if macro == "ai_aws": f = {"userIdentity": {"arn": name}, "sourceIPAddress": name, **{k: v for k, v in f.items() if k.startswith(("event", "error"))}}
+    if macro == "ai_azure": f = {"category": "SignInLogs", "properties": {"userPrincipalName": name, "ipAddress": name, "appDisplayName": "x", **{k: v for k, v in f.items() if k.startswith("auth")}, **e.get("more", {})}}; e = {k: v for k, v in e.items() if k != "more"}
     EV.append((name, ago, f"fields-{macro}.json", f, [(macro, e)]))
-def add(name, ago, macro, e, edit=None): put_line(name, ago, raw(macro, e), edit)
+def add(name, ago, macro, e, edit=None): line = raw(macro, e); put_fields(name, ago, macro, e) if line is None else put_line(name, ago, line, edit)
 cases = [(n, e) for n, p in {**ns["C"], **ns["O"]}.items() if not n.startswith("mac_") for e in p] + [(n, e) for n, _, e in ns["X"] + ns["XW"]]
 for i, (n, e) in enumerate(cases):
     m = kind(n); line = raw(m, e)
@@ -88,6 +87,16 @@ L = "Successful login and attack"; banned = {"Signature": "fail2ban-ban ai-waf"}
 for name, login, more, hit in (("login-yes", H_(IN()), [(refused, "ai_waf")] * 5, 1), ("login-json", H_(IN()), [(refusedj, "ai_waf")] * 5, 1), ("login-few", H_(IN()), [(refused, "ai_waf")] * 4, 0), ("login-ban", PERSON, [(banned, "ai_ban")], 1), ("login-sshd", PERSON, [({"Signature": "fail2ban-ban sshd"}, "ai_ban")], 0), ("login-decoy", H_(IN()), [(decoy, "ai_web")], 1), ("login-only", H_(IN()), [], 0), ("ban-only", None, [(banned, "ai_ban")], 0)):
     series(L, name, "ai_web", lambda k: login, 1 if login else 0, 1, bool(hit), 700); [add(name, 600 - 10 * k, m, e) for k, (e, m) in enumerate(more)]
 add("login-late", 2500, "ai_ban", banned); add("login-late", 400, "ai_web", H_(IN()))  # 35 minutes between them
+# ---- cloud: the searches that count
+AW, KU, VA, KEY_, STAFF = (ns[k] for k in ("AW", "KU", "VA", "KEY_", "STAFF")); NO, V_ = {"errorCode": "AccessDenied"}, "/SUBSCRIPTIONS/0/PROVIDERS/MICROSOFT.KEYVAULT/VAULTS/KV-%d"
+CA, CS, CK, CV, CE, CH3 = "AWS key refused", "AWS key read 10+", "Kubernetes account refused", "Azure application read 20+", "failed to sign in to 20+", "3+ kinds of secrets"
+three(CA, "refused", "ai_aws", lambda k: AW(f"List{k}", **NO), 8, 60, False); series(CA, "roles", "ai_aws", lambda k: AW("AssumeRole", errorMessage=f"role/{k}", **NO), 3, 60, True); series(CA, "refused-staff", "ai_aws", lambda k: AW(f"List{k}", STAFF, **NO), 12, 40, False); series(CA, "refused-slow", "ai_aws", lambda k: AW(f"List{k}", **NO), 8, 120, False, 1000)
+three(CS, "secrets", "ai_aws", lambda k: AW("GetSecretValue", requestParameters__secretId=f"db/{k}"), 10, 60, False); series(CS, "startdata", "ai_aws", lambda k: AW("DescribeInstanceAttribute", requestParameters__instanceId=f"i-{k}"), 10, 60, True)
+three(CK, "kinds", "ai_kube", lambda k: KU("list", ("nodes", "clusterroles", "secrets")[k], responseStatus__code=403), 3, 60, False); series(CK, "spaces", "ai_kube", lambda k: KU("get", "secrets", objectRef__namespace=("shop", "default")[k], responseStatus__code=200), 2, 60, True); series(CK, "spaces-one", "ai_kube", lambda k: KU("get", "secrets", responseStatus__code=200), 9, 10, False)
+series(CK, "spaces-known", "ai_kube", lambda k: KU("get", "secrets", who="system:serviceaccount:external-secrets:CASE-NAME", objectRef__namespace=f"n{k}", responseStatus__code=200), 9, 10, False)
+three(CV, "vault", "ai_azure_log", lambda k: {**VA("azsdk-net/4.7"), "properties.requestUri": f"https://kv.vault.azure.net/secrets/s{k}?api-version=7.4"}, 20, 30, False); series(CV, "vaults", "ai_azure_log", lambda k: {**VA("azsdk-net/4.7"), "resultSignature": "Forbidden", "resourceId": V_ % k}, 3, 60, True); series(CV, "vaults-two", "ai_azure_log", lambda k: {**VA("azsdk-net/4.7"), "resultSignature": "Forbidden", "resourceId": V_ % (k % 2)}, 6, 60, False)
+three(CE, "spray", "ai_azure", lambda k: {"more": {"userPrincipalName": f"person{k}@corp.example", "status": {"errorCode": 50126}}}, 20, 30, False); series(CE, "spray-ok", "ai_azure", lambda k: {"more": {"userPrincipalName": f"person{k}@corp.example", "status": {"errorCode": 0}}}, 25, 20, False)
+hunt = ("cat /srv/app/.env", "cat /root/.aws/credentials", "find / -name id_rsa"); three(CH3, "hunt", "ai_process", lambda k: P(hunt[k]), 3, 60, False)
 SEEN[A] |= {"adapts-yes", "adapts-few", "adapts-same"}; SEEN[D_] |= {"login-json"}; SEEN[J_] |= {"login-yes", "login-json"}  # events of one search that another one must find too. Checked with the counters of lab/splunk_real_logs.py
 def length(text): return len(text if isinstance(text, str) else json.dumps(text))
 def span(name): x = sv[name]["dispatch.earliest_time"]; return int(re.match(r"-(\d+)m@m$", x)[1]) * 60
@@ -121,7 +130,7 @@ def check():
     for m in ("ai_waf", "ai_guard", "ai_falco_login"):  # JSON logs: a field can hold two values there, see mvindex in tools/build_splunk.py
         if re.search(r"dest=(host|if\([^|]*host)\b", mc[m]["definition"]): bad.append(f"the macro {m} takes all values of the field host, so one event can become two")
     for i, (sig, _, line) in enumerate(ns["RAW"]):
-        got = [x.get("Signature") for k, x in read(line) if k in RAW]
+        got = [x.get("Signature") for k, x in read(line) if k in RAW - CLOUDLOG]
         if got != ([sig] if sig else []): bad.append(f"raw{i}: the reader finds {got}, the line is {sig}")
     for m in ("ai_waf", "ai_guard", "ai_falco_login", "ai_firewall", "ai_ids"):  # does the stop work?
         try: raw(m, {"Signature": "AISOC a new signature" if m == "ai_ids" else "a-new-signature"}); bad.append(f"a new signature without a log line is not noticed ({m})")

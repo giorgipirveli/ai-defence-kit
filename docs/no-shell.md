@@ -95,7 +95,7 @@ Your changes stay in the `.off` file. If the service does not start, `systemctl 
 - **Reading** every file that the service may read, including its database password.
 - **The database.** It is reachable, because the website needs it. Give the website a database user with few rights, and protect a database that can start programs in the same way.
 - **Network requests from inside the service** to the addresses in `IPAddressAllow`. nginx has no address filter here: use `protect/nftables-egress.nft`.
-- **PHP files in the upload folder**, if nginx gives them to PHP. The alert "New script in a web folder" names such a file. Add this to your nginx site: `location ^~ /uploads/ { }`
+- **PHP files in the upload folder**, if nginx gives them to PHP. The alert "New script in a web folder" names such a file. Add this line to your nginx site, **above** the place that hands files to PHP: `location ~* /uploads/.*\.(?:php[0-9]?|phtml|phar)(?:/|$) { return 403; }`. It works for every folder with this name, also `/wp-content/uploads/`. Test it: put a file `test.php` there, and it must answer 403
 - **Containers.** Docker and Kubernetes do not read these files. If systemd runs in a container without the right to mount, it ignores the protection and shows no error. Step 4 finds this.
 
 ## Four alerts for a service that is taken over

@@ -1,0 +1,85 @@
+title: Program file in an upload folder gave an answer
+id: 110c724c-eed3-5e59-9213-c357724ff6d1
+status: test
+description: 'A visitor called a program (PHP, JSP, ASP) in a folder for uploads or pictures, and the server answered
+  200. Such folders hold no programs. The program must stand behind the folder, so a framework such as Nextcloud
+  (/index.php/.../x.svg) does not count. So this is probably a web shell: a page through which an attacker runs
+  commands on your server.
+
+  Evidence: Eight recorded attacks on a training website: all 228 calls of the web shells. A public log of a hacked
+  website: 196 calls. 13.1 million requests of other websites: 942 hits, all of one address that searched for web
+  shells of others, and 0 of an honest visitor.'
+references:
+- https://attack.mitre.org/techniques/T1505/003/
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.persistence
+- attack.t1505.003
+logsource:
+  category: webserver
+detection:
+  folder:
+    cs-uri-stem|contains:
+    - /uploads/
+    - /userfiles/
+    - /attachments/
+    - /avatars/
+    - /images/
+    - /img/
+  end:
+    cs-uri-stem|endswith:
+    - .php
+    - .php3
+    - .php4
+    - .php5
+    - .php7
+    - .phtml
+    - .phar
+    - .pht
+    - .jsp
+    - .jspx
+    - .asp
+    - .aspx
+    - .ashx
+    - .cgi
+  more:
+    cs-uri-stem|contains:
+    - .php/
+    - .php3/
+    - .php4/
+    - .php5/
+    - .php7/
+    - .phtml/
+    - .phar/
+    - .pht/
+    - .jsp/
+    - .jspx/
+    - .asp/
+    - .aspx/
+    - .ashx/
+    - .cgi/
+  front:
+    cs-uri-stem|startswith:
+    - /index.php/
+    - /app.php/
+    - /app_dev.php/
+    - /pluginfile.php/
+    - /remote.php/
+    - /public.php/
+    - /router.php/
+    - /server.php/
+    - /cron.php/
+  ok:
+    sc-status:
+    - 200
+    - 201
+    - 202
+    - 204
+    - 206
+  condition: folder and (end or more) and not front and ok
+falsepositives:
+- 'Your own programs in such a folder, for example a script that makes small pictures or a captcha, or an empty
+  index.php: exclude their exact paths'
+- 'Websites that answer 200 to every address: a scan then looks like this too'
+level: high

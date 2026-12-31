@@ -53,8 +53,8 @@ class Decoders:
     # ---- conditions
     def one(self, field, want):
         get = self.ref(field)
-        if not isinstance(want, str) or not (m := re.fullmatch(r"(contains|starts_with|regex_match)\((.*)\)", want, re.S)): return lambda e: get(e) == want
-        arg = bare(m[2]); test = {"contains": lambda v: arg in v, "starts_with": lambda v: v.startswith(arg), "regex_match": regex(arg) if m[1] == "regex_match" else None}[m[1]]
+        if not isinstance(want, str) or not (m := re.fullmatch(r"(contains|starts_with|regex_match|regex_not_match)\((.*)\)", want, re.S)): return lambda e: get(e) == want
+        arg = bare(m[2]); test = {"contains": lambda v: arg in v, "starts_with": lambda v: v.startswith(arg), "regex_match": regex(arg) if m[1] == "regex_match" else None, "regex_not_match": (lambda v, r=regex(arg): not r(v)) if m[1] == "regex_not_match" else None}[m[1]]
         return lambda e: isinstance(v := get(e), str) and test(v)
     def check(self, c):
         if c is None: return lambda e: True

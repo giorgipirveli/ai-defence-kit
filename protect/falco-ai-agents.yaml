@@ -150,9 +150,9 @@
 - rule: AISOC offensive tool
   desc: Programs that attackers, testers and AI attack agents use
   condition: >
-    aisoc_exec and (proc.name in (nxc, netexec, crackmapexec, certipy, certipy-ad, kerbrute, hashcat, sqlmap, gobuster, ffuf, feroxbuster, dirsearch, nikto, wpscan, masscan, msfconsole, msfvenom, evil-winrm, chisel, nuclei, enum4linux, smbmap, mimikatz, pypykatz, dirb, whatweb) or
+    aisoc_exec and (proc.name in (nxc, netexec, crackmapexec, certipy, certipy-ad, kerbrute, hashcat, sqlmap, gobuster, ffuf, feroxbuster, dirsearch, nikto, wpscan, masscan, msfconsole, msfvenom, evil-winrm, chisel, frpc, ligolo-ng, gs-netcat, nuclei, enum4linux, smbmap, mimikatz, pypykatz, dirb, whatweb) or
      proc.cmdline contains "impacket-" or proc.cmdline contains "secretsdump.py" or proc.cmdline contains "GetUserSPNs.py" or proc.cmdline contains "GetNPUsers.py" or proc.cmdline contains "psexec.py" or proc.cmdline contains "wmiexec.py" or
-     proc.cmdline contains "certipy find" or proc.cmdline contains "bloodhound-python" or proc.cmdline contains "linpeas.sh" or proc.cmdline contains "sqlmap" or proc.cmdline contains "nxc " or proc.cmdline contains "nuclei " or proc.cmdline contains "nikto ")
+     proc.cmdline contains "certipy find" or proc.cmdline contains "bloodhound-python" or proc.cmdline contains "linpeas.sh" or proc.cmdline contains "sqlmap" or proc.cmdline contains "nxc " or proc.cmdline contains "nuclei " or proc.cmdline contains "nikto " or proc.cmdline contains "frpc " or proc.cmdline contains " -vkey=" or proc.cmdline contains "ligolo")
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: WARNING
   tags: [aisoc, process]
@@ -227,6 +227,38 @@
   output: "connect user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name to=%fd.sip port=%fd.sport cmd=%proc.cmdline"
   priority: INFORMATIONAL
   tags: [aisoc, network]
+- rule: AISOC search for keys and passwords
+  desc: A command searches files for cloud keys, private SSH keys or saved logins
+  condition: >
+    aisoc_exec and not proc.name in (ssh, scp, sftp, rsync) and (proc.cmdline contains "grep " or proc.cmdline contains "find " or proc.name = rg or proc.cmdline contains " rg " or proc.cmdline contains "/rg " or proc.cmdline contains "locate ") and
+    (proc.cmdline contains "AKIA" or proc.cmdline icontains "aws_secret_access_key" or proc.cmdline contains "BEGIN RSA" or proc.cmdline contains "BEGIN OPENSSH" or proc.cmdline contains "id_rsa" or proc.cmdline contains "id_ed25519" or
+     proc.cmdline contains ".aws/credentials" or proc.cmdline contains ".kube/config" or proc.cmdline contains ".pgpass" or proc.cmdline contains ".netrc" or proc.cmdline contains ".git-credentials" or proc.cmdline contains ".docker/config.json")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+# runc and crun start from memory by design. A name can be chosen freely, so the program that starts them must fit too. CHANGE-ME: the full path of a program of yours that starts others from memory
+- list: aisoc_memory_programs
+  items: [runc, crun, "runc:[2:INIT]", "runc:[1:CHILD]", "runc:[0:PARENT]", memfd-bind]
+- list: aisoc_memory_parents
+  items: [/usr/bin/containerd-shim-runc-v2, /usr/local/bin/containerd-shim-runc-v2, /usr/bin/containerd-shim, /usr/bin/containerd, /usr/bin/dockerd, /usr/bin/buildkitd, /usr/bin/podman, /usr/bin/conmon, /usr/libexec/podman/conmon, /usr/bin/crio, /usr/bin/runc, /usr/sbin/runc, /usr/local/bin/runc, /usr/local/sbin/runc, /usr/bin/crun]
+- macro: aisoc_container_runtime
+  condition: (proc.name in (aisoc_memory_programs) and (proc.pexepath in (aisoc_memory_parents) or proc.pexepath contains "memfd:runc_cloned" or proc.pexepath startswith "/var/lib/rancher/"))
+- rule: AISOC program started from memory or under the name of a kernel process
+  desc: A program without a file on the disk, or with the name of a process of the Linux kernel. Real kernel processes never start a program. The false name stands in proc.exe, not in proc.cmdline.
+  condition: >
+    aisoc_exec and ((proc.is_exe_from_memfd=true and not aisoc_container_runtime) or
+     proc.exe startswith "[kworker" or proc.exe startswith "kworker/" or proc.exe startswith "[kthreadd" or proc.exe startswith "[ksoftirqd" or proc.exe startswith "[migration/" or proc.exe startswith "[rcu_")
+  output: "exec user=%user.name exe=%proc.exepath called=%proc.exe parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
+- rule: AISOC login key for SSH written
+  desc: Somebody wrote into a list of keys that open an account over SSH
+  condition: >
+    (aisoc_write and (fd.name endswith "/.ssh/authorized_keys" or fd.name endswith "/.ssh/authorized_keys2" or fd.name startswith "/etc/ssh/authorized_keys")) or
+    (evt.type in (rename, renameat, renameat2) and evt.res=SUCCESS and (fs.path.target endswith "/.ssh/authorized_keys" or fs.path.target endswith "/.ssh/authorized_keys2" or fs.path.target startswith "/etc/ssh/authorized_keys"))
+  output: "file user=%user.name action=%evt.type exe=%proc.exepath file=%fd.name to=%fs.path.target full=%evt.arg.newpath cmd=%proc.cmdline container=%container.name"
+  priority: NOTICE
+  tags: [aisoc, file]
 - rule: AISOC attack framework workspace file
   desc: Files written by Strix, Shannon or ARTEX
   condition: >
@@ -241,7 +273,7 @@
     aisoc_write and (aisoc_agent_folder or fd.name endswith "/.claude/settings.json" or fd.name endswith "/.claude/settings.local.json" or
      fd.name endswith "/.claude.json" or fd.name endswith "/.mcp.json" or fd.name endswith "/claude_desktop_config.json" or fd.name endswith "/.cursor/mcp.json" or fd.name endswith "/.vscode/mcp.json" or
      fd.name endswith "/.windsurf/mcp.json" or fd.name endswith "/.codex/config.toml" or fd.name endswith "/.gemini/settings.json" or fd.name endswith "/CLAUDE.md" or fd.name endswith "/AGENTS.md" or
-     fd.name endswith "/GEMINI.md" or fd.name endswith "/.cursorrules")
+     fd.name endswith "/GEMINI.md" or fd.name endswith "/.cursorrules" or fd.name endswith "/.vscode/tasks.json" or fd.name endswith ".mdc")
   output: "file user=%user.name exe=%proc.exepath file=%fd.name cmd=%proc.cmdline container=%container.name"
   priority: NOTICE
   tags: [aisoc, file]

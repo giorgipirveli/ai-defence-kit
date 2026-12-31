@@ -22,6 +22,16 @@ detection:
     CommandLine|contains:
     - .claude/setup.mjs
     - .vscode/setup.mjs
+    - '.claude/execution.js '
+    - .claude/execution.js"
+    - .claude/execution.js'
+    - .claude/execution.js;
+    - '.github/setup.js '
+    - .github/setup.js"
+    - .github/setup.js'
+    - .github/setup.js;
+  end:
+    CommandLine|endswith:
     - .claude/execution.js
     - .github/setup.js
   run:
@@ -30,7 +40,7 @@ detection:
     - /nodejs
     - /bun
     - /deno
-  condition: sel and run
+  condition: (sel or end) and run
 falsepositives:
 - A project with its own script of the same name
 level: high

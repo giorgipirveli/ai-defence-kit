@@ -1,0 +1,32 @@
+title: Logging in Azure switched off
+id: bd391075-1b61-58b6-9f20-d726fab6642e
+status: experimental
+description: 'Somebody deleted the setting that sends the log of a service to you. From then on you see nothing
+  of this service.
+
+  Evidence: Idea from ThreatDefence (MIT licence), after a real break-in with a stolen application login. The activity
+  log of that time is not published, so this rule is checked with written lines only.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.defense-impairment
+- attack.t1685
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  what:
+    operationName:
+    - MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE
+  start:
+    resultType:
+    - Start
+    - Started
+    - Accept
+    - Accepted
+  condition: what and not start
+falsepositives:
+- Administrators and Terraform when a service is removed
+level: high

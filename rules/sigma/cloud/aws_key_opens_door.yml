@@ -1,0 +1,57 @@
+title: AWS key opened data or network to the outside
+id: 98612bcf-913c-53a4-a007-4eeb90c60396
+status: test
+description: 'A key changed a firewall rule, a route or a public address, or shared a storage bucket, disk or database
+  copy.
+
+  Evidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a
+  label on each line: 60 lines of the attacker, 0 of all others.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.defense-impairment
+- attack.exfiltration
+- attack.t1537
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  what:
+    eventSource:
+    - ec2.amazonaws.com
+    - s3.amazonaws.com
+    - rds.amazonaws.com
+    - lambda.amazonaws.com
+    eventName:
+    - AuthorizeSecurityGroupIngress
+    - AuthorizeSecurityGroupEgress
+    - CreateInternetGateway
+    - AttachInternetGateway
+    - CreateRoute
+    - ReplaceRoute
+    - AllocateAddress
+    - AssociateAddress
+    - CreateVpcPeeringConnection
+    - AcceptVpcPeeringConnection
+    - PutBucketAcl
+    - PutBucketPolicy
+    - DeleteBucketPolicy
+    - DeleteBucketPublicAccessBlock
+    - DeleteAccountPublicAccessBlock
+    - PutBucketWebsite
+    - ModifySnapshotAttribute
+    - ModifyImageAttribute
+    - ModifyDBSnapshotAttribute
+    - ModifyDBClusterSnapshotAttribute
+    - CreateFunctionUrlConfig
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: what and (user or server)
+falsepositives:
+- Terraform or another tool that builds your cloud with a key
+- A user of AWS itself (IAM) who works in the console after a login with a password
+level: medium

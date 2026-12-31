@@ -1,0 +1,55 @@
+title: AWS key copied a disk or a database
+id: 0fc0b1cc-2446-50a9-9479-1a7782bf846e
+status: test
+description: 'A key made a copy of a disk, a server or a database, or restored one. An attacker reads the copy in
+  peace, and the original shows nothing.
+
+  Evidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a
+  label on each line: 12 lines of the attacker, 0 of all others.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.collection
+- attack.t1530
+- attack.t1578.001
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  what:
+    eventSource:
+    - ec2.amazonaws.com
+    - rds.amazonaws.com
+    - dynamodb.amazonaws.com
+    eventName:
+    - CreateSnapshot
+    - CreateSnapshots
+    - CopySnapshot
+    - CreateVolume
+    - CreateImage
+    - CopyImage
+    - ExportImage
+    - CreateStoreImageTask
+    - ExportTableToPointInTime
+    - RestoreTableFromBackup
+    - RestoreTableToPointInTime
+    - RestoreDBInstanceFromDBSnapshot
+    - RestoreDBClusterFromSnapshot
+    - RestoreDBInstanceToPointInTime
+    - RestoreDBClusterToPointInTime
+    - CopyDBSnapshot
+    - CopyDBClusterSnapshot
+    - StartExportTask
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: what and (user or server)
+falsepositives:
+- 'Backup programs that use a key: exclude their key'
+- 'Kubernetes on servers of AWS, if the program for its disks uses the key of the server: each new disk looks like
+  this. Exclude this role'
+- A user of AWS itself (IAM) who works in the console after a login with a password
+level: medium

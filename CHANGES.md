@@ -12,6 +12,40 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 11
+
+**New**
+
+- **"Was I attacked?" One command for old logs** (`tools/check_logs.py`, `docs/check-logs.md`). No Wazuh, no Splunk, no installation. It reads web logs of nginx, Apache, IIS, Caddy and Traefik, SSH logins, typed commands, CloudTrail, Kubernetes, Falco, and says who attacked, what they got, and what to do.
+- **A fair comparison** with another large rule set, on the same recorded attacks: `docs/compare.md`.
+- **Stay current:** `tools/watch_sources.py` compares once a week with a public list and names what our rules do not find yet. On GitHub it opens an issue.
+- **Wazuh 4 support** (`rules/wazuh4`, `docs/install-wazuh4.md`): the same alerts as classic Wazuh 4 rules, for servers not yet on Wazuh 5. Built from the same source and checked offline (131,032 checks, 88 of 93 alerts; five with the most branched logic stay on Wazuh 5 and Splunk). Prove it on your own Wazuh 4 with `tests/test_wazuh4.py`.
+- **"Attack text in the name of the browser"** (medium): Shellshock, Log4Shell and scanners such as Nikto.
+- **Three kinds of web attack from one address in a minute** (Suricata, medium). It also reads what stands in a form.
+- **Rules for the cloud** (`docs/cloud.md`): 18 rules for AWS, Azure and Kubernetes, and five Splunk searches that count. They look at what a stolen key does, not at names. 12 of the 18 were checked line by line with the published logs of three attacks, the others with written lines.
+- **"Program file in an upload folder gave an answer"** (high): a web shell, a page through which an attacker runs commands on your server. It also finds an address with coded letters, for example `x.ph%70`.
+- **A server that calls a visitor back** (Suricata, medium): the sign of a remote shell. No name is needed, and it works with HTTPS.
+- **A login token without a signature** (Suricata, high).
+- **Three rules for a server:** a command that searches the disk for keys (medium), a new SSH key for an account (medium), a program that runs from memory or under the name of a kernel process (high). One Splunk search for an account that looks for three kinds of secrets.
+- **Names of 32 AI attack tools** in place of 7 (names that an honest program can have too give an alert, but never block), and probe texts of 24 in place of 3. They now stand in one list in `tools/build_sigma.py`, and the build writes them into the rules, fail2ban and Suricata.
+- **More attack texts:** addresses that are encoded two times, the key service of other clouds, `file://` and `php://`, tokens without a signature, and Java lookups. fail2ban counts them too.
+
+**Repaired**
+
+- "Loader script started from an AI assistant folder" no longer fires for a file such as `setup.json`.
+- "Cloud key tests access to AI models" fires only for a key, not for a mistake of your own serverless program. It works in Wazuh now too.
+- The names of ARTEX no longer match other products whose name ends in the same letters.
+- **Splunk:** a file that was moved had no name. See "Moved files" in `docs/install-splunk.md`.
+
+**On your servers**
+
+- **Falco:** copy `protect/falco-ai-agents.yaml` again (keep your own lists). **Does a program of yours start from memory?** Add it to the lists `aisoc_memory_programs` and `aisoc_memory_parents`.
+- **fail2ban:** copy `filter-ai-agents.conf` again (keep your decoy names and your exceptions).
+- **Suricata:** copy `ai-agents.rules` again. For the call back, `HOME_NET` must hold your servers. Exclude partners whom you call and who call you.
+- **Do programs of yours stand in a folder such as `/uploads/` or `/images/`?** Exclude their paths from the new web rule first.
+- **Wazuh:** there are five detectors now. The update adds `ai-attack-agents-cloud`, and divides `ai-attack-agents-web-network` into two. **Splunk:** two new macros, `ai_kube` and `ai_azure_log`.
+- **Cloud:** only if you send these logs. Follow `docs/cloud.md`.
+
 ## Version 10
 
 **New**

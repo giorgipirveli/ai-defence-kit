@@ -129,7 +129,7 @@ free = HONEST
 while not free and time.time() - t1 < 60: time.sleep(2); free = not client("attacker", "ordinary", 0)["problems"]
 if not HONEST: check(free, "the block ended by itself")
 # 3. The older jails together with the WAF: a decoy and a tool name must hit the visitor who sent them, never the address of the WAF.
-decoy = "/" + re.search(r'_decoy = "uri":"/\(\?:([^|)]+)', open(R + "protect/fail2ban/filter-ai-agents.conf").read())[1]; client("script", "get", decoy, "{}"); tool = client("script", "get", "/", '{"User-Agent": "ARTEX-test"}'); time.sleep(4); after = client("script", "get", "/", "{}"); hits = {j: f2b("fail2ban-client", "status", j) for j in ("decoy-mark", "ai-agents")}
+decoy = "/" + re.search(r'_decoy = "uri":"/\(\?:([^|)]+)', open(R + "protect/fail2ban/filter-ai-agents.conf").read())[1]; client("script", "get", decoy, "{}"); tool = client("script", "get", "/", '{"User-Agent": "ARTEX-Assessment/1.0"}'); time.sleep(4); after = client("script", "get", "/", "{}"); hits = {j: f2b("fail2ban-client", "status", j) for j in ("decoy-mark", "ai-agents")}
 check(tool == [200] and after == [None] and all(IP["script"] in h and IP["web"] not in h for h in hits.values()) and not client("visitor", "ordinary", 0)["problems"], "a decoy and a tool name through the WAF: the sender is blocked, the WAF and other visitors are not")
 # 4. A list with 1,100 values is refused, but does not count. An address in /run/ai-blocked gets 429 (for a WAF behind a load balancer).
 l = client("lured", "get", "/api/list", '{"Content-Type": "application/json"}', json.dumps([1.5] * 1100)); os.mkdir(f"{T}/blocked/{IP['clumsy']}"); b = client("clumsy", "get", "/", "{}"); os.rmdir(f"{T}/blocked/{IP['clumsy']}"); a = client("clumsy", "get", "/", "{}")

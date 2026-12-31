@@ -33,6 +33,8 @@ detection:
     - /AGENTS.md
     - /GEMINI.md
     - /.cursorrules
+    - /.vscode/tasks.json
+    - .mdc
   img:
     Image|endswith:
     - /perl

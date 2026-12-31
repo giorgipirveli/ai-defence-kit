@@ -1,0 +1,36 @@
+title: AWS key asked for the rights of all accounts
+id: 89f053fa-4fbc-5ac5-8f02-c5f4e20c9904
+status: test
+description: 'A key read the whole list of users and rights, or tested what an account may do. Attackers do this
+  first, to find the way to more power.
+
+  Evidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a
+  label on each line: 192 lines of the attacker, 0 of all others. It was the first of these signs, 71 minutes after
+  the first use of the key.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.discovery
+- attack.t1087.004
+- attack.t1069.003
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  what:
+    eventSource:
+    - iam.amazonaws.com
+    eventName:
+    - SimulatePrincipalPolicy
+    - GetAccountAuthorizationDetails
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: what and (user or server)
+falsepositives:
+- Security checks of your cloud, for example Prowler or ScoutSuite with a key
+- A user of AWS itself (IAM) who works in the console after a login with a password
+level: medium

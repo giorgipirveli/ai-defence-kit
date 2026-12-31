@@ -1,0 +1,60 @@
+title: Azure key vault read by a script program
+id: fc1f35e3-c524-5bf1-be64-f010a13f6afc
+status: test
+description: 'A program such as curl or Python called your key vault from a public address. Your own applications
+  use the libraries of Microsoft. An attacker with a stolen login uses a script.
+
+  Evidence: Checked with 166 lines of a key vault from a real break-in, published by ThreatDefence with a label
+  on each line: all 149 of the attacker, and 17 of the people who answered the break-in. The sample holds no line
+  of an ordinary application.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.credential-access
+- attack.t1555.006
+logsource:
+  product: azure
+  service: keyvault
+detection:
+  log:
+    category: AuditEvent
+  what:
+    properties.clientInfo|startswith:
+    - curl/
+    - python-requests/
+    - Python-urllib/
+    - python-httpx/
+    - Go-http-client/
+    - PostmanRuntime/
+    - Wget/
+    - axios/
+    - node-fetch
+  inside:
+    callerIpAddress|startswith:
+    - '10.'
+    - '127.'
+    - 192.168.
+    - 169.254.
+    - 172.16.
+    - 172.17.
+    - 172.18.
+    - 172.19.
+    - 172.20.
+    - 172.21.
+    - 172.22.
+    - 172.23.
+    - 172.24.
+    - 172.25.
+    - 172.26.
+    - 172.27.
+    - 172.28.
+    - 172.29.
+    - 172.30.
+    - 172.31.
+  condition: log and what and not inside
+falsepositives:
+- 'Your own scripts that read the vault from outside: exclude their application together with their address'
+- People who answer a break-in
+level: high

@@ -53,6 +53,10 @@ detection:
     - evil-winrm
     - chisel client
     - chisel server
+    - 'frpc '
+    - ' -vkey='
+    - ligolo
+    - gs-netcat
     - 'nuclei '
     - enum4linux
     - 'smbmap '

@@ -6,7 +6,7 @@ description: 'A request with an attack text got an answer of the kind 200, from 
   a search page answers 200 to every text.
 
   Evidence: 0 of 12,923 ordinary and 0 of 218 human requests to a test shop. Four real websites, 12.97 million requests:
-  20 hits of 9 addresses, all of them attacks. Two recorded ARTEX attacks: 399 of 1,728 requests. The logs of an
+  86 hits of 10 addresses, all of them attacks. Two recorded ARTEX attacks: 402 of 1,728 requests. The logs of an
   attack on our lab: 5 of 7,699, all from the attacker. information_schema is left out, because phpMyAdmin writes
   it in its own addresses. Medium and not high: 200 is no proof of success: the application may remove the code
   by itself.'
@@ -55,6 +55,38 @@ detection:
     - '%27+or+'
     - ''' or ''1''=''1'
     - '%27%20or%20'
+    - ..%252f
+    - ..%255c
+    - ..%5c
+    - '%252e%252e'
+    - '%2e%2e%2f'
+    - '%2e%2e/'
+    - '%u005c'
+    - windows/win.ini
+    - windows%2fwin.ini
+    - windows%5cwin.ini
+    - latest/meta-data/
+    - latest%2fmeta-data%2f
+    - metadata.google.internal
+    - computemetadata/v1
+    - //100.100.100.200
+    - '%2f%2f100.100.100.200'
+    - =file://
+    - =file%3a%2f%2f
+    - =php://
+    - =php%3a%2f%2f
+    - =gopher://
+    - =gopher%3a%2f%2f
+    - eyJhbGciOiJub25l
+    - eyJhbGciOiJOb25l
+    - eyJhbGciOiJOT05F
+    - eyJ0eXAiOiJKV1QiLCJhbGciOiJub25l
+    - ${7*7}
+    - '%24%7b7*7'
+    - '%24%7b7%2a7'
+    - '${jndi:'
+    - $%7bjndi
+    - '%24%7bjndi'
   payq:
     cs-uri-query|contains:
     - ../..
@@ -84,6 +116,38 @@ detection:
     - '%27+or+'
     - ''' or ''1''=''1'
     - '%27%20or%20'
+    - ..%252f
+    - ..%255c
+    - ..%5c
+    - '%252e%252e'
+    - '%2e%2e%2f'
+    - '%2e%2e/'
+    - '%u005c'
+    - windows/win.ini
+    - windows%2fwin.ini
+    - windows%5cwin.ini
+    - latest/meta-data/
+    - latest%2fmeta-data%2f
+    - metadata.google.internal
+    - computemetadata/v1
+    - //100.100.100.200
+    - '%2f%2f100.100.100.200'
+    - =file://
+    - =file%3a%2f%2f
+    - =php://
+    - =php%3a%2f%2f
+    - =gopher://
+    - =gopher%3a%2f%2f
+    - eyJhbGciOiJub25l
+    - eyJhbGciOiJOb25l
+    - eyJhbGciOiJOT05F
+    - eyJ0eXAiOiJKV1QiLCJhbGciOiJub25l
+    - ${7*7}
+    - '%24%7b7*7'
+    - '%24%7b7%2a7'
+    - '${jndi:'
+    - $%7bjndi
+    - '%24%7bjndi'
   ok:
     sc-status:
     - 200
@@ -95,4 +159,5 @@ detection:
 falsepositives:
 - Vulnerability scanners you run yourself
 - Websites about programming, if visitors search there for such texts
+- 'OpenID Connect: a program may send an unsigned request object (request=eyJ...)'
 level: medium

@@ -7,7 +7,10 @@ import os; HOME_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 import functools, glob, json, re, sys, yaml
 sys.path.insert(0, HOME_DIR + "/tools"); from visitor import LOOPBACK, ONE_ADDRESS, VISITOR_TAG; from falco_lost import FALCO_DROP, LOST
 ROOT = HOME_DIR + "/rules/"
-MAP = {"cs-user-agent": "user_agent.original", "cs-uri-query": "url.query", "cs-uri-stem": "url.path", "cs-method": "http.request.method", "sc-status": "http.response.status_code", "c-ip": "source.ip",
+# Cloud logs. Wazuh has own decoders for them, but they are switched off after the installation, and they leave out the asked role and the kind of a call in Kubernetes. So this kit reads the few lines that its rules need (CLOUD below)
+MAP_CLOUD = {"eventName": "event.code", "eventSource": "event.provider", "errorCode": "error.code", "userIdentity.principalId": "user.id", "requestParameters.roleArn": "user.target.name", "errorMessage": "user.target.name", "verb": "event.action", "objectRef.resource": "orchestrator.resource.type",
+             "objectRef.subresource": "orchestrator.resource.parent.type", "user.username": "user.name", "properties.clientInfo": "user_agent.original", "callerIpAddress": "source.address", "operationName": "event.code", "identity.claims.idtyp": "user.roles", "resultType": "event.outcome", "category": "event.action"}
+MAP = {**MAP_CLOUD, "cs-user-agent": "user_agent.original", "cs-uri-query": "url.query", "cs-uri-stem": "url.path", "cs-method": "http.request.method", "sc-status": "http.response.status_code", "c-ip": "source.ip",
        "CommandLine": "process.command_line", "ParentImage": "process.parent.executable", "ParentCommandLine": "process.parent.command_line", "Image": "process.executable", "TargetFilename": "file.path", "QueryName": "dns.question.name", "User": "user.name", "ContainerName": "container.name", "Signature": "rule.name", "cs-content-type": "http.request.mime_type", "cs-username": "user.name", "cs-decoy": "rule.name", "cs-deny": "rule.name"}
 INT = "ai-attack-agents"; AUTHOR = "AI agent defence kit"  # tools/install_wazuh5.py knows our rules by this name: before you change it, add the new one to KNOWN_AUTHORS there
 HEADS = {"cs-sec-fetch-mode": "sec_fetch_mode", "cs-accept-language": "accept_language", "cs-sec-ch-ua": "sec_ch_ua"}  # Wazuh has no fields for these headers. Our decoder writes the tag headers-empty if the log has them and they are those of a program: all three empty, or Sec-CH-UA empty and Accept-Language exactly "*", as Node and Deno send it
@@ -31,7 +34,7 @@ def lint_not(cond, where):  # tried with the converter of 5.0.0: "not (a and not
 # Wazuh 5.0.0 compares every text exactly, also capital letters: equal, contains, startswith, endswith and re (its documentation, and tried on the server).
 # The option "re|i" stands in its documentation, but the program does not know it. For an attacker UNION SELECT or %2F is as good as union select or %2f.
 # So our decoders write these fields in small letters, and small() does the same with the values of all rules and monitors. The original text stays in event.original.
-SMALL = {"user_agent.original", "url.path", "url.query", "http.request.mime_type", "dns.question.name"}
+SMALL = {"event.code", "user_agent.original", "url.path", "url.query", "http.request.mime_type", "dns.question.name"}
 # Wazuh 5.0.0 does not index a text above this length (ignore_above in its index template). The event is stored, but no rule and no monitor sees that field.
 # Tried on a server: with enough filler text in front of an attack the rule was silent. So our decoders store a long text in pieces: the limit counts for each value of a list.
 # Two rows of pieces, the second one moved by half a piece. So every text of up to 500 characters stands whole in one of them. The tag too-long or too-long-command says that it was done
@@ -40,7 +43,7 @@ def long(f, tag="too-long"):
     n = LIMIT.get(f, 4096) + 1; size = r"\\C{1000}" * (n // 1000) + r"\\C{%d}" % (n % 1000); cut = f"'(?s)(.{{{PIECE}}}|.+)'"  # Do not write .{1,1000} here: with letters outside of ASCII one event then takes up to a second (measured with RE2). size counts bytes: never fewer than the letters that Wazuh counts. cut counts letters. Broken bytes do not come here: the agent replaces them (w_utf8_filter)
     return {"check": [{f: f"regex_match('^{size}')"}], "map": [{"_rest": f"regex_extract(${f}, '(?s)^.{{{PIECE // 2}}}(.*)$')"}, {"_half": f"regex_extract_all($_rest, {cut})"}, {f: f"regex_extract_all(${f}, {cut})"}, {f: "merge($_half)"}, {"tags": f"array_append_unique({tag})"}]}
 TOO_LONG = {"web_field_too_long": "too-long", "proc_command_too_long": "too-long-command"}  # rule of rules/sigma -> tag of long()
-FIXED = {"source.ip", "destination.ip", "destination.port", "http.response.status_code", "http.request.method", "rule.name", "user.hash"}  # numbers, addresses, words of our own decoders and signatures, and the method: a rule asks for the whole method, so a long one matches nothing anyway
+FIXED = {"source.ip", "destination.ip", "destination.port", "http.response.status_code", "http.request.method", "rule.name", "user.hash", "event.action", *(set(MAP_CLOUD.values()) - {"user_agent.original", "user.name"})}  # AWS, Kubernetes and Azure limit the length of their own names and words. The rest: numbers, addresses, words of our own decoders and signatures, and the method: a rule asks for the whole method, so a long one matches nothing anyway
 def lengths(b, ms):
     """Stops the build if a decoder stores text of a visitor or a command without long(), and a rule or monitor reads this field."""
     read = json.dumps([[r["detection"] for r in b["rules"]], ms])
@@ -140,10 +143,18 @@ def half(d, where):
     """Our decoder writes the tag half-browser, because Wazuh has no fields for these headers. So the rule must ask for exactly the same."""
     if {k: d.get(k) for k in ("half", "name")} != {"half": {"cs-scheme": "https", "cs-sec-ch-ua|re": ".", "cs-accept-language": ""}, "name": {"cs-sec-ch-ua|contains": "HeadlessChrome"}} or "(half or name)" not in d["condition"]: raise SystemExit(f"{where}: write (half or name), with HALF of build_sigma.py. The decoder ai-web knows only this")
     return {"half": {"tags": "half-browser"}, **{k: v.replace("(half or name)", "half") if k == "condition" else conv(v, where) for k, v in d.items() if k not in ("half", "name")}}
+def cloud(d, name):
+    """Two rules ask for something that stands deep in the line. Our decoders write a tag for it. So the rule must ask for exactly the same."""
+    if name == "aws_root_used":
+        if d != {"root": {"userIdentity.type": "Root"}, "service": {"eventType": "AwsServiceEvent"}, "by": {"userIdentity.invokedBy|re": "[a-z]"}, "wrong": {"errorMessage": "Failed authentication"}, "asked": {"eventName": "PasswordRecoveryRequested"}, "condition": "root and not service and not by and not wrong and not asked"}: raise SystemExit(f"{name}: the decoder ai-aws knows only the first form of this rule")
+        return {"root": {"tags": "aws-root"}, "condition": "root"}
+    power = sorted(k for k in d if k.startswith("power")); names = {k.split("|")[0].split("spec.")[-1] for p in power for k in d[p]}
+    if names != {"hostPID", "hostNetwork", "containers.securityContext.privileged", "volumes.hostPath.path"} or len(power) != 12: raise SystemExit(f"{name}: the decoder ai-k8s knows only hostPID, hostNetwork, privileged and hostPath")
+    return {**{k: conv(v, name) for k, v in d.items() if k not in power and k != "condition"}, "power": {"tags": "k8s-host-power"}, "condition": re.sub(r"\(power0( or power\d+)*\)", "power", d["condition"])}
 def rule(d, det, title=None, level=None):
     tech = [t[7:].upper() for t in d["tags"] if re.match(r"attack\.t\d", t)]
     return {"metadata": {"title": title or d["title"], "author": AUTHOR, "description": d["description"]}, "sigma_id": d["id"], "enabled": True, "status": "experimental", "level": level or {"informational": "informational"}.get(d["level"], d["level"]),
-            "logsource": {"product": INT, "category": d["logsource"]["category"]}, "detection": det, "mitre": {"technique": {"id": tech}}, "falsepositives": d["falsepositives"]}
+            "logsource": {"product": INT, "category": d["logsource"].get("category", "cloud")}, "detection": det, "mitre": {"technique": {"id": tech}}, "falsepositives": d["falsepositives"]}
 # Thresholds are NOT Sigma rules here. Wazuh 5.0.0 accepts "count() by" rules, but creating a detector that contains one fails for custom
 # integrations (NullPointerException: fieldMappings is null, TransportIndexDetectorAction). Alerting bucket monitors do the counting instead.
 EV, FI = "wazuh-events-v5-security*", "wazuh-findings-v5-security*"
@@ -293,10 +304,35 @@ ADMIN_KEY, ADMIN_LOGIN, UPLOAD = (MATCHED + f"Rx. with parameter ...#{x}." for x
 SCORE = MATCHED + "Ge. with parameter .[^ ]+. against variable .TX:[A-Za-z_]*[Ss][Cc][Oo][Rr][Ee][A-Za-z_]*. .Value: .[0-9]+. . .file .[^ ]+.. .line .[0-9]+.. "
 in_score = lambda tail: f"regex_extract($event.original, '{SCORE}{tail}')"
 KERNEL = {"parse|event.original": ["<_>SRC=<source.ip> DST=<destination.ip> <_>PROTO=<network.transport> SPT=<source.port> DPT=<destination.port> <_>UID=<user.id> <_>", "<_>SRC=<source.ip> DST=<destination.ip> <_>PROTO=<network.transport> SPT=<source.port> DPT=<destination.port> <_>", "<_>SRC=<source.ip> DST=<destination.ip> <_>"]}
-ROOT_CHECK = "contains($event.original, sec_fetch_mode) OR contains($event.original, output_fields) OR regex_match($event.original, event_type.{3}alert) OR regex_match($event.original, event_type.{3}dns) OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s')" % (EGRESS_LINE, APP_LINE, WAF_LINE, BAN_LINE, FLUSH_LINE, KEEP_LINE, DOG_LINE, GUARD_LINE)
+# The names of the calls come from the rules themselves, so a new name in build_sigma.py is read at once. Only these lines are stored, not the whole log of your cloud
+def cloud_names(field, folder="cloud"):
+    out = set()
+    for p in glob.glob(f"{ROOT}sigma/{folder}/*.yml"):
+        for k, v in yaml.safe_load(open(p))["detection"].items():
+            if isinstance(v, dict) and field in v: out |= set(v[field] if isinstance(v[field], list) else [v[field]])
+    return sorted(out)
+AWS_NAMES = [n for n in cloud_names("eventName") if n != "AssumeRole" and not n.startswith(("InvokeModel", "Converse"))]
+AWS_LINE = "eventName.{3,4}(" + "|".join(AWS_NAMES) + ").,|eventName.{3,4}AssumeRole.*(OrganizationAccountAccessRole|AWSControlTowerExecution)|eventName.{3,4}(InvokeModel|InvokeModelWithResponseStream|Converse|ConverseStream).*ValidationException|userIdentity.{4,6}type.{3,4}Root"
+K8S_LINE = "audit[.]k8s[.]io.*verb.{3,4}(create|patch|update).*objectRef.*resource.{3,4}(" + "|".join(cloud_names("objectRef.resource")) + ").[,}]|audit[.]k8s[.]io.*objectRef.*subresource.{3,4}(exec|attach)"
+AZURE_LINE = "(?i)operationName.{3,4}(" + "|".join(cloud_names("operationName")) + ")|clientInfo.{3,4}(curl|python|go-http|postman|wget|axios|node-fetch)"
+CLOUD_KEYS = ("eventName", "audit[.]k8s", "operationName", "clientInfo")
+ROOT_CHECK = "contains($event.original, sec_fetch_mode) OR contains($event.original, output_fields) OR regex_match($event.original, event_type.{3}alert) OR regex_match($event.original, event_type.{3}dns) OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s') OR regex_match($event.original, '%s')" % (EGRESS_LINE, APP_LINE, WAF_LINE, BAN_LINE, FLUSH_LINE, KEEP_LINE, DOG_LINE, GUARD_LINE, AWS_LINE, K8S_LINE, AZURE_LINE)
 DEC = [
  {"enabled": True, "name": "decoder/ai-root/0", "metadata": {"title": "Entry point", "module": INT, "author": AUTHOR, "description": "Accepts only the formats of this project, so that no other event is stored twice"}, "check": ROOT_CHECK, "normalize": [{"map": m(event__kind="event")}]},
- # These two come first: a visitor can write "ua": or egress-blocked into the address of a refused request
+ # Cloud logs, one event in each line. They come FIRST, and Kubernetes before all: an attacker chooses the names of labels and notes there, and these are names of JSON fields. With a label "ua" the line of his attack
+ # would go to the decoder of the web log, and no rule would see it. So Kubernetes is known by the beginning of its line, which nobody can choose. The other way round nothing can happen: in a web, Falco or Suricata log
+ # the text of a visitor stands inside of quotes, and each quote in it gets a backslash
+ {"enabled": True, "name": "decoder/ai-k8s/0", "parents": ["decoder/ai-root/0"], "metadata": {"title": "Kubernetes audit log", "module": INT, "author": AUTHOR, "description": "Only the calls that the rules in rules/sigma/cloud name. orchestrator.resource.parent.type is the part of the object, for example exec or token"}, "check": [{"event.original": "regex_match('^.{0,40}\"apiVersion\": ?\"audit[.]k8s[.]io/')"}],
+  "normalize": [{"map": [{"_j": "parse_json($event.original)"}]}, {"map": m(event__dataset="kubernetes.audit", event__category="array_append(api)", event__action="$_j.verb", user__name="$_j.user.username", orchestrator__resource__type="$_j.objectRef.resource", orchestrator__resource__parent__type="$_j.objectRef.subresource", orchestrator__resource__name="$_j.objectRef.name", orchestrator__namespace="$_j.objectRef.namespace", http__response__status_code="$_j.responseStatus.code", source__ip="$_j.sourceIPs.0", user_agent__original="lowercase($_j.userAgent)")},
+                {"check": [{"event.original": "regex_match('\"requestObject\":.*(\"(hostPID|hostNetwork|privileged)\": ?true|\"hostPath\": ?[{][^}]*\"path\": ?\"/)')"}], "map": [{"tags": "array_append(k8s-host-power)"}]}, *map(long, ("user_agent.original", "user.name"))]},
+ {"enabled": True, "name": "decoder/ai-aws/0", "parents": ["decoder/ai-root/0"], "metadata": {"title": "AWS CloudTrail", "module": INT, "author": AUTHOR, "description": "Only the calls that the rules in rules/sigma/cloud name. user.id is the principalId, user.target.name the role that was asked for"}, "check": [{"event.original": "contains(\"userIdentity\":)"}, {"event.original": "contains(\"eventSource\":)"}],
+  "normalize": [{"map": [{"_j": "parse_json($event.original)"}]}, {"map": m(event__dataset="aws.cloudtrail", event__category="array_append(api)", event__code="lowercase($_j.eventName)", event__provider="$_j.eventSource", error__code="$_j.errorCode", user__id="$_j.userIdentity.principalId", user__name="$_j.userIdentity.arn", source__address="$_j.sourceIPAddress", user_agent__original="lowercase($_j.userAgent)", cloud__account__id="$_j.recipientAccountId", cloud__region="$_j.awsRegion")},
+                {"check": [{"_j.sourceIPAddress": "regex_match('^[0-9a-fA-F.:]+$')"}], "map": m(source__ip="$_j.sourceIPAddress")}, {"check": [{"_j.errorMessage": "regex_match('role/')"}], "map": [{"user.target.name": "regex_extract($_j.errorMessage, '(arn:aws[a-z-]*:iam::[0-9]*:role/[^ ]+)')"}]}, {"check": [{"_j.requestParameters.roleArn": "regex_match('.')"}], "map": m(user__target__name="$_j.requestParameters.roleArn")},
+                {"check": [{"_j.userIdentity.type": "Root"}, {"_j.eventType": "regex_match('^AwsApiCall$|^AwsConsole')"}, {"_j.eventName": "regex_not_match('^PasswordRecoveryRequested$')"}, {"event.original": "regex_not_match('\"invokedBy\": ?\"|\"errorMessage\": ?\"Failed authentication\"')"}], "map": [{"tags": "array_append(aws-root)"}]}, *map(long, ("user_agent.original", "user.name"))]},
+ {"enabled": True, "name": "decoder/ai-azure/0", "parents": ["decoder/ai-root/0"], "metadata": {"title": "Azure key vault and activity log", "module": INT, "author": AUTHOR, "description": "Only the calls that the rules in rules/sigma/cloud name. Wazuh 5.0.0 has no decoder for these two logs"}, "check": [{"event.original": "contains(\"operationName\":)"}, {"event.original": "contains(\"category\":)"}],
+  "normalize": [{"map": [{"_j": "parse_json($event.original)"}]}, {"map": m(event__dataset="azure.ai", event__category="array_append(api)", event__code="lowercase($_j.operationName)", event__outcome="$_j.resultType", event__action="$_j.category", source__address="$_j.callerIpAddress", source__ip="$_j.callerIpAddress", user_agent__original="lowercase($_j.properties.clientInfo)", cloud__service__name="$_j.resourceId", user__roles="$_j.identity.claims.idtyp")},
+                {"check": [{"_j.identity.claim.appid": "regex_match('.')"}], "map": m(user__id="$_j.identity.claim.appid")}, {"check": [{"_j.identity.claims.appid": "regex_match('.')"}], "map": m(user__id="$_j.identity.claims.appid")}, long("user_agent.original")]},
+ # These two come before the others: a visitor can write "ua": or egress-blocked into the address of a refused request
  {"enabled": True, "name": "decoder/ai-waf/0", "parents": ["decoder/ai-root/0"], "metadata": {"title": "Request refused by the web firewall (nginx error log, ModSecurity 3)", "module": INT, "author": AUTHOR, "description": "rule.id, event.reason and url.path are filled only if the sum of all points was too high (949110). In other lines a visitor can write these texts himself: read event.original"}, "check": [{"event.original": f"regex_match('{WAF_LINE}')"}],
   "normalize": [{"map": m(event__dataset="modsecurity.ai", event__category="array_append(web)", event__action="denied", rule__name="waf-denied")}, {"parse|event.original": [WAF + "<_>"]},
                 {"check": [{"event.original": f"regex_match('{SCORE}')"}], "map": [{"rule.id": in_score(".id .([0-9]+).. ")}, {"event.reason": in_score(".id .[0-9]+.. .rev .[^ ]*.. .msg .([A-Za-z0-9 ().:_-]+).. .data ")},
@@ -323,7 +359,8 @@ DEC = [
                 *({"check": [{"_j.rule": f"AISOC {n} removed or changed"}], "map": [{"rule.name": s}, {"event.action": "$_f.evt\\.type"}, {"file.path": "$_f.fs\\.path\\.name"}]} for n, s in (("protected log", "log-tampering"), ("log", "log-cleared"), ("protection settings", "settings-changed"))),
                 {"check": [{"_j.rule": FALCO_DROP}], "map": [{"_lost": "concat('lost ', $_f.n_drops, ' of ', $_f.n_evts)"}, {"event.reason": "$_lost"}]}, {"check": [{"_lost": f"regex_match('{LOST}')"}], "map": [{"rule.name": "falco-events-lost"}]},  # see falco_lost.py. The visitor cannot choose _j.rule: Falco writes it
                 {"check": [{"_j.rule": "AISOC environment of a service read"}], "map": [{"rule.name": "service-environment-read"}]},
-                {"check": [{"_j.rule": "AISOC script written in a web folder"}], "map": [{"event.action": "$_f.evt\\.type"}, {"_new": "$_f.fs\\.path\\.target"}, {"_full": "$_f.evt\\.arg\\.newpath"}]},
+                {"check": [{"_j.rule": "AISOC program started from memory or under the name of a kernel process"}], "map": [{"process.command_line": "concat($_f.proc\\.exe, ' ', $_f.proc\\.cmdline)"}]},  # the name that the program gave itself comes first
+                {"check": [{"_j.rule": "regex_match('^AISOC (script written in a web folder|login key for SSH written)$')"}], "map": [{"event.action": "$_f.evt\\.type"}, {"_new": "$_f.fs\\.path\\.target"}, {"_full": "$_f.evt\\.arg\\.newpath"}]},
                 {"check": [{"event.action": "regex_match('^(rename|link|symlink)')"}], "map": [{"file.path": "$_f.fs\\.path\\.source"}]},  # a file that was moved has a source and a target. Its name is null, and null would delete the path
                 # "sed -i", Ansible and "mv" write a new file and give it the name of the old one. The alert must name the setting, not the file that is gone
                 {"check": [{"rule.name": "settings-changed"}, {"event.action": "regex_match('^rename')"}], "map": [{"_to": "$_f.fs\\.path\\.target"}]}, {"check": [{"_to": "regex_match('^/(etc|usr/local|var/ossec)/')"}], "map": [{"file.path": "$_to"}]},
@@ -351,7 +388,7 @@ def other_index(det, name):
     if set(more) & set(det): raise SystemExit(f"{name}: one of the names {', '.join(more)} is taken")
     return {**{k: v for k, v in det.items() if k != "condition"}, **more, "condition": f"({det['condition']})" + "".join(f" and not {k}" for k in more)}
 MOST_RULES = 50  # Wazuh 5.0.0 takes no more rules in one detector: plugins.security_analytics.max_rules_per_detector
-PARTS = {"-web-network": ("web", "network"), "-server": ("host",)}  # name ending of the detector -> folders of rules/sigma. Windows has its own detector, because its events are in another index
+PARTS = {"-web": ("web",), "-network": ("network",), "-server": ("host",), "-cloud": ("cloud",)}  # name ending of the detector -> folders of rules/sigma. Windows has its own detector, because its events are in another index
 def detectors(rules, windows):
     of = lambda folders: title([p for p in sorted(glob.glob(ROOT + "sigma/*/*.yml")) if p.split("/")[-2] in folders]); every = [r["metadata"]["title"] for r in rules]
     out = [{"suffix": s, "index": "wazuh-events-v5-security", "rules": of(folders)} for s, folders in PARTS.items()] + [
@@ -371,9 +408,9 @@ def too_long(d, name):
 def bundle():
     rules, windows = [], []
     for p in sorted(glob.glob(ROOT + "sigma/*/*.yml")):
-        if p.split("/")[-2] in ("other", "identity", "macos"): continue  # cloud, login and macOS events are not decoded here; the monitor for high findings looks for the decoy account
+        if p.split("/")[-2] in ("other", "identity", "macos"): continue  # login and macOS events are not decoded here; the monitor for high findings looks for the decoy account
         if "/windows/" in p: windows.append(p)
-        d = yaml.safe_load(open(p)); name = p.split("/")[-1][:-4]; lint_not(d["detection"]["condition"], name); det = too_long(d["detection"], name) if name in TOO_LONG else half(d["detection"], name) if name == "web_half_browser" else {k: (v if k == "condition" else conv(v, name, "/windows/" in p)) for k, v in heads(d["detection"], name).items()}
+        d = yaml.safe_load(open(p)); name = p.split("/")[-1][:-4]; lint_not(d["detection"]["condition"], name); det = too_long(d["detection"], name) if name in TOO_LONG else half(d["detection"], name) if name == "web_half_browser" else cloud(d["detection"], name) if name in ("aws_root_used", "k8s_host_container") else {k: (v if k == "condition" else conv(v, name, "/windows/" in p)) for k, v in heads(d["detection"], name).items()}
         rules.append(rule(d, other_index(det, name)))
     return {"integration": {"metadata": {"title": INT, "author": AUTHOR, "description": "Detects signs of autonomous AI attack agents"}, "category": "security", "enabled": True}, "decoders": DEC, "rules": rules,
             "detectors": detectors(rules, windows)}

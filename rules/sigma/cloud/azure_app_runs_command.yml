@@ -1,0 +1,35 @@
+title: Azure application ran a command on a virtual machine
+id: ae6bef4b-285b-585c-be9d-f044a25879b2
+status: experimental
+description: 'The login of an application sent a command to a virtual machine. It runs there with full rights.
+
+  Evidence: Idea from ThreatDefence (MIT licence), after a real break-in with a stolen application login. The activity
+  log of that time is not published, so this rule is checked with written lines only.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.execution
+- attack.t1651
+logsource:
+  product: azure
+  service: activitylogs
+detection:
+  what:
+    operationName:
+    - MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION
+    - MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE
+    - MICROSOFT.HYBRIDCOMPUTE/MACHINES/RUNCOMMANDS/WRITE
+  app:
+    identity.claims.idtyp: app
+  start:
+    resultType:
+    - Start
+    - Started
+    - Accept
+    - Accepted
+  condition: what and app and not start
+falsepositives:
+- 'Automation that works in this way: exclude its application'
+level: high

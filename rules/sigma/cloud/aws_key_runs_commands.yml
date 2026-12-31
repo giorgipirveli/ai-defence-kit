@@ -1,0 +1,39 @@
+title: AWS key ran a command on a server
+id: e07bdbac-94dd-5cd8-8ed7-33dd99c4299a
+status: test
+description: 'A key sent a command to a server, opened a session on it, or gave it a login key for SSH. So one stolen
+  key becomes full power over your servers.
+
+  Evidence: Checked with 4,950 log lines of a real break-in with stolen keys, published by ThreatDefence with a
+  label on each line: 463 lines of the attacker, 0 of staff or AWS, 3 of the people who answered the break-in.'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.execution
+- attack.t1651
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  what:
+    eventSource:
+    - ssm.amazonaws.com
+    - ec2-instance-connect.amazonaws.com
+    eventName:
+    - SendCommand
+    - StartSession
+    - ResumeSession
+    - SendSSHPublicKey
+    - SendSerialConsoleSSHPublicKey
+  user:
+    userIdentity.principalId|startswith: AIDA
+  server:
+    userIdentity.principalId|re: :i-[0-9a-f]{8}
+  condition: what and (user or server)
+falsepositives:
+- 'Automation that runs commands with a key, for example Ansible through Systems Manager: exclude its key'
+- People who answer a break-in and use a key themselves
+- A user of AWS itself (IAM) who works in the console after a login with a password
+level: high

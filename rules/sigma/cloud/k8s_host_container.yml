@@ -1,0 +1,104 @@
+title: Kubernetes container with power over the server started
+id: a0930550-3f6f-56e4-9985-62692b82407f
+status: test
+description: 'A new container may see the processes, the network or the disk of the server itself, or has all rights.
+  From such a container an attacker takes over the server, and then the cluster.
+
+  Evidence: Checked with 1,597 log lines of a Kubernetes cluster under attack, published by ThreatDefence with a
+  label on each line. A deployment program, Argo CD and a program for secrets worked there at the same time: 1 line
+  of the attacker, 0 of all others. The log must hold the text of the request (level Request or RequestResponse
+  for these objects).'
+references:
+- https://github.com/ThreatDefence/agentic-attack-detections
+author: AI agent defence kit
+date: '2026-12-29'
+tags:
+- attack.privilege-escalation
+- attack.t1611
+- attack.t1610
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  what:
+    verb:
+    - create
+    - patch
+    - update
+    objectRef.resource:
+    - pods
+    - deployments
+    - daemonsets
+    - statefulsets
+    - jobs
+    - cronjobs
+    - replicasets
+  power0:
+    requestObject.spec.hostPID: true
+  power1:
+    requestObject.spec.hostNetwork: true
+  power2:
+    requestObject.spec.containers.securityContext.privileged: true
+  power3:
+    requestObject.spec.volumes.hostPath.path|startswith: /
+  power4:
+    requestObject.spec.template.spec.hostPID: true
+  power5:
+    requestObject.spec.template.spec.hostNetwork: true
+  power6:
+    requestObject.spec.template.spec.containers.securityContext.privileged: true
+  power7:
+    requestObject.spec.template.spec.volumes.hostPath.path|startswith: /
+  power8:
+    requestObject.spec.jobTemplate.spec.template.spec.hostPID: true
+  power9:
+    requestObject.spec.jobTemplate.spec.template.spec.hostNetwork: true
+  power10:
+    requestObject.spec.jobTemplate.spec.template.spec.containers.securityContext.privileged: true
+  power11:
+    requestObject.spec.jobTemplate.spec.template.spec.volumes.hostPath.path|startswith: /
+  node:
+    user.username|startswith: 'system:node:'
+  system:
+    user.username:
+    - system:serviceaccount:kube-system:attachdetach-controller
+    - system:serviceaccount:kube-system:bootstrap-signer
+    - system:serviceaccount:kube-system:certificate-controller
+    - system:serviceaccount:kube-system:clusterrole-aggregation-controller
+    - system:serviceaccount:kube-system:cronjob-controller
+    - system:serviceaccount:kube-system:daemon-set-controller
+    - system:serviceaccount:kube-system:deployment-controller
+    - system:serviceaccount:kube-system:disruption-controller
+    - system:serviceaccount:kube-system:endpoint-controller
+    - system:serviceaccount:kube-system:endpointslice-controller
+    - system:serviceaccount:kube-system:endpointslicemirroring-controller
+    - system:serviceaccount:kube-system:ephemeral-volume-controller
+    - system:serviceaccount:kube-system:expand-controller
+    - system:serviceaccount:kube-system:generic-garbage-collector
+    - system:serviceaccount:kube-system:horizontal-pod-autoscaler
+    - system:serviceaccount:kube-system:job-controller
+    - system:serviceaccount:kube-system:legacy-service-account-token-cleaner
+    - system:serviceaccount:kube-system:namespace-controller
+    - system:serviceaccount:kube-system:node-controller
+    - system:serviceaccount:kube-system:persistent-volume-binder
+    - system:serviceaccount:kube-system:pod-garbage-collector
+    - system:serviceaccount:kube-system:pv-protection-controller
+    - system:serviceaccount:kube-system:pvc-protection-controller
+    - system:serviceaccount:kube-system:replicaset-controller
+    - system:serviceaccount:kube-system:replication-controller
+    - system:serviceaccount:kube-system:resourcequota-controller
+    - system:serviceaccount:kube-system:root-ca-cert-publisher
+    - system:serviceaccount:kube-system:route-controller
+    - system:serviceaccount:kube-system:service-account-controller
+    - system:serviceaccount:kube-system:service-controller
+    - system:serviceaccount:kube-system:statefulset-controller
+    - system:serviceaccount:kube-system:token-cleaner
+    - system:serviceaccount:kube-system:ttl-after-finished-controller
+    - system:serviceaccount:kube-system:ttl-controller
+    - system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller
+  condition: what and (power0 or power1 or power2 or power3 or power4 or power5 or power6 or power7 or power8 or
+    power9 or power10 or power11) and not node and not system
+falsepositives:
+- 'The installation of monitoring, storage and network programs. They need this power: compare with your change
+  plan'
+level: medium

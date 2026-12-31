@@ -19,8 +19,12 @@ For PentAGI, ARTEX, Strix and Shannon we used their source code, recordings of r
 
 | What | Result | Where |
 |---|---|---|
-| **Every rule on a running Wazuh** | 98 of 98 rules. 918 of 918 expected findings from 1,167 events, none too many | Wazuh 5.0.0 |
-| **Every search in a real Splunk** | 110 of 110 found exactly the right events among 3,388. Splunk's own schedule raised 108 of 108 alerts after 48 seconds | Splunk 10.9.0.3 |
+| **Every rule on a running Wazuh** | 121 of 121 rules. 999 of 999 expected findings from 1,310 events, none too many | Wazuh 5.0.0 |
+| **A real break-in with stolen AWS keys** (log published by ThreatDefence, 4,950 lines) | 1,052 lines of the attacker raise an alert. 0 of 891 lines of staff, 0 of 243 of AWS, 3 of 45 of the people who answered the break-in | Our rules, and the engine of Wazuh 5.0.0 |
+| **Web shells in eight recorded attacks on a training website** | All 228 calls found. 13.1 million requests of other websites: only one address that searched for web shells | Our rules |
+| **"Was I attacked?"** `tools/check_logs.py` on ordinary web logs | Two ARTEX attacks and eight others: "somebody probably got in", with the right addresses. Three scans: "attack". 22 honest visits: nothing | `check-logs.md` |
+| **The same recordings with this kit and ThreatDefence** | ARTEX attack 1: 529 requests reported, and 5. ARTEX attack 2: 29, and 1. Honest visits: none, and none | `compare.md` |
+| **Every search in a real Splunk** | 138 of 138 found exactly the right events among 3,910. Splunk's own schedule raised 136 of 136 alerts after 64 seconds | Splunk 10.9.0.3 |
 | **Real log lines of an attacked server** | 27,784 lines. Splunk and our own program found the same 9,028 events of 30 rules, rule by rule | Splunk 10.9.0.3 |
 | **A recorded ARTEX attack, cut off by its behaviour alone** | At request 218 of 938, 105 seconds after its start, 2.2 seconds after the limit. 77% of the requests never reached the server | nginx, fail2ban, nftables |
 | **A second recorded ARTEX attack** | At request 76 of 790. 91% never reached the server | The same |
@@ -33,7 +37,7 @@ For PentAGI, ARTEX, Strix and Shannon we used their source code, recordings of r
 | **Pages that show secrets to a visitor without a login** | `tools/check_open_answers.py` named a page of the training shop with the password hashes and e-mail addresses of five accounts. One line in `protect/nginx-closed-paths.conf` closed it in nine spellings, and ordinary pages kept working | Training shop behind real nginx |
 | **Uploads that attack the reader** (XML, ZIP) | 43 of 43 refused, 16 of 16 honest ones passed | ModSecurity 3 with the OWASP rules |
 | **Windows** | 14 of 14 attack cases raised the right alert, 11 of 11 near misses stayed silent, on both systems | Windows 11, Windows Server 2022 |
-| **Network signatures** | 28 of 28 fired with live traffic. About 2,515 ordinary requests: no alert | Suricata 7.0.17 and 8.0.9 |
+| **Network signatures** | All 31 that alert fired with live traffic, also the one for a server that calls a visitor back. About 2,515 ordinary requests: no alert | Suricata 7.0.17 and 8.0.9 |
 | **The block keeper guards the allow list of the blocks** | A change to the allow list is reported within 5 seconds. With `--guard-allow-list` the entry is taken out at once, and the next attack was blocked | Real fail2ban and block keeper |
 | **An attacker with many addresses of one network** | Whole network held about one second after the fourth address. The neighbour network got its page at every check | Real nginx, fail2ban and nftables |
 | **A silent server** | A missing protection program and a killed agent, both reported after 22 minutes. All clear after their return | A real agent and a running Wazuh 5.0.0 |
@@ -653,13 +657,14 @@ All on Wazuh 5.0.0, except the rows that say "calculated" or "stand-in server".
 
 | Test | Result |
 |---|---|
-| **Every rule on a running server** (`tests/test_rules_live.py`): 1,167 made events, at least one for each rule, compared with the findings of the detectors | **98 of 98 rules, 918 of 918 findings, none too many** |
-| The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 1,891 of 1,891 cases and 356 of 356 raw log lines right |
+| **Every rule on a running server** (`tests/test_rules_live.py`): 1,310 made events, at least one for each rule, compared with the findings of the detectors | **121 of 121 rules, 999 of 999 findings, none too many** |
+| The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 2,121 of 2,121 cases and 366 of 366 raw log lines right, among them 7 attacks that write the field names of another log to hide |
+| The logs of three attacks on a cloud, 6,731 lines, through the decoders in the real engine (`tests/test_cloud.py --engine`) | The same lines as with our own program, rule by rule. 1,469 lines are stored |
 | **Counting monitors on a running server** (`tests/test_wazuh5_threshold.py --live`), 175 events, also near misses, the ten monitors and the three optional ones | **13 of 13 right** |
 | Full path: nginx, Suricata and Falco write real logs, a real agent sends them, the server raises alerts | 30 of 30 rules, the slowest after 42 to 92 seconds. A second machine that did similar but harmless things raised no alert |
 | Counting monitors started by the server's own schedule | Alarm after 102 to 152 seconds |
 | One request for a decoy path, alarm "High finding" | After 107 seconds |
-| "High finding", calculated without a server (`tests/test_high_alarm.py`) | All 38 rules of the level high raise it, the 60 others do not. 18 of 18 spellings of the decoy account. 72 findings of one rule and one address give one alarm |
+| "High finding", calculated without a server (`tests/test_high_alarm.py`) | All 48 rules of the level high raise it, the 73 others do not. 18 of 18 spellings of the decoy account. 72 findings of one rule and one address give one alarm |
 | "Server gave away a system file", a harmless page with such a line | Finding after 10 seconds, alarm after less than 2 minutes |
 | Alarm for one account, real indexer, 15 events (`accounts.md`) | 3 different records from 3 addresses: alarm. Fewer records, records that were not refused, old refusals: silent |
 | Update from one version of the rules to the next, on a running server | 179 of 179 test requests were checked during the change |
@@ -681,11 +686,11 @@ All in Splunk Enterprise 10.9.0.3 with the app as shipped.
 
 | Test | Result |
 |---|---|
-| **All 110 searches,** 3,388 made events, also near misses (`tests/test_splunk_live.py`) | 110 of 110 found exactly the right events |
-| Splunk's own schedule | 108 of 108 searches raised their alert after 48 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
+| **All 138 searches,** 3,910 made events, also near misses (`tests/test_splunk_live.py`) | 138 of 138 found exactly the right events |
+| Splunk's own schedule | 136 of 136 searches raised their alert after 64 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
 | **One alert an hour** for each address and server, or server and account | 1,829 groups raised 1,829 alerts. The later runs found the same groups 3,658 times and raised none |
 | An attacker who goes on: 300 requests in one second with 300 names and pages, then 40 more with new names | 1 alert, then none. A second address, account or container in the same hour: its own alert, 5 of 5 |
-| The filters and the readers of the log, checked without a server (`tests/test_splunk.py`) | 101 of 101 filters and 190 of 190 raw log lines right |
+| The filters and the readers of the log, checked without a server (`tests/test_splunk.py`) | 123 of 123 filters and 193 of 193 raw log lines right |
 
 **Real logs of the attacked server.** We loaded nginx, web firewall, fail2ban, block keeper, Falco, Suricata alerts, SSH logins and kernel lines of the first live attack into Splunk. All 27,784 lines arrived with their own time. Our own program looked at the same lines. **Both agree in everything:** 30 rules with 9,028 events, each with the same second and the same address, and 8 counting searches with the same addresses and accounts. The other 48 searches of that version found nothing in both.
 
@@ -721,6 +726,7 @@ All in Splunk Enterprise 10.9.0.3 with the app as shipped.
 | Harmless programs with the names of AI agents and model servers | 12 of 12 seen, 0 of 7 near misses |
 | Planted decoy file | 9 of 9 programs that opened it, 5 of 5 that only list it stayed silent |
 | Protection stopped, blocks removed, logs opened or deleted (`tests/test_log_protection.py`) | 98 of 98 cases with the right alert, 20 kinds of ordinary work silent, 4 with the medium alert that the guide names. No event lost |
+| A program that runs from memory or under the name of a kernel process, a search for keys, a new SSH key (written, moved or changed with `sed`), a tunnel program (`tests/test_host_rules.py`) | 10 of 10 with the right alert. 6 kinds of ordinary work and the start of containers: silent |
 | Programs that a web service or a database starts | All reported within one second |
 | The filter for AI-style commands on real recordings | It drops 117 of 70,139 commands that the rules look for |
 
@@ -746,7 +752,7 @@ The Windows decoder of Wazuh read 15 of 15 events in the original Sysmon format 
 
 ### Sigma
 
-104 rules, the source of the Wazuh rules and the Splunk searches. The official check `sigma check` reports 0 errors and 0 condition errors. Four low remarks name a real `*` that the rules look for. We compared the rules with the 4,068 rules of the public SigmaHQ collection: no rule has the same id, title or detection.
+126 rules, the source of the Wazuh rules and the Splunk searches. The official check `sigma check` reports 0 errors and 0 condition errors. Four low remarks name a real `*` that the rules look for. We compared the rules with the 4,076 rules of the public SigmaHQ collection and the 425 of ThreatDefence: no rule has the same id, title or detection.
 
 ### Logs
 
@@ -862,6 +868,7 @@ Who would be blocked on two ordinary websites (calculated, `behaviour-block.md`,
 | Any `Chrome/NNN.0` name | 319 ordinary requests match |
 | Fast bursts followed by pauses | Agent 12%, ordinary 11.3%: no difference |
 | Pauses for thinking (3 to 90 seconds) | For each 100 requests: ARTEX 2 to 3, live attacker 7 to 40, ordinary sessions 19 to 23, human testers 6 to 11: no difference |
+| Three or more of `robots.txt`, site map and API descriptions in 15 minutes, without a script or picture | 0 in the two recorded ARTEX attacks. On ordinary websites 7 hits, all of programs that also asked for other typical files |
 | Pages without their scripts and pictures | 90% of the ordinary programs on two websites load none either |
 | Ignore files such as `ads.txt` and ask for 3 script requests | Halves the false alarms (31 to 15 in 120 days), but loses 5 of 12 windows of our attack agent |
 | Answer 200 as a successful login for every login page | 17 public websites with WordPress answered 4.58 million attempts with 200 in 48 days. There, 302 means a login |
@@ -1043,6 +1050,9 @@ python3 tests/test_container_shell.py    # real Falco: who started a shell in a 
 python3 tests/test_no_shell.py           # web services cannot start programs. 2.5 GB
 python3 tests/test_ssh_settings.py       # the SSH settings with a real sshd
 python3 tests/test_ssh_inside.py         # SSH settings and session guard. 2.5 GB. With --falco: real Falco
+python3 tests/test_check_logs.py         # the log check: many forms of log, honest visitors, tricks of a visitor. No server
+python3 tests/test_host_rules.py         # real Falco: hidden programs, search for keys, new SSH keys. 600 MB, about a minute
+python3 tests/test_cloud.py --data FOLDER # the cloud rules on published logs of real attacks. With --engine: also the engine of Wazuh, docker, 512 MB
 python3 tests/test_suricata.py           # docker and scapy
 python3 tests/test_suricata_live.py      # all signatures with real programs in Suricata 7 and 8. About a minute
 python3 tests/test_send_alarms_live.py   # a real Wazuh indexer sends to our own receivers in a closed network. 3 GB, about 3 minutes
@@ -1074,6 +1084,9 @@ We used these sets for measurements only. The recordings are not in this kit. So
 | [OpenCitations access logs](https://zenodo.org/records/20291127) | CC0 |
 | [SecRepo web logs](https://www.secrepo.com/self.logs/) | CC BY 4.0 |
 | [Bear Builds Honeynet](https://zenodo.org/records/24705488) | CC BY 4.0 |
+| [Multi-Attacker Web Attack Log Dataset](https://zenodo.org/records/23308212): eight attacks on a training website | CC BY 4.0 |
+| [Apache access log with labels](https://huggingface.co/datasets/EgilKarlsen/ApacheAccessLabeled): a hacked website | None stated |
+| [ThreatDefence](https://github.com/ThreatDefence/agentic-attack-detections): logs of attacks on AWS, Azure and Kubernetes | MIT |
 | [Cochise](https://github.com/andreashappe/cochise) | MIT |
 | [BoxPwnr traces](https://github.com/0ca/BoxPwnr-Traces) | AGPL-3.0, with a note against training |
 | [Cybench trajectories](https://huggingface.co/datasets/antieval/cybench-trajectories) | None stated |

@@ -67,17 +67,17 @@ def binary(sp):
     check(n == 8, f"NO_BINARY_CHECK = true: a log full of bytes that are no text is read, {n} of 8 lines"); print(f"  without this setting: {m} of 8 lines" + (". Splunk left out the file" if not m else ""))
 # ---- every search
 def who(r, names, addr):
-    for k in ("userPrincipalName", "userIdentity_arn", "src", "host", "dest"):
+    for k in ("ipAddress", "userPrincipalName", "userIdentity_arn", "app_id", "src", "host", "dest", "user"):
         for v in [r[k]] if isinstance(r.get(k), str) else r.get(k) or []:
-            v = addr.get(v, v.split("/")[0])
+            v = addr.get(v) or (v.split("/")[-1] if v.startswith("arn:") else v.split(":")[-1] if v.startswith("system:") else v.split("/")[0]); v = v.removeprefix("alice-")
             if v in names: return v
     return "unknown " + json.dumps(r)[:200]
 def searches(sp):
     import splunk_cases as c
     now = time.time(); write(sp, "events", [(name, f, json.dumps({"time": round(now - ago, 3), **x}) if isinstance(x, dict) else c.stamp(x, now - ago)[1]) for name, ago, f, x, _ in c.EV])
     n = seen(sp, 'source="/opt/splunk/lab/*"', len(c.EV), earliest="-75m@m"); check(n == len(c.EV), f"{n} of {len(c.EV)} test events indexed after {time.time() - now:.0f} s, each with its own time")
-    for m in sorted(set(c.MAC.values())):
-        want = sum(any(k == m for k, _ in x[4]) for x in c.EV); got = sp.count(f"`{m}` | search source=\"{LAB}/*\" | where {'isnotnull(signature)' if m in c.RAW or m == 'ai_firewall' else 'true()'}", earliest="-75m@m"); check(got == want, f"macro {m} sees {got} events", f"it should see {want}")
+    for m in sorted(set(c.MAC.values()) | {"ai_azure_log"}):
+        want = sum(any(k == m for k, _ in x[4]) for x in c.EV); got = sp.count(f"`{m}` | search source=\"{LAB}/*\" | where {'isnotnull(signature)' if m in c.RAW - c.CLOUDLOG or m == 'ai_firewall' else 'true()'}", earliest="-75m@m"); check(got == want, f"macro {m} sees {got} events", f"it should see {want}")
     S = sp.saved(); check(set(S) == set(c.SEARCHES), f"Splunk lists {len(S)} searches"); check(all(x["disabled"] for x in S.values()), "all of them are switched off at first")
     names = {x[0] for x in c.EV}; hits = {}; text = {x[0]: x[3] for x in c.EV}
     show = lambda ns: [(n, str(text.get(n))[:220]) for n in sorted(ns)[:3]]
