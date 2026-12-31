@@ -12,6 +12,13 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 13.1
+
+- **Falco:** the rule for hidden programs (started from memory, or with the name of a kernel process) now stands before all other rules for commands. So no word in a command can hide such a program.
+- **"False entry written into the log of logins or of the protection"** also finds lines that somebody adds to the logs of fail2ban, the block keeper, the web firewall, Falco, the audit system and the session guard.
+
+**On your servers:** copy `protect/falco-ai-agents.yaml` again, replace the Wazuh 4 file, and do the normal update for Wazuh 5 and Splunk.
+
 ## Version 13
 
 **New: four alerts for an intruder who is already logged in**
@@ -25,7 +32,7 @@ They were built from a live attack on our lab, and measured in 592,642 recorded 
 
 **Improved**
 
-- **Wazuh 4:** a line of the kernel, of the watchdog, of fail2ban or of the web firewall counts only if this program wrote it. The same words in a user name or in a web address raise nothing. 119 alerts, 1,396 log lines tested in the real engine.
+- **Wazuh 4:** a line of the kernel, of the watchdog, of fail2ban or of the web firewall counts only if this program wrote it. The same words in a user name or in a web address raise nothing. 119 alerts, 1,404 log lines tested in the real engine.
 - **Web shells:** addresses with half-coded dots, such as `/index.php/.%2e/uploads/x.php`, are found too.
 - **`tools/check_logs.py`** checks every form in which a server can read an address, also if it is coded twice.
 

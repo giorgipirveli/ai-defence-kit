@@ -7,7 +7,7 @@ description: 'Somebody writes a line that looks like a message of the SSH server
 
   Evidence: Seen in an attack on our lab: 12 such lines, to make fail2ban block other addresses. 0 of 592,642 commands
   in public collections (people, scripts, coding assistants, attackers). NOT seen: a program of the attacker that
-  writes to the log by itself, and echo in an open shell.'
+  writes to the log by itself, echo in an open shell, and a name without the folder (cd /var/log first).'
 author: AI agent defence kit
 date: '2026-12-24'
 tags:
@@ -30,13 +30,115 @@ detection:
     - ';logger '
     - ' systemd-cat '
     - '/systemd-cat '
+    - /dev/log
+  append:
+    CommandLine|contains:
     - '>> /var/log/auth.log'
     - '>>/var/log/auth.log'
+    - '>> "/var/log/auth.log'
+    - '>> ''/var/log/auth.log'
+    - '>>"/var/log/auth.log'
+    - '>>''/var/log/auth.log'
+    - tee -a /var/log/auth.log
+    - tee --append /var/log/auth.log
     - '>> /var/log/secure'
     - '>>/var/log/secure'
-    - tee -a /var/log/auth.log
+    - '>> "/var/log/secure'
+    - '>> ''/var/log/secure'
+    - '>>"/var/log/secure'
+    - '>>''/var/log/secure'
     - tee -a /var/log/secure
-    - '> /dev/log'
+    - tee --append /var/log/secure
+    - '>> /var/log/syslog'
+    - '>>/var/log/syslog'
+    - '>> "/var/log/syslog'
+    - '>> ''/var/log/syslog'
+    - '>>"/var/log/syslog'
+    - '>>''/var/log/syslog'
+    - tee -a /var/log/syslog
+    - tee --append /var/log/syslog
+    - '>> /var/log/messages'
+    - '>>/var/log/messages'
+    - '>> "/var/log/messages'
+    - '>> ''/var/log/messages'
+    - '>>"/var/log/messages'
+    - '>>''/var/log/messages'
+    - tee -a /var/log/messages
+    - tee --append /var/log/messages
+    - '>> /var/log/kern.log'
+    - '>>/var/log/kern.log'
+    - '>> "/var/log/kern.log'
+    - '>> ''/var/log/kern.log'
+    - '>>"/var/log/kern.log'
+    - '>>''/var/log/kern.log'
+    - tee -a /var/log/kern.log
+    - tee --append /var/log/kern.log
+    - '>> /var/log/nginx/'
+    - '>>/var/log/nginx/'
+    - '>> "/var/log/nginx/'
+    - '>> ''/var/log/nginx/'
+    - '>>"/var/log/nginx/'
+    - '>>''/var/log/nginx/'
+    - tee -a /var/log/nginx/
+    - tee --append /var/log/nginx/
+  guard:
+    CommandLine|contains:
+    - '>> /var/log/fail2ban.log'
+    - '>>/var/log/fail2ban.log'
+    - '>> "/var/log/fail2ban.log'
+    - '>> ''/var/log/fail2ban.log'
+    - '>>"/var/log/fail2ban.log'
+    - '>>''/var/log/fail2ban.log'
+    - tee -a /var/log/fail2ban.log
+    - tee --append /var/log/fail2ban.log
+    - '>> /var/log/ai-block-keeper.log'
+    - '>>/var/log/ai-block-keeper.log'
+    - '>> "/var/log/ai-block-keeper.log'
+    - '>> ''/var/log/ai-block-keeper.log'
+    - '>>"/var/log/ai-block-keeper.log'
+    - '>>''/var/log/ai-block-keeper.log'
+    - tee -a /var/log/ai-block-keeper.log
+    - tee --append /var/log/ai-block-keeper.log
+    - '>> /var/log/ai-waf/'
+    - '>>/var/log/ai-waf/'
+    - '>> "/var/log/ai-waf/'
+    - '>> ''/var/log/ai-waf/'
+    - '>>"/var/log/ai-waf/'
+    - '>>''/var/log/ai-waf/'
+    - tee -a /var/log/ai-waf/
+    - tee --append /var/log/ai-waf/
+    - '>> /var/log/modsecurity/'
+    - '>>/var/log/modsecurity/'
+    - '>> "/var/log/modsecurity/'
+    - '>> ''/var/log/modsecurity/'
+    - '>>"/var/log/modsecurity/'
+    - '>>''/var/log/modsecurity/'
+    - tee -a /var/log/modsecurity/
+    - tee --append /var/log/modsecurity/
+    - '>> /var/log/aisoc-session-guard.json'
+    - '>>/var/log/aisoc-session-guard.json'
+    - '>> "/var/log/aisoc-session-guard.json'
+    - '>> ''/var/log/aisoc-session-guard.json'
+    - '>>"/var/log/aisoc-session-guard.json'
+    - '>>''/var/log/aisoc-session-guard.json'
+    - tee -a /var/log/aisoc-session-guard.json
+    - tee --append /var/log/aisoc-session-guard.json
+    - '>> /var/log/falco/'
+    - '>>/var/log/falco/'
+    - '>> "/var/log/falco/'
+    - '>> ''/var/log/falco/'
+    - '>>"/var/log/falco/'
+    - '>>''/var/log/falco/'
+    - tee -a /var/log/falco/
+    - tee --append /var/log/falco/
+    - '>> /var/log/audit/'
+    - '>>/var/log/audit/'
+    - '>> "/var/log/audit/'
+    - '>> ''/var/log/audit/'
+    - '>>"/var/log/audit/'
+    - '>>''/var/log/audit/'
+    - tee -a /var/log/audit/
+    - tee --append /var/log/audit/
   text:
     CommandLine|contains:
     - Failed password
@@ -52,7 +154,7 @@ detection:
     - ai-watchdog-repaired
     - egress-blocked
     - app-port-blocked
-  condition: (start or inside) and text
+  condition: ((start or inside or append) and text) or guard
 falsepositives:
 - Somebody tests the rules of a SIEM or of fail2ban with a made line
 level: high

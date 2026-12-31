@@ -2,7 +2,7 @@
 
 Do you still run **Wazuh 4**? Then use the rules in `rules/wazuh4`. They come from the same source as the rules for Wazuh 5.
 
-**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,396 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
+**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,404 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
 
 ## What you get
 

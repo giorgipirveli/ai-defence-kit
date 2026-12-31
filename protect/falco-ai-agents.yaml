@@ -111,6 +111,22 @@
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: WARNING
   tags: [aisoc, process]
+# ---------- Hidden program. Keep this rule before all others for commands (only the decoy account stands higher): else an attacker hides it behind a word that another rule looks for ----------
+# runc and crun start from memory by design. A name can be chosen freely, so the program that starts them must fit too. CHANGE-ME: the full path of a program of yours that starts others from memory
+- list: aisoc_memory_programs
+  items: [runc, crun, "runc:[2:INIT]", "runc:[1:CHILD]", "runc:[0:PARENT]", memfd-bind]
+- list: aisoc_memory_parents
+  items: [/usr/bin/containerd-shim-runc-v2, /usr/local/bin/containerd-shim-runc-v2, /usr/bin/containerd-shim, /usr/bin/containerd, /usr/bin/dockerd, /usr/bin/buildkitd, /usr/bin/podman, /usr/bin/conmon, /usr/libexec/podman/conmon, /usr/bin/crio, /usr/bin/runc, /usr/sbin/runc, /usr/local/bin/runc, /usr/local/sbin/runc, /usr/bin/crun]
+- macro: aisoc_container_runtime
+  condition: (proc.name in (aisoc_memory_programs) and (proc.pexepath in (aisoc_memory_parents) or proc.pexepath contains "memfd:runc_cloned" or proc.pexepath startswith "/var/lib/rancher/"))
+- rule: AISOC program started from memory or under the name of a kernel process
+  desc: A program without a file on the disk, or with the name of a process of the Linux kernel. Real kernel processes never start a program. The false name stands in proc.exe, not in proc.cmdline.
+  condition: >
+    aisoc_exec and ((proc.is_exe_from_memfd=true and not aisoc_container_runtime) or
+     proc.exe startswith "[kworker" or proc.exe startswith "kworker/" or proc.exe startswith "[kthreadd" or proc.exe startswith "[ksoftirqd" or proc.exe startswith "[migration/" or proc.exe startswith "[rcu_")
+  output: "exec user=%user.name exe=%proc.exepath called=%proc.exe parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: WARNING
+  tags: [aisoc, process]
 # ---------- Shell in a production container, started from outside (docker exec, kubectl exec) ----------
 # SEES ONLY SHELLS. A program that somebody starts directly raises nothing, also in a container on the list: docker exec web curl, docker exec db psql, docker exec web python3.
 #   Such a start is in the record of the host: search the recorded commands for "docker exec" (protect/session-commands.rules).
@@ -240,8 +256,12 @@
 - rule: AISOC false log entry
   desc: A command writes a line that looks like a message of the SSH server, of fail2ban, of the web firewall or of a guard of this kit
   condition: >
-    aisoc_exec and (proc.name in (logger, systemd-cat) or proc.cmdline contains "logger " or proc.cmdline contains "systemd-cat " or proc.cmdline contains "/var/log/auth.log" or proc.cmdline contains "/var/log/secure" or proc.cmdline contains "/dev/log") and
-    (proc.cmdline contains "Failed password" or proc.cmdline contains "Invalid user " or proc.cmdline contains "authentication failure" or proc.cmdline contains "Accepted password" or proc.cmdline contains "Accepted publickey" or proc.cmdline contains "session opened for user" or proc.cmdline contains "fail2ban.actions" or proc.cmdline contains "ModSecurity: " or
+    aisoc_exec and (proc.name in (logger, systemd-cat) or proc.cmdline contains "logger " or proc.cmdline contains "systemd-cat " or proc.cmdline contains "/dev/log" or
+     (proc.cmdline contains "/var/log/" and (proc.cmdline contains ">>" or proc.cmdline contains "tee -a " or proc.cmdline contains "tee --append "))) and
+    (((proc.cmdline contains ">>" or proc.cmdline contains "tee -a " or proc.cmdline contains "tee --append ") and
+      (proc.cmdline contains "/var/log/fail2ban.log" or proc.cmdline contains "/var/log/ai-block-keeper.log" or proc.cmdline contains "/var/log/ai-waf/" or proc.cmdline contains "/var/log/modsecurity/" or
+       proc.cmdline contains "/var/log/aisoc-session-guard.json" or proc.cmdline contains "/var/log/falco/" or proc.cmdline contains "/var/log/audit/")) or
+     proc.cmdline contains "Failed password" or proc.cmdline contains "Invalid user " or proc.cmdline contains "authentication failure" or proc.cmdline contains "Accepted password" or proc.cmdline contains "Accepted publickey" or proc.cmdline contains "session opened for user" or proc.cmdline contains "fail2ban.actions" or proc.cmdline contains "ModSecurity: " or
      proc.cmdline contains "ai-block-keeper " or proc.cmdline contains "ai-watchdog-failed" or proc.cmdline contains "ai-watchdog-repaired" or proc.cmdline contains "egress-blocked" or proc.cmdline contains "app-port-blocked")
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: NOTICE
@@ -266,21 +286,6 @@
     aisoc_exec and ((proc.cmdline contains "find " and proc.cmdline contains " -perm ") or proc.cmdline contains "getcap -r" or proc.cmdline contains "getcap / -r")
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: NOTICE
-  tags: [aisoc, process]
-# runc and crun start from memory by design. A name can be chosen freely, so the program that starts them must fit too. CHANGE-ME: the full path of a program of yours that starts others from memory
-- list: aisoc_memory_programs
-  items: [runc, crun, "runc:[2:INIT]", "runc:[1:CHILD]", "runc:[0:PARENT]", memfd-bind]
-- list: aisoc_memory_parents
-  items: [/usr/bin/containerd-shim-runc-v2, /usr/local/bin/containerd-shim-runc-v2, /usr/bin/containerd-shim, /usr/bin/containerd, /usr/bin/dockerd, /usr/bin/buildkitd, /usr/bin/podman, /usr/bin/conmon, /usr/libexec/podman/conmon, /usr/bin/crio, /usr/bin/runc, /usr/sbin/runc, /usr/local/bin/runc, /usr/local/sbin/runc, /usr/bin/crun]
-- macro: aisoc_container_runtime
-  condition: (proc.name in (aisoc_memory_programs) and (proc.pexepath in (aisoc_memory_parents) or proc.pexepath contains "memfd:runc_cloned" or proc.pexepath startswith "/var/lib/rancher/"))
-- rule: AISOC program started from memory or under the name of a kernel process
-  desc: A program without a file on the disk, or with the name of a process of the Linux kernel. Real kernel processes never start a program. The false name stands in proc.exe, not in proc.cmdline.
-  condition: >
-    aisoc_exec and ((proc.is_exe_from_memfd=true and not aisoc_container_runtime) or
-     proc.exe startswith "[kworker" or proc.exe startswith "kworker/" or proc.exe startswith "[kthreadd" or proc.exe startswith "[ksoftirqd" or proc.exe startswith "[migration/" or proc.exe startswith "[rcu_")
-  output: "exec user=%user.name exe=%proc.exepath called=%proc.exe parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
-  priority: WARNING
   tags: [aisoc, process]
 - rule: AISOC login key for SSH written
   desc: Somebody wrote into a list of keys that open an account over SSH

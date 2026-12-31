@@ -19,13 +19,13 @@ For PentAGI, ARTEX, Strix and Shannon we used their source code, recordings of r
 
 | What | Result | Where |
 |---|---|---|
-| **Every rule on a running Wazuh** | 126 of 126 rules. 1,030 of 1,030 expected findings from 1,362 events, none too many | Wazuh 5.0.0 |
+| **Every rule on a running Wazuh** | 126 of 126 rules. 1,035 of 1,035 expected findings from 1,370 events, none too many | Wazuh 5.0.0 |
 | **A real break-in with stolen AWS keys** (log published by ThreatDefence, 4,950 lines) | 1,052 lines of the attacker raise an alert. 0 of 891 lines of staff, 0 of 243 of AWS, 3 of 45 of the people who answered the break-in | Our rules, and the engine of Wazuh 5.0.0 |
 | **Web shells in eight recorded attacks on a training website** | All 228 calls found. 13.1 million requests of other websites: only one address that searched for web shells | Our rules |
 | **"Was I attacked?"** `tools/check_logs.py` on ordinary web logs | Two ARTEX attacks and eight others: "somebody probably got in", with the right addresses. Three scans: "attack". 22 honest visits: nothing | `check-logs.md` |
 | **The same recordings with this kit and ThreatDefence** | ARTEX attack 1: 529 requests reported, and 5. ARTEX attack 2: 29, and 1. Honest visits: none, and none | `compare.md` |
-| **Every alert for Wazuh 4 in its real engine** | 1,396 of 1,396 log lines right: every attack line with the strongest alert that fits, no harmless line with one | Wazuh 4.14.12, `install-wazuh4.md` |
-| **Every search in a real Splunk** | 143 of 143 found exactly the right events among 4,014. Splunk's own schedule raised 141 of 141 alerts after 56 seconds | Splunk 10.9.0.3 |
+| **Every alert for Wazuh 4 in its real engine** | 1,404 of 1,404 log lines right: every attack line with the strongest alert that fits, no harmless line with one | Wazuh 4.14.12, `install-wazuh4.md` |
+| **Every search in a real Splunk** | 143 of 143 found exactly the right events among 4,030. Splunk's own schedule raised 141 of 141 alerts after 80 seconds | Splunk 10.9.0.3 |
 | **Real log lines of an attacked server** | 27,784 lines. Splunk and our own program found the same 9,028 events of 30 rules, rule by rule | Splunk 10.9.0.3 |
 | **A recorded ARTEX attack, cut off by its behaviour alone** | At request 218 of 938, 105 seconds after its start, 2.2 seconds after the limit. 77% of the requests never reached the server | nginx, fail2ban, nftables |
 | **A second recorded ARTEX attack** | At request 76 of 790. 91% never reached the server | The same |
@@ -459,7 +459,7 @@ Measured in a virtual machine: Debian 13, real SSH server, auditd and Falco 0.45
 
 So the kit ships the auditd file. Both ways also record passwords that stand on a command line. Text that the shell handles itself (`cd`, `echo`) appears in neither. **The local file is not a safe record:** a login can fill it with useless lines, so send it to Wazuh or Splunk at once.
 
-**An intruder looks around and touches the logs.** Four rules, counted in public collections of commands. Real Falco saw 4 of 4 such commands and stayed silent for 4 of 4 similar ones (`tests/test_host_rules.py`).
+**An intruder looks around and touches the logs.** Four rules, counted in public collections of commands. Real Falco saw 5 of 5 such commands and stayed silent for 5 of 5 similar ones (`tests/test_host_rules.py`).
 
 | Rule | People at work and scripts, 331,414 commands | SSH bots, 29,191 | AI agents in security tasks, 23,554 |
 |---|---|---|---|
@@ -538,7 +538,7 @@ So first make the firewall quiet for your users, then use this alarm.
 **Design limits**
 
 - The medium login rule needs HTTPS. Browsers send two of the three headers only there: over plain HTTP all 19 ordinary logins would match.
-- WordPress answers `/wp-json/wp/v2/users` with a public list of authors (1,030 times in one log), so this address is not in our list.
+- WordPress answers `/wp-json/wp/v2/users` with a public list of authors (1,035 times in one log), so this address is not in our list.
 - The public logs hold no logins of real visitors together with these headers. Watch the medium rules on your own traffic before you rely on them.
 
 ### An attacker that adapts, whatever the tool or the model
@@ -667,8 +667,8 @@ All on Wazuh 5.0.0, except the rows that say "calculated" or "stand-in server".
 
 | Test | Result |
 |---|---|
-| **Every rule on a running server** (`tests/test_rules_live.py`): 1,362 made events, at least one for each rule, compared with the findings of the detectors | **126 of 126 rules, 1,030 of 1,030 findings, none too many** |
-| The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 2,209 of 2,209 cases and 366 of 366 raw log lines right, among them 7 attacks that write the field names of another log to hide |
+| **Every rule on a running server** (`tests/test_rules_live.py`): 1,370 made events, at least one for each rule, compared with the findings of the detectors | **126 of 126 rules, 1,035 of 1,035 findings, none too many** |
+| The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 2,217 of 2,217 cases and 366 of 366 raw log lines right, among them 7 attacks that write the field names of another log to hide |
 | The logs of three attacks on a cloud, 6,731 lines, through the decoders in the real engine (`tests/test_cloud.py --engine`) | The same lines as with our own program, rule by rule. 1,469 lines are stored |
 | **Counting monitors on a running server** (`tests/test_wazuh5_threshold.py --live`), 175 events, also near misses, the ten monitors and the three optional ones | **13 of 13 right** |
 | Full path: nginx, Suricata and Falco write real logs, a real agent sends them, the server raises alerts | 30 of 30 rules, the slowest after 42 to 92 seconds. A second machine that did similar but harmless things raised no alert |
@@ -696,8 +696,8 @@ All in Splunk Enterprise 10.9.0.3 with the app as shipped.
 
 | Test | Result |
 |---|---|
-| **All 143 searches,** 4,014 made events, also near misses (`tests/test_splunk_live.py`) | 143 of 143 found exactly the right events |
-| Splunk's own schedule | 141 of 141 searches raised their alert after 56 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
+| **All 143 searches,** 4,030 made events, also near misses (`tests/test_splunk_live.py`) | 143 of 143 found exactly the right events |
+| Splunk's own schedule | 141 of 141 searches raised their alert after 80 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
 | **One alert an hour** for each address and server, or server and account | 1,829 groups raised 1,829 alerts. The later runs found the same groups 3,658 times and raised none |
 | An attacker who goes on: 300 requests in one second with 300 names and pages, then 40 more with new names | 1 alert, then none. A second address, account or container in the same hour: its own alert, 5 of 5 |
 | The filters and the readers of the log, checked without a server (`tests/test_splunk.py`) | 123 of 123 filters and 193 of 193 raw log lines right |

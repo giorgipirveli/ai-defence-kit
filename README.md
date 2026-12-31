@@ -41,7 +41,7 @@ Then we wrote the rules, and hardened them in our lab with live AI attacks, roun
 | Dangerous uploads | 43 of 43 refused, 16 of 16 honest files passed |
 | Records of other customers, 60 spellings of the address, in a test application | 58 opened without the owner check, 0 with it |
 | Log of a real break-in with stolen AWS keys, published by ThreatDefence | 1,052 lines of the attacker raise an alert, 0 of 891 lines of staff |
-| Wazuh 4.14.12, real engine | 1,396 of 1,396 log lines right, attacks and harmless ones |
+| Wazuh 4.14.12, real engine | 1,404 of 1,404 log lines right, attacks and harmless ones |
 | Wazuh 5.0.0 and Splunk 10.9 | 126 of 126 Wazuh rules and 143 of 143 searches found their test events |
 
 False alarms of the web rules were counted in 13.0 million requests of public web logs. Every number: `docs/results.md`.

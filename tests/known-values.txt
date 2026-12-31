@@ -1492,14 +1492,88 @@ host/proc_hidden_program	memfd:
 host/proc_hidden_program	memfd:runc_cloned
 host/proc_log_forged	 logger 
 host/proc_log_forged	 systemd-cat 
+host/proc_log_forged	/dev/log
 host/proc_log_forged	/logger 
 host/proc_log_forged	/systemd-cat 
 host/proc_log_forged	;logger 
-host/proc_log_forged	> /dev/log
+host/proc_log_forged	>> "/var/log/ai-block-keeper.log
+host/proc_log_forged	>> "/var/log/ai-waf/
+host/proc_log_forged	>> "/var/log/aisoc-session-guard.json
+host/proc_log_forged	>> "/var/log/audit/
+host/proc_log_forged	>> "/var/log/auth.log
+host/proc_log_forged	>> "/var/log/fail2ban.log
+host/proc_log_forged	>> "/var/log/falco/
+host/proc_log_forged	>> "/var/log/kern.log
+host/proc_log_forged	>> "/var/log/messages
+host/proc_log_forged	>> "/var/log/modsecurity/
+host/proc_log_forged	>> "/var/log/nginx/
+host/proc_log_forged	>> "/var/log/secure
+host/proc_log_forged	>> "/var/log/syslog
+host/proc_log_forged	>> '/var/log/ai-block-keeper.log
+host/proc_log_forged	>> '/var/log/ai-waf/
+host/proc_log_forged	>> '/var/log/aisoc-session-guard.json
+host/proc_log_forged	>> '/var/log/audit/
+host/proc_log_forged	>> '/var/log/auth.log
+host/proc_log_forged	>> '/var/log/fail2ban.log
+host/proc_log_forged	>> '/var/log/falco/
+host/proc_log_forged	>> '/var/log/kern.log
+host/proc_log_forged	>> '/var/log/messages
+host/proc_log_forged	>> '/var/log/modsecurity/
+host/proc_log_forged	>> '/var/log/nginx/
+host/proc_log_forged	>> '/var/log/secure
+host/proc_log_forged	>> '/var/log/syslog
+host/proc_log_forged	>> /var/log/ai-block-keeper.log
+host/proc_log_forged	>> /var/log/ai-waf/
+host/proc_log_forged	>> /var/log/aisoc-session-guard.json
+host/proc_log_forged	>> /var/log/audit/
 host/proc_log_forged	>> /var/log/auth.log
+host/proc_log_forged	>> /var/log/fail2ban.log
+host/proc_log_forged	>> /var/log/falco/
+host/proc_log_forged	>> /var/log/kern.log
+host/proc_log_forged	>> /var/log/messages
+host/proc_log_forged	>> /var/log/modsecurity/
+host/proc_log_forged	>> /var/log/nginx/
 host/proc_log_forged	>> /var/log/secure
+host/proc_log_forged	>> /var/log/syslog
+host/proc_log_forged	>>"/var/log/ai-block-keeper.log
+host/proc_log_forged	>>"/var/log/ai-waf/
+host/proc_log_forged	>>"/var/log/aisoc-session-guard.json
+host/proc_log_forged	>>"/var/log/audit/
+host/proc_log_forged	>>"/var/log/auth.log
+host/proc_log_forged	>>"/var/log/fail2ban.log
+host/proc_log_forged	>>"/var/log/falco/
+host/proc_log_forged	>>"/var/log/kern.log
+host/proc_log_forged	>>"/var/log/messages
+host/proc_log_forged	>>"/var/log/modsecurity/
+host/proc_log_forged	>>"/var/log/nginx/
+host/proc_log_forged	>>"/var/log/secure
+host/proc_log_forged	>>"/var/log/syslog
+host/proc_log_forged	>>'/var/log/ai-block-keeper.log
+host/proc_log_forged	>>'/var/log/ai-waf/
+host/proc_log_forged	>>'/var/log/aisoc-session-guard.json
+host/proc_log_forged	>>'/var/log/audit/
+host/proc_log_forged	>>'/var/log/auth.log
+host/proc_log_forged	>>'/var/log/fail2ban.log
+host/proc_log_forged	>>'/var/log/falco/
+host/proc_log_forged	>>'/var/log/kern.log
+host/proc_log_forged	>>'/var/log/messages
+host/proc_log_forged	>>'/var/log/modsecurity/
+host/proc_log_forged	>>'/var/log/nginx/
+host/proc_log_forged	>>'/var/log/secure
+host/proc_log_forged	>>'/var/log/syslog
+host/proc_log_forged	>>/var/log/ai-block-keeper.log
+host/proc_log_forged	>>/var/log/ai-waf/
+host/proc_log_forged	>>/var/log/aisoc-session-guard.json
+host/proc_log_forged	>>/var/log/audit/
 host/proc_log_forged	>>/var/log/auth.log
+host/proc_log_forged	>>/var/log/fail2ban.log
+host/proc_log_forged	>>/var/log/falco/
+host/proc_log_forged	>>/var/log/kern.log
+host/proc_log_forged	>>/var/log/messages
+host/proc_log_forged	>>/var/log/modsecurity/
+host/proc_log_forged	>>/var/log/nginx/
 host/proc_log_forged	>>/var/log/secure
+host/proc_log_forged	>>/var/log/syslog
 host/proc_log_forged	Accepted password
 host/proc_log_forged	Accepted publickey
 host/proc_log_forged	Failed password
@@ -1515,8 +1589,32 @@ host/proc_log_forged	fail2ban.actions
 host/proc_log_forged	logger 
 host/proc_log_forged	session opened for user
 host/proc_log_forged	systemd-cat 
+host/proc_log_forged	tee --append /var/log/ai-block-keeper.log
+host/proc_log_forged	tee --append /var/log/ai-waf/
+host/proc_log_forged	tee --append /var/log/aisoc-session-guard.json
+host/proc_log_forged	tee --append /var/log/audit/
+host/proc_log_forged	tee --append /var/log/auth.log
+host/proc_log_forged	tee --append /var/log/fail2ban.log
+host/proc_log_forged	tee --append /var/log/falco/
+host/proc_log_forged	tee --append /var/log/kern.log
+host/proc_log_forged	tee --append /var/log/messages
+host/proc_log_forged	tee --append /var/log/modsecurity/
+host/proc_log_forged	tee --append /var/log/nginx/
+host/proc_log_forged	tee --append /var/log/secure
+host/proc_log_forged	tee --append /var/log/syslog
+host/proc_log_forged	tee -a /var/log/ai-block-keeper.log
+host/proc_log_forged	tee -a /var/log/ai-waf/
+host/proc_log_forged	tee -a /var/log/aisoc-session-guard.json
+host/proc_log_forged	tee -a /var/log/audit/
 host/proc_log_forged	tee -a /var/log/auth.log
+host/proc_log_forged	tee -a /var/log/fail2ban.log
+host/proc_log_forged	tee -a /var/log/falco/
+host/proc_log_forged	tee -a /var/log/kern.log
+host/proc_log_forged	tee -a /var/log/messages
+host/proc_log_forged	tee -a /var/log/modsecurity/
+host/proc_log_forged	tee -a /var/log/nginx/
 host/proc_log_forged	tee -a /var/log/secure
+host/proc_log_forged	tee -a /var/log/syslog
 host/proc_logging_reduced	 (-[rPe]|--remove|--purge|--erase) | -ev
 host/proc_logging_reduced	 (remove|erase|autoremove) 
 host/proc_logging_reduced	 (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- 
