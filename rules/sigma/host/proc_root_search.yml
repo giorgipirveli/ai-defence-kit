@@ -20,20 +20,7 @@ detection:
   find:
     CommandLine|contains: 'find '
   perm:
-    CommandLine|contains:
-    - -perm -4000
-    - -perm /4000
-    - -perm 4000
-    - -perm -04000
-    - -perm -2000
-    - -perm /2000
-    - -perm -6000
-    - -perm /6000
-    - -perm -u=s
-    - -perm /u=s
-    - -perm -u+s
-    - -perm -g=s
-    - -perm /g=s
+    CommandLine|re: -perm +[^ ]{0,3}(0*[2-7][0-7][0-7][0-7]|[ugoa]*[+=][rwxXt]*s)
   caps:
     CommandLine|contains:
     - getcap -r

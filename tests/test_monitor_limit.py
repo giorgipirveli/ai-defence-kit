@@ -75,6 +75,7 @@ CASES = [  # what is tested, the server, the options, texts that must be printed
     ("later: only the optional alarm is missing", dict(limit=OURS + 2, ours=OURS, installed=True), (*LIVE, "--resume", "--behaviour-alarm"), [f"monitors: {OURS} of {OURS + 1}", "Live."], ["live"]),
     ("two optional alarms: two places more", dict(limit=OURS + 1), (*LIVE, "--many-addresses-alarm", "--account-alarm"), [NO, f"We need {OURS + 3} more places"], []),
     ("the optional alarm for many addresses, enough", dict(limit=OURS + 2), (*LIVE, "--many-addresses-alarm"), ["Live."], GO),
+    ("the optional alarm for records, enough", dict(limit=OURS + 2), (*LIVE, "--records-alarm"), ["Live."], GO),
     ("the optional alarm is not for the test space", {}, ("--to", "test", "--behaviour-alarm"), ["--behaviour-alarm works with --to live, --update", "EXIT 2"], []),
     ("a transient setting goes before ours", dict(where="transient"), (*LIVE, RAISE), ["STOPPED: the server still allows only 10", "transient setting"], [to(OURS + 10)]),
     ("the server does not take the new value", dict(stuck=True), (*LIVE, RAISE), ["STOPPED: the server still allows only 10"], [to(OURS + 10)]),

@@ -6011,7 +6011,11 @@
     "text": {
      "process.command_line|contains": [
       "Failed password",
+      "Failed publickey",
       "Invalid user ",
+      "maximum authentication attempts",
+      "by authenticating user",
+      "POSSIBLE BREAK-IN",
       "authentication failure",
       "Accepted password",
       "Accepted publickey",
@@ -6947,21 +6951,7 @@
      "process.command_line|contains": "find "
     },
     "perm": {
-     "process.command_line|contains": [
-      "-perm -4000",
-      "-perm /4000",
-      "-perm 4000",
-      "-perm -04000",
-      "-perm -2000",
-      "-perm /2000",
-      "-perm -6000",
-      "-perm /6000",
-      "-perm -u=s",
-      "-perm /u=s",
-      "-perm -u+s",
-      "-perm -g=s",
-      "-perm /g=s"
-     ]
+     "process.command_line|re": "-perm +[^ ]{0,3}(0*[2-7][0-7][0-7][0-7]|[ugoa]*[+=][rwxXt]*s)"
     },
     "caps": {
      "process.command_line|contains": [

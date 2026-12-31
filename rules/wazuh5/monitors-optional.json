@@ -1053,5 +1053,170 @@
     }
    }
   ]
+ },
+ {
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "name": "A program read 10+ different pages with a number from one address in 10 minutes",
+  "enabled": true,
+  "schedule": {
+   "period": {
+    "interval": 1,
+    "unit": "MINUTES"
+   }
+  },
+  "inputs": [
+   {
+    "search": {
+     "indices": [
+      "wazuh-events-v5-security*"
+     ],
+     "query": {
+      "size": 0,
+      "query": {
+       "bool": {
+        "filter": [
+         {
+          "range": {
+           "@timestamp": {
+            "gte": "{{period_end}}||-10m",
+            "lte": "{{period_end}}",
+            "format": "epoch_millis"
+           }
+          }
+         },
+         {
+          "range": {
+           "http.response.status_code": {
+            "gte": 200,
+            "lte": 299
+           }
+          }
+         },
+         {
+          "term": {
+           "http.request.method": "GET"
+          }
+         },
+         {
+          "regexp": {
+           "url.path": {
+            "value": ".*/[0-9]{1,12}/?"
+           }
+          }
+         },
+         {
+          "bool": {
+           "should": [
+            {
+             "terms": {
+              "tags": [
+               "no-browser-headers",
+               "headers-empty"
+              ]
+             }
+            },
+            {
+             "prefix": {
+              "user_agent.original": "curl/"
+             }
+            },
+            {
+             "bool": {
+              "should": [
+               {
+                "prefix": {
+                 "user_agent.original": "python-"
+                }
+               },
+               {
+                "prefix": {
+                 "user_agent.original": "python-"
+                }
+               },
+               {
+                "prefix": {
+                 "user_agent.original": "python/"
+                }
+               }
+              ]
+             }
+            },
+            {
+             "prefix": {
+              "user_agent.original": "go-http-client/"
+             }
+            },
+            {
+             "term": {
+              "user_agent.original": "node"
+             }
+            },
+            {
+             "term": {
+              "user_agent.original": "mozilla/5.0"
+             }
+            },
+            {
+             "wildcard": {
+              "user_agent.original": {
+               "value": "*headless*"
+              }
+             }
+            }
+           ],
+           "minimum_should_match": 1
+          }
+         }
+        ]
+       }
+      },
+      "aggregations": {
+       "by": {
+        "composite": {
+         "size": 1000,
+         "sources": [
+          {
+           "source.ip": {
+            "terms": {
+             "field": "source.ip"
+            }
+           }
+          }
+         ]
+        },
+        "aggregations": {
+         "records": {
+          "cardinality": {
+           "field": "url.path",
+           "precision_threshold": 3000
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ],
+  "triggers": [
+   {
+    "bucket_level_trigger": {
+     "name": "A program read 10+ different pages with a number from one address in 10 minutes",
+     "severity": "2",
+     "condition": {
+      "parent_bucket_path": "by",
+      "buckets_path": {
+       "records": "records"
+      },
+      "script": {
+       "source": "params.records >= 10",
+       "lang": "painless"
+      }
+     },
+     "actions": []
+    }
+   }
+  ]
  }
 ]

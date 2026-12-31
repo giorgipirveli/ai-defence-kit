@@ -18,6 +18,7 @@
   --behaviour-alarm                      with --to live, --update or a dry run: also the optional alarm for a program that adapts (docs/install-wazuh5.md)
   --account-alarm                        the same for the optional alarm for one account that asks for records of others (docs/accounts.md)
   --many-addresses-alarm                 the same for the optional alarm for one attacker who comes back from new addresses (docs/install-wazuh5.md)
+  --records-alarm                        the same for the optional alarm for a program that counts through the records (docs/install-wazuh5.md)
   --raise-monitor-limit                  with --to live or --update: raise the number of monitors that the server allows, if there is no place for ours
   --keep-closed-alarms                   with --to live or --update: Wazuh keeps an alarm in its list after it is over. By itself it deletes it
   --manager-has-loaded                   with --update, after a stop with exit code 3: you saw in the log of every manager that it loaded the new decoders
@@ -1062,11 +1063,11 @@ def read_content(folder=None):
     return bundle, monitors
 
 
-OPTIONAL = {"behaviour_alarm": "Behaviour of an automated attacker that adapts: 3 of 4 signs from one address in 60 minutes", "account_alarm": "One account asked for 3+ different records of somebody else in 24 hours", "many_addresses_alarm": "One attacker with several addresses: 4+ addresses with attack signals in 30 minutes"}  # option -> monitor of monitors-optional.json
+OPTIONAL = {"behaviour_alarm": "Behaviour of an automated attacker that adapts: 3 of 4 signs from one address in 60 minutes", "account_alarm": "One account asked for 3+ different records of somebody else in 24 hours", "many_addresses_alarm": "One attacker with several addresses: 4+ addresses with attack signals in 30 minutes", "records_alarm": "A program read 10+ different pages with a number from one address in 10 minutes"}  # option -> monitor of monitors-optional.json
 
 
 def optional_monitors(w, monitors, wanted):
-    """The alarms that are installed only with --behaviour-alarm, --account-alarm or --many-addresses-alarm. Each one needs one more place for a monitor. wanted: these options.
+    """The alarms that are installed only with --behaviour-alarm, --account-alarm, --many-addresses-alarm or --records-alarm. Each one needs one more place for a monitor. wanted: these options.
     If one is on the server already, it belongs to our monitors: an update renews it, a removal removes it."""
     path, names = os.path.join(CONTENT, "monitors-optional.json"), {m["name"] for m in monitors}
     try: extra = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []; new = [m for m in extra if m["name"] not in names]
@@ -1103,6 +1104,7 @@ def main():
     p.add_argument("--behaviour-alarm", action="store_true", help="with --to live, --update or a dry run: also install the optional alarm for a program that adapts")
     p.add_argument("--account-alarm", action="store_true", help="with --to live, --update or a dry run: also install the optional alarm for one account that asks for records of others")
     p.add_argument("--many-addresses-alarm", action="store_true", help="with --to live, --update or a dry run: also install the optional alarm for one attacker who comes back from new addresses")
+    p.add_argument("--records-alarm", action="store_true", help="with --to live, --update or a dry run: also install the optional alarm for a program that counts through the records")
     a = p.parse_args(); extra = [o for o in OPTIONAL if getattr(a, o)]
     if extra and (a.uninstall or a.to == "test"): p.error(f"--{extra[0].replace('_', '-')} works with --to live, --update or a dry run")
     if a.raise_monitor_limit and a.to != "live" and not a.update: p.error("--raise-monitor-limit needs --to live or --update")

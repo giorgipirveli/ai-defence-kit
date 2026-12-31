@@ -142,7 +142,11 @@ detection:
   text:
     CommandLine|contains:
     - Failed password
+    - Failed publickey
     - 'Invalid user '
+    - maximum authentication attempts
+    - by authenticating user
+    - POSSIBLE BREAK-IN
     - authentication failure
     - Accepted password
     - Accepted publickey

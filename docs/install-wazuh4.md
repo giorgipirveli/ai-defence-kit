@@ -2,14 +2,43 @@
 
 Do you still run **Wazuh 4**? Then use the rules in `rules/wazuh4`. They come from the same source as the rules for Wazuh 5.
 
-**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,404 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
+**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,415 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
 
 ## What you get
 
 - **119 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
-- **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for Windows and macOS, and the alarms that count over time, need Wazuh 5 or Splunk.
+- **12 alarms that count over time,** see below. Tested with 42 short stories in the real engine: 16 attacks raised the right alarm, 26 others raised none.
+- **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for Windows and macOS, and the alarms that compare several client types or many addresses, need Wazuh 5 or Splunk.
 - **One event gives one alert.** This is the way of Wazuh 4. If an event has several signs, you see the strongest one.
 - Blocks, decoys, web firewall, Falco and Suricata files are the same for both versions.
+
+## The alarms that count
+
+They have the level 10, two of them 11. An e-mail comes only from the level on that you set in `<email_alert_level>`: 12 at first. **Set it to 10** if you want an e-mail for these alarms.
+
+| Number | Alarm | What to do: row in `protect/playbook.md` |
+|---|---|---|
+| 108050 | AI agent is driving a shell: 6+ commands by one user in 10 minutes | AI agent is driving a shell |
+| 108051 | AI attack-style comments: 4+ commands in 10 minutes | AI attack-style comments |
+| 108052 | Scripting client: 3+ state-changing requests in 15 minutes | Scripting client: 3+ state-changing requests |
+| 108053, 108054 | Web firewall refused 5+ requests from one address in 10 minutes | Web firewall refused 5+ requests |
+| 108055 | 10+ curl or wget commands by one user in 3 minutes | Many web calls from one login |
+| 108056 | 5+ commands to the application port in 10 minutes | Login goes around the web server |
+| 108057 | One account asked 3+ times for records of somebody else in 24 hours | One account asked for 3+ different records |
+| 108058 | A program reads many records: 10+ pages with a number in 10 minutes | A program read 10+ different pages with a number |
+| 108059, 108060, 108061 | Login by a program after the web firewall refused 5+ requests, after a decoy, or after an attack text or a scanner | Successful login and attack signals |
+
+- **Wazuh 4 compares a command or an address only with the last one.** So the alarms say "6+ commands" and not "6 different commands". One command again and again raises none.
+- **One event has one alert, so only weak alerts are counted.** A refused request with an attack text raises the stronger alert for the text. You see it, but it does not count as one of the "5+ refusals".
+- **Error log of nginx: never block automatically with the address of the alert.** Wazuh takes the first address in the line, and a visitor can write a false one into the request. The alert "holds a false address" (108043) names such lines. The JSON log of this kit does not have this problem, and nginx does not cut its lines.
+- **They count for each server by itself.** One attack on five servers is counted five times.
+- **An exception,** for example a partner whose program reads many records: write it into `/var/ossec/etc/rules/local_rules.xml`. Without the line `<field ...>` the alarm is off for everybody. That is right for a website that gives public data to programs.
+
+```xml
+<group name="local,">
+  <rule id="100500" level="0"><if_sid>108058</if_sid><field name="src_ip" type="pcre2">^203[.]0[.]113[.]9$</field><description>Our partner reads orders</description></rule>
+</group>
+```
 
 ## Install
 

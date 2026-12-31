@@ -12,6 +12,25 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 14
+
+**New**
+
+- **Wazuh 4 counts now: 12 alarms over time,** for example "AI agent is driving a shell", "Web firewall refused 5+ requests" and "Login by a program after a decoy page was opened". Tested with 42 short stories in the real engine of Wazuh 4.14.12. The list with the actions: `docs/install-wazuh4.md`.
+- **"A program reads many records":** somebody with an ordinary login counts through `/api/orders/1`, `/2`, `/3`. Every single request looks harmless. For Wazuh 4, Splunk, Wazuh 5 (optional: `--records-alarm`) and `tools/check_logs.py`.
+
+**Improved**
+
+- **"False entry written into the log"** knows more messages of the SSH server.
+- **"Command searches the disk for ways to become root"** knows every spelling, for example `-perm -4755` and `-perm /a+s`.
+- **Wazuh 4:** a refused request that holds a false address of a visitor raises an alert of its own.
+
+**On your servers**
+
+- **Wazuh 4:** replace `ai-attack-agents.xml`. For an e-mail with these alarms, set `<email_alert_level>` to 10.
+- **Falco:** copy `protect/falco-ai-agents.yaml` again.
+- **Wazuh 5 and Splunk:** the normal update, see above. For the new alarm in Wazuh 5 add `--records-alarm`.
+
 ## Version 13.1
 
 - **Falco:** the rule for hidden programs (started from memory, or with the name of a kernel process) now stands before all other rules for commands. So no word in a command can hide such a program.

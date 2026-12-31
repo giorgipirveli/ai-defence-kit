@@ -68,6 +68,9 @@ A, B, C_, D_, E_, F_, G_, I_, J_ = "3+ state-changing", "driving a shell", "atta
 three(A, "post", "ai_web", post, 3, 60, True); three(B, "idiom", "ai_process", idiom, 4, 60, False); three(C_, "comment", "ai_process", comment, 2, 60, False); three(D_, "mixed", "ai_web", mixed, 5, 60, False); three(E_, "burst", "ai_web", mixed, 20, 4, False); SEEN[D_] |= {"burst-yes", "burst-few"}
 three(F_, "adapts", "ai_web", adapts, 5, 60, False); three(G_, "door", "ai_falco_login", door, 5, 60, False); three(I_, "calls", "ai_process", calls, 10, 10, False)
 three(J_, "waf", "ai_waf", lambda k: refused, 5, 60, True); three(J_, "wafjson", "ai_waf", lambda k: refusedj, 5, 60, True)
+R10 = "10+ different pages with a number"; record = lambda k: W("curl/8.5.0", f"/api/orders/{k}")
+three(R10, "record", "ai_web", record, 10, 40, False)
+for name, make in (("record-browser", lambda k: H_(W(uri=f"/api/orders/{k}"), ("navigate", "en-US", '"Chromium";v="143"'))), ("record-404", lambda k: W("curl/8.5.0", f"/api/orders/{k}", st=404)), ("record-word", lambda k: W("curl/8.5.0", f"/page/a{k}b"))): series(R10, name, "ai_web", make, 14, 20, False)
 for name, part, macro, make, n, gap in (("idiom-slow", B, "ai_process", idiom, 4, 280), ("post-slow", A, "ai_web", post, 3, 480), ("waf-slow", J_, "ai_waf", lambda k: refused, 5, 200), ("oneclient", D_, "ai_web", lambda k: W("curl/8.5.0", f"/p{k}"), 25, 4), ("door-slow", G_, "ai_falco_login", door, 5, 200), ("calls-slow", I_, "ai_process", calls, 10, 30)): series(part, name, macro, make, n, gap, False, 1000)
 HL = ns["CH"].replace("Chrome/", "HeadlessChrome/"); ALL = ("cors", "en-US", '"HeadlessChrome";v="143"')  # a remote-controlled browser sends every header of a browser and counts as a program all the same
 series(A, "headless-post", "ai_web", lambda k: H_(W(HL, f"/api/{k}", m="POST"), ALL), 3, 60, True); series(A, "browser-post", "ai_web", lambda k: H_(W(uri=f"/api/{k}", m="POST"), ALL), 3, 60, False)

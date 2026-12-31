@@ -9,6 +9,7 @@ Wazuh 4 has its own ways. Each was measured with version 4.14.12, and this progr
   - A rule with negate="yes" never matches when the field is MISSING. So a "not" becomes two rules: the field has another value, or the log line does not hold the field.
   - One event gives ONE alert: the first rule that fits, high levels first. So an event with several signs shows the strongest one.
   - A list of objects (containers in Kubernetes, questions of DNS) arrives as one text.
+  - A counting rule (frequency) sees only events that raised a rule of level 1 or more, and has more traps: see COUNTS.
   - The rules that come with Wazuh stand first. Our rules hang below them where they would take the event away (Suricata, AWS, firewall lines). noalert="1" lets an event go on if none of our rules fits."""
 import glob, json, os, re, sys
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + "/tools"); sys.dont_write_bytecode = True
@@ -30,6 +31,58 @@ PARENTS = {"web": [(1, '<decoded_as>json</decoded_as><field name="uri_decoded" t
            "waf": [(30, '<if_sid>31300, 31301, 30100</if_sid><match type="pcre2">^(?:[0-9/]{10} [0-9:]{8} )?\\[\\w+\\] \\d+#\\d+: \\*\\d+ \\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>'), (31, '<match type="pcre2">^(?:[0-9/]{10} [0-9:]{8} )?\\[\\w+\\] \\d+#\\d+: \\*\\d+ \\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>')],
            "kernel": [(32, '<if_sid>4100</if_sid><program_name type="pcre2">^kernel\\z</program_name><match type="pcre2">^(?:\\[ *[0-9.]+\\] )?(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>'), (33, '<program_name type="pcre2">^kernel\\z</program_name><match type="pcre2">^(?:\\[ *[0-9.]+\\] )?(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>')],
            "f2b": [(34, '<match type="pcre2">^[0-9-]{10} [0-9:,]{12} fail2ban[.]actions +\\[\\d+\\]: NOTICE +\\[</match>'), (35, '<match type="pcre2">^\\s*\\[\\d+\\]: NOTICE +\\[</match>')], "keeper": [(36, '<match type="pcre2">^[0-9TZ:-]{20} ai-block-keeper [a-z-]+ </match>')], "watchdog": [(37, '<program_name type="pcre2">^ai-watchdog\\z</program_name><match type="pcre2">^ai-watchdog-[a-z]+ item=</match>')]}
+# Alarms that count. Numbers 108040 to 108079. Measured with Wazuh 4.14.12:
+#   <different_field> compares only with the LAST event: seven times A and then B is "different". So these alarms say "10+ requests", not "10 different ones", and one thing alone, again and again, raises none.
+#   <if_matched_group> counts an event once for EACH parent of its rule, so twice or more. <if_matched_sid> counts right, but takes one rule. An alert with several rules gets one more rule below them that joins them.
+#   Without <if_sid> a counting rule also fires on any other event with the same address.
+NUMBERED = "/[0-9]{1,12}/?\\z"  # a page that ends with a number: one record
+PROGRAMS = "(?i)^(?:curl/|python-|python/|go-http-client/|wget/|axios/|node-fetch|node\\z|okhttp/|mozilla/5[.]0\\z)| aiohttp/|headless"
+RECORD = f'<status type="pcre2">^2</status><field name="method" type="pcre2">^GET\\z</field><field name="uri" type="pcre2">{NUMBERED}</field>'
+# A program gives its name, or it calls itself a browser and does not send what every browser sends (BARE and RUNTIME of tools/build_sigma.py)
+COUNTED = [(40, "count_record", [1], RECORD + f'<field name="ua" type="pcre2">{PROGRAMS}</field>', "A program read a page that ends with a number"),
+           (44, "count_record", [1, 2], RECORD + '<field name="accept_language" type="pcre2">^\\z</field><field name="sec_ch_ua" type="pcre2">^\\z</field><field name="sec_fetch_mode" type="pcre2">^\\z</field>', "A program read a page that ends with a number"),
+           (45, "count_record", [1, 2], RECORD + '<field name="accept_language" type="pcre2">^[*]\\z</field><field name="sec_ch_ua" type="pcre2">^\\z</field>', "A program read a page that ends with a number"),
+           (41, "count_call", [5], '<field name="output_fields.proc.cmdline" type="pcre2">^(?:/usr/bin/)?(?:curl|wget) </field>', "A login called curl or wget")]
+LOGIN = ("web_login_script_client", "web_login_without_browser_headers")  # two rules name a login by a program
+# The decoder of Wazuh takes the FIRST "client: " of the error log as the address, in small or capital letters. A visitor can write one into his request, and it stands before the real one. nginx cuts a line after 2,048 signs, and then the real one can be missing.
+# Only [client ...] at the beginning cannot be chosen. So a line counts only if the first "client: " names the same address. Anything else behind a "client:" raises an alert of its own, except a piece at the very end, where nginx cut the line. NAXSI_FMT: another decoder of Wazuh takes the address behind it
+LINES = [(42, 4, "waf_line", r"(?is)^(?!.*naxsi_fmt:)(?:(?!client: ).)*?\[client ([0-9a-f.:]+)\](?:(?!client: ).)*client: \1, ", None), (43, 8, "waf_false_address", r"(?is)^(?:(?!\[client ).)*\[client ([0-9a-f.:]+)\].*(?:client:(?! \1, )(?! ?\S*\z)|naxsi_fmt:)", "Web firewall refused a request that holds a false address: trust only the address at the beginning of the line")]
+# "Attack signs" for the alarm 61: an event has one alert, so a refused request with an attack text raises the alert for the text, and nobody counts it as a refusal
+SIGNS = ("web_scanner_user_agent", "web_script_client_attack_payload", "web_attack_text_in_agent", "web_attack_text_not_refused", "web_upload_program")
+USER, COMMAND = "output_fields.user.name output_fields.container.name", "output_fields.proc.cmdline"  # one user in one container ("host": outside of containers)
+# (number, title, how many, seconds, what counts: the name of a Sigma rule or of a silent rule, what must be the same, what must differ, the Sigma rules of the last event if it is another one)
+# sudo, sh -c and bash -c write one command two or three times. Wazuh 5 compares only the end of a command, Wazuh 4 cannot. So the two alarms about the style of commands ask for more here: 6 and not 4, 4 and not 2
+COUNTS = [(50, "AI agent is driving a shell: 6+ agent-style commands by one user in 10 minutes", 6, 600, "proc_ai_shell_idiom", USER, COMMAND, None),
+          (51, "AI attack-style comments: 4+ commands that start with a comment by one user in 10 minutes", 4, 600, "proc_ai_shell_comment", USER, COMMAND, None),
+          (52, "Scripting client: 3+ state-changing requests from one address in 15 minutes", 3, 900, "web_script_client_state_changes", "src_ip", None, None),
+          (53, "Web firewall refused 5+ requests from one address in 10 minutes", 5, 600, "waf_json", "src_ip", None, None),
+          (54, "Web firewall refused 5+ requests from one address in 10 minutes (error log)", 5, 600, "waf_line", "srcip", None, None),
+          (55, "Many web calls from one login: 10+ curl or wget commands by one user in 3 minutes", 10, 180, "count_call", USER, COMMAND, None),
+          (56, "Login goes around the web server: 5+ commands to the application port by one user in 10 minutes", 5, 600, "net_app_port_from_login", USER, COMMAND, None),
+          (57, "One account asked 3+ times for records of somebody else in 24 hours", 3, 86400, "web_foreign_record", "acct", "uri", None),
+          (58, "A program reads many records: 10+ pages with a number from one address in 10 minutes", 10, 600, "count_record", "src_ip", "uri", None),
+          (59, "Login by a program after the web firewall refused 5+ requests from the same address in 30 minutes", 2, 1800, "waf_burst", "src_ip", None, LOGIN),
+          (60, "Login by a program after a decoy page was opened from the same address in 30 minutes", 2, 1800, "web_decoy_path", "src_ip", None, LOGIN),
+          (61, "Login by a program after an attack text or a scanner from the same address in 30 minutes", 2, 1800, "attack_sign", "src_ip", None, LOGIN)]
+# 59 and 60: the last event is of another kind. That works only with <if_matched_group>. One earlier event is enough for them, so it does no harm that it counts twice. 59 waits for the alarm 53
+JOIN = 70  # numbers of the rules that join the rules of one alert
+def counting(rules, info):
+    """(XML of the silent, joining and counting rules, {number of a joining rule: (level, name)})"""
+    ids = {}; out = []; joined = {}
+    for r in rules: r[1] and ids.setdefault(r[3], []).append(r)
+    for i, n, up, body, title in COUNTED: out.append(f'<rule id="{BASE + i}" level="1"><if_sid>{", ".join(str(BASE + p) for p in up)}</if_sid>{body}<description>AI agent defence kit, only counted: {title}</description><group>ai_{n},</group></rule>'); ids.setdefault(n, []).append((BASE + i, 1, "AI agent defence kit, only counted: " + title))
+    refused = ids["waf_request_refused"]; ids["waf_json"] = [r for r in refused if 'name="waf"' in r[5]]; text = [r for r in refused if r not in ids["waf_json"]]; mitre = lambda n: f'<mitre>{"".join(f"<id>{t}</id>" for t in info[n])}</mitre>' if info.get(n) else ""
+    if len(ids["waf_json"]) != 1 or len(text) != 1: raise SystemExit("STOPPED: the alert for a refusal of the web firewall has other rules than before. Look at LINES")
+    for i, level, n, pat, title in LINES: out.append(f'<rule id="{BASE + i}" level="{level}"><if_sid>{text[0][0]}</if_sid><match type="pcre2">{pat}</match><description>{title or text[0][2]}</description>{mitre("waf_request_refused")}<group>ai_{n},ai_waf_request_refused,</group></rule>'); ids[n] = [(BASE + i,)]; joined[BASE + i] = (level, "waf_request_refused")
+    first = len(joined)
+    for n in dict.fromkeys(x for c in COUNTS for x in (c[4],) if not c[7]):
+        if len(ids[n]) > 1:
+            i = BASE + JOIN + len(joined) - first; _, level, title, *_ = ids[n][0]; joined[i] = (level, n)
+            out.append(f'<rule id="{i}" level="{level}"><if_sid>{", ".join(str(r[0]) for r in ids[n])}</if_sid><description>{re.sub("[<>&]", "", title)}</description>{mitre(n)}<group>ai_{n},</group></rule>'); ids[n] = [(i,)]
+    if len(joined) - first > 9: raise SystemExit("STOPPED: too many joining rules, no number is left")
+    for i, title, n, sec, what, same, other, last in COUNTS:
+        out.append(f'<rule id="{BASE + i}" level="{11 if last else 10}" frequency="{n}" timeframe="{sec}"><if_sid>{", ".join(str(x[0]) for y in (last or [what]) for x in ids[y])}</if_sid>' + (f"<if_matched_group>ai_{what}</if_matched_group>" if last else f"<if_matched_sid>{ids[what][0][0]}</if_matched_sid>") + ("<same_srcip />" if same == "srcip" else "".join(f"<same_field>{x}</same_field>" for x in same.split())) + (f"<different_field>{other}</different_field>" if other else "") + f"<description>{title}</description><group>ai_counting,{"ai_waf_burst," if i == 53 else ""}</group></rule>")
+    return out, joined
 def esc(t): return re.sub(r"[^\w /:=,;%@#~'\-]", lambda m: "\\" + m[0] if m[0] not in '<>&"' else f"\\x{ord(m[0]):02x}", t)
 def one(mods, v, inner=None):
     """One value of Sigma as a pattern. inner: the value stands as "name":"value" in a text"""
@@ -187,15 +240,17 @@ def order(rules):
     top = {}
     for r in rules: top[r[3]] = max(top.get(r[3], 0), r[1] or 0)
     return sorted(rules, key=lambda r: (-top[r[3]], r[0]))
+def techniques(): return {os.path.basename(p)[:-4]: [t[7:].upper() for t in Rule(p).d.get("tags", []) if re.fullmatch(r"attack\.t\d{4}(\.\d{3})?", t)] for p in glob.glob(H + "/rules/sigma/*/*.yml")}
 def write():
-    rules, left, numbers = build(); os.makedirs(H + "/rules/wazuh4", exist_ok=True); info = {}
-    for p in glob.glob(H + "/rules/sigma/*/*.yml"): r = Rule(p); info[os.path.basename(p)[:-4]] = [t[7:].upper() for t in r.d.get("tags", []) if re.fullmatch(r"attack\.t\d{4}(\.\d{3})?", t)]
+    rules, left, numbers = build(); os.makedirs(H + "/rules/wazuh4", exist_ok=True)
+    info = techniques()
     x = ['<!-- AI agent defence kit: rules for Wazuh 4, built by tools/build_wazuh4.py. Do not change this file: change tools/build_sigma.py. How to install: docs/install-wazuh4.md -->', '<group name="ai_attack_agents,">']
     x += [f'  <rule id="{BASE + i}" level="0" noalert="1">{body}<description>AI agent defence kit: {name}</description></rule>' for name, L in PARENTS.items() for i, body in L]
     top = {r[3]: r[1] for r in rules if r[1]}  # a step has the level of its alert: Wazuh looks at high levels first, and at level 0 before all others
     for i, lv, title, n, parents, cond in order(rules):
         m = "".join(f"<id>{t}</id>" for t in info[n]) if lv else ""; title = re.sub("[<>&]", "", title)
-        x.append(f'  <rule id="{i}" level="{lv or top[n]}"' + ("" if lv else ' noalert="1"') + f'><if_sid>{", ".join(map(str, parents))}</if_sid>{cond}<description>{title if lv else "Step of: " + title}</description>' + (f"<mitre>{m}</mitre>" if m else "") + f'<group>ai_{n}{"" if lv else "_step"},</group></rule>')
+        x.append(f'  <rule id="{i}" level="{lv or top[n]}"' + ("" if lv else ' noalert="1"') + f'><if_sid>{", ".join(map(str, parents))}</if_sid>{cond}<description>{title if lv else "Step of: " + title}</description>' + (f"<mitre>{m}</mitre>" if m else "") + f'<group>ai_{n}{"" if lv else "_step"},{"ai_attack_sign," if lv and n in SIGNS else ""}</group></rule>')
+    x += ["  " + r for r in counting(rules, info)[0]]
     open(H + "/rules/wazuh4/ai-attack-agents.xml", "w", encoding="utf-8").write("\n".join(x) + "\n</group>\n"); json.dump(numbers, open(H + "/rules/wazuh4/numbers.json", "w"), indent=0, sort_keys=True)
-    alerts = {r[2] for r in rules if r[1]}; print(f"{len(rules)} rules of Wazuh 4 for {len(alerts)} alerts written to rules/wazuh4" + (f". Not possible there: {', '.join(left)}" if left else "")); return rules, left
+    alerts = {r[2] for r in rules if r[1]}; print(f"{len(rules)} rules of Wazuh 4 for {len(alerts)} alerts and {len(COUNTS)} counting alarms written to rules/wazuh4" + (f". Not possible there: {', '.join(left)}" if left else "")); return rules, left
 if __name__ == "__main__": write()

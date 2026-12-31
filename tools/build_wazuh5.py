@@ -230,14 +230,21 @@ def many_addresses():
     # near: programs, and signs that cannot come from a planted link or from a firewall rule that fits badly. A refused login alone says little: phone apps have it too. So two addresses must show something else
     subs = {"near": ips(any_(program, sure, ssh)), "other": {"filter": {"bool": {"must_not": [is_(401)]}}, "aggregations": {"ips": {"cardinality": {"field": "source.ip", "precision_threshold": 3000}}}}, "ips": {"cardinality": {"field": "source.ip", "precision_threshold": 3000}}}
     return monitor(MANY, [EV, "wazuh-events-v5-system-activity*"], ["same"], MANY_MIN, [signal], f"params.other >= 2 && (params.near >= {MANY_N} || params.all >= {MANY_BROWSERS})", subs, {"near": "near>ips", "other": "other>ips", "all": "ips"}, loose=True, keys={"same": key})
+# Somebody counts through the records: /api/orders/1, /2, /3 ... with a program, and the server answers. Every single request looks harmless. Only programs: a browser loads many such pages by itself.
+# 7.98 million requests to ordinary websites in 499 days: one address with 10. A public website for data reads this way all day long: there this alarm is useless
+RECORDS_N = 10  # for each address alone, not for each website: the visitor chooses the name of the website in his request, and with a new name each time he would stay under the limit
+def records():
+    program = {"bool": {"should": [{"terms": {"tags": ["no-browser-headers", "headers-empty"]}}, *(FAM[x] for x in ("curl", "python", "go", "node", "bare", "headless"))], "minimum_should_match": 1}}
+    return monitor(RECORDS, EV, ["source.ip"], 10, [{"range": {ST: {"gte": 200, "lte": 299}}}, {"term": {"http.request.method": "GET"}}, {"regexp": {"url.path": {"value": ".*/[0-9]{1,12}/?"}}}, program], f"params.records >= {RECORDS_N}", {"records": {"cardinality": {"field": "url.path", "precision_threshold": 3000}}}, {"records": "records"})
+RECORDS = f"A program read {RECORDS_N}+ different pages with a number from one address in 10 minutes"  # this name stands in OPTIONAL of tools/install_wazuh5.py too
 def optional():
-    """Not installed unless somebody asks for it: each one needs one more place for a monitor. tools/install_wazuh5.py --behaviour-alarm (it often comes after the last request of an attack), --account-alarm (it needs two header lines in the application) and --many-addresses-alarm."""
+    """Not installed unless somebody asks for it: each one needs one more place for a monitor. tools/install_wazuh5.py --behaviour-alarm (it often comes after the last request of an attack), --account-alarm (it needs two header lines in the application), --many-addresses-alarm and --records-alarm."""
     # Second one, --account-alarm: one account, never one address. An AI agent in our lab used four addresses, with one to four requests each.
     # The path is cut behind the last part with a digit: /orders/5, /orders/5/items and /orders/5/invoice are one record. Only few events have this word, so 24 hours are no load
     record = {"lang": "painless", "source": "if (!doc.containsKey('url.path') || doc['url.path'].size() == 0) { return 'none'; } def p = doc['url.path'].value; int d = p.length() - 1; while (d >= 0 && (p.charAt(d) < 48 || p.charAt(d) > 57)) { d--; } if (d < 0) { return p; } while (d < p.length() && p.charAt(d) != 47) { d++; } return p.substring(0, d);"}  # 48 to 57: the digits, 47: the sign /
     return small([monitor(ADAPTS, EV, ["source.ip"], 60, [{"bool": {"should": [{"terms": {"tags": ["no-browser-headers", "headers-empty"]}}, *(FAM[x] for x in ("curl", "python", "go", "node", "bare", "headless"))], "minimum_should_match": 1}}], *adapts(), sev="3"),
                   monitor(ACCOUNT, EV, ["user.hash"], 24 * 60, [{"term": {"rule.name": "deny-owner"}}], "params.records >= 3", {"records": {"cardinality": {"script": record}}}, {"records": "records"}),
-                  many_addresses()])
+                  many_addresses(), records()])
 ACCOUNT = "One account asked for 3+ different records of somebody else in 24 hours"  # the names of both stand in OPTIONAL of tools/install_wazuh5.py too
 MANY = f"One attacker with several addresses: {MANY_N}+ addresses with attack signals in {MANY_MIN} minutes"  # this name too
 ADAPTS = "Behaviour of an automated attacker that adapts: 3 of 4 signs from one address in 60 minutes"

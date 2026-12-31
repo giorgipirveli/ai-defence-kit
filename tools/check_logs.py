@@ -190,6 +190,7 @@ TOKEN = re.compile(r"/(oauth2?/(v\d/)?token|connect/token|api/token|token)/?$", 
 API = re.compile(r"/(api|rest|graphql|v\d)/", re.I)
 DOCS = re.compile(r"api-docs|swagger|openapi|graphiql|/redoc", re.I)
 SCANNED = re.compile(r"(?i)\.(env|git|svn|sql|bak|old|orig|swp|zip|tar|t?gz|7z|rar|ini|log|config|yml|pem|key)\b|backup|phpmyadmin|adminer|wp-(admin|config|includes|content/plugins)|cgi-bin|/admin|/manager/|/actuator|/vendor/|phpinfo|/config|/console|/debug|/\.")
+NUMBERED = re.compile(r"/[0-9]{1,12}/?$")  # one record: /api/orders/17
 HEALTH = re.compile(r"(?i)/(metrics|health\w*|actuator/(health|prometheus|info)|server-status|nginx_status|stub_status|fpm-status|status)/?$")
 FOLDER = re.compile(r"(?i)/(uploads?|userfiles|attachments|avatars|images|img)/")
 @functools.lru_cache(100000)
@@ -286,7 +287,7 @@ def refused(e):
     """Did the cloud say no?"""
     code = e.get("responseStatus.code") or e.get("properties.statusCode") or e.get("resultSignature") or ""
     return bool(e.get("errorCode")) or bool(re.match(r"[45]\d\d$|Forbidden|Unauthorized", str(code))) or str(e.get("resultType", "")).lower() in ("failure", "failed")
-def new_box(): return {"n": 0, "bad": 0, "missing": set(), "no": 0, "page": 0, "yes": 0, "calls": 0, "tokens": 0, "families": set(), "codes": set(), "ok": set(), "refused": set(), "writes": 0, "docs": 0}
+def new_box(): return {"n": 0, "bad": 0, "missing": set(), "no": 0, "page": 0, "yes": 0, "calls": 0, "tokens": 0, "families": set(), "codes": set(), "ok": set(), "refused": set(), "writes": 0, "docs": 0, "nums": set()}
 def part(job):
     """(path, number of the first line, lines, state, since, addresses to leave out, paths to leave out) -> tables"""
     path, start, lines, state, since, ignore, mypaths = job; R = rules(); seen = {}; net = [ipaddress.ip_network(x, strict=False) for x in ignore]
@@ -354,6 +355,7 @@ def part(job):
                     if len(b["missing"]) < 200: b["missing"].add(show)
                 if len(b["ok"]) < 500: b["ok" if st[:1] == "2" else "refused"].add(show)
                 if f := family(a): b["families"].add(f)
+                if f and f != "a browser" and st[:1] == "2" and e["cs-method"] == "GET" and len(b["nums"]) < 200 and NUMBERED.search(plain): b["nums"].add(plain)
                 if e["cs-method"] in ("POST", "PUT", "PATCH", "DELETE"): b["writes"] += 1
                 if e["cs-method"] == "POST":
                     if LOGIN.search(plain):  # 200 at a form: the form came again, so the password was wrong. 200 at an API: it was right
@@ -373,7 +375,7 @@ def part(job):
                 if len(b["style"]) > 20000: del b["style"][:10000]
         except Exception as y: u = unread.setdefault(path, [0, at[0], f"odd value ({y.__class__.__name__})"]); u[0] += 1
     edge = {int((first or 0) // 300), int((last or 0) // 300)}
-    box = {k: b for k, b in box.items() if not isinstance(k[1], int) or k[1] in edge or b["bad"] >= 5 or b["no"] + b["page"] + b["yes"] or b["calls"] >= 20 or b["tokens"] >= 20 or len(b["families"]) > 1 or b["writes"] >= 3 or b["docs"]}
+    box = {k: b for k, b in box.items() if not isinstance(k[1], int) or k[1] in edge or b["bad"] >= 5 or b["no"] + b["page"] + b["yes"] or b["calls"] >= 20 or b["tokens"] >= 20 or len(b["families"]) > 1 or b["writes"] >= 3 or b["docs"] or len(b["nums"]) >= 5}
     return who, box, {s: p for s, p in sizes.items() if len(p) > 3}, files, n, first, last, unread, root
 low = lambda *x: min(filter(None, x), default=None)
 high = lambda *x: max(filter(None, x), default=None)
@@ -505,6 +507,8 @@ def judge(total):
             miss = max((b["missing"] for _, b in five if b["bad"] >= .7 * b["n"]), key=len, default=set())
             if len(miss) >= 30: say(ATTACK if sum(bool(SCANNED.search(p) and not STATIC.search(p) or uploaded(p)) for p in miss) >= 10 or payloads >= 3 else LOOK, f"Guessed names of pages: {len(miss)}{' or more' if len(miss) >= 200 else ''} different ones in 5 minutes that do not exist")
             for n, text in guessed(five, sum(a.startswith("Mozilla/5.0 (") for a in w["agents"])): say(min(n, LOOK) if ip == front else ATTACK if n == LOOK and payloads >= 3 else n, text)
+            row = {k: b["nums"] for k, b in five}; read = max((row[k] | row.get(k + 1, set()) for k in row), key=len, default=set())
+            if len(read) >= 10 and ip != front: say(LOOK, f"A program read {len(read)}{' or more' if len(read) >= 200 else ''} different pages with a number in 10 minutes, so perhaps the records of others: {', '.join(shown_path(x) for x in sorted(read, key=lambda x: (len(x), x))[:4])}")
             came = sum(hits[t][0] for t in LOGGED_IN if t in hits)
             if came and (payloads >= 3 or quotes >= 10) and ip != front: say(IN, f"The server accepted its login: {times(came)}")
             fam = max((sorted(x["families"]) for x in hour.values()), key=len, default=[])

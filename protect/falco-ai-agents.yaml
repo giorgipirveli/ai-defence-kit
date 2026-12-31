@@ -261,7 +261,7 @@
     (((proc.cmdline contains ">>" or proc.cmdline contains "tee -a " or proc.cmdline contains "tee --append ") and
       (proc.cmdline contains "/var/log/fail2ban.log" or proc.cmdline contains "/var/log/ai-block-keeper.log" or proc.cmdline contains "/var/log/ai-waf/" or proc.cmdline contains "/var/log/modsecurity/" or
        proc.cmdline contains "/var/log/aisoc-session-guard.json" or proc.cmdline contains "/var/log/falco/" or proc.cmdline contains "/var/log/audit/")) or
-     proc.cmdline contains "Failed password" or proc.cmdline contains "Invalid user " or proc.cmdline contains "authentication failure" or proc.cmdline contains "Accepted password" or proc.cmdline contains "Accepted publickey" or proc.cmdline contains "session opened for user" or proc.cmdline contains "fail2ban.actions" or proc.cmdline contains "ModSecurity: " or
+     proc.cmdline contains "Failed password" or proc.cmdline contains "Failed publickey" or proc.cmdline contains "maximum authentication attempts" or proc.cmdline contains "by authenticating user" or proc.cmdline contains "POSSIBLE BREAK-IN" or proc.cmdline contains "Invalid user " or proc.cmdline contains "authentication failure" or proc.cmdline contains "Accepted password" or proc.cmdline contains "Accepted publickey" or proc.cmdline contains "session opened for user" or proc.cmdline contains "fail2ban.actions" or proc.cmdline contains "ModSecurity: " or
      proc.cmdline contains "ai-block-keeper " or proc.cmdline contains "ai-watchdog-failed" or proc.cmdline contains "ai-watchdog-repaired" or proc.cmdline contains "egress-blocked" or proc.cmdline contains "app-port-blocked")
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: NOTICE
@@ -283,7 +283,7 @@
 - rule: AISOC search for ways to become root
   desc: A command searches the disk for programs that run with the rights of root
   condition: >
-    aisoc_exec and ((proc.cmdline contains "find " and proc.cmdline contains " -perm ") or proc.cmdline contains "getcap -r" or proc.cmdline contains "getcap / -r")
+    aisoc_exec and ((proc.cmdline contains "find " and proc.cmdline contains "-perm ") or proc.cmdline contains "getcap -r" or proc.cmdline contains "getcap / -r")
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: NOTICE
   tags: [aisoc, process]
