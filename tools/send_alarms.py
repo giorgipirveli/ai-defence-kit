@@ -24,7 +24,6 @@ OURS = "AI defence kit: "  # every action of this tool begins with this. All oth
 RULE, ADDRESS = "Server, address, rule", "Address"  # the order in which Wazuh 5.0.0 writes the names of a group, seen on a real server. It is not the order in the monitor
 # These names can come from an attacker. A name such as evil.example or <!channel> would become a link or a call to everybody in the chat. So the message does not hold them.
 ACCOUNT = "Which account, server and container: look into Wazuh. An intruder can choose some of these names, so they are not in this message."
-WEBSITE = "Which address and website: look into Wazuh. The visitor can choose the name of the website, so it is not in this message."
 SHELL = "Ask the owner of the account, by phone: is an AI assistant allowed there? Nobody can explain it: lock the account and end its sessions."
 ALARMS = {  # our monitors: what the group of the alarm holds (or why we do not send it), and the first step from protect/playbook.md
     "High finding: decoy used, administrator login refused, attack tool or lifted block": (RULE, "Find the row of this rule in the playbook. Then look at everything from the same address and on the same server."),
@@ -38,10 +37,13 @@ ALARMS = {  # our monitors: what the group of the alarm holds (or why we do not 
     "AI attack-style comments: 2+ different commands that start with a comment by one user in 10 minutes": (ACCOUNT, SHELL),
     "Many web calls from one login: 10+ different curl or wget commands by one user in 3 minutes": (ACCOUNT, "Which addresses did the account call? Ask its owner, by phone. Nobody can explain it: end the sessions and lock the account."),
     "Login goes around the web server: tunnel, or 5+ different commands to the application port in 10 minutes": (ACCOUNT, "Read the commands. Ask the owner of the account, by phone. Nobody can explain it: end the sessions and lock the account."),
-    "Scripting client: 3+ state-changing requests from one address in 15 minutes": (WEBSITE, "Is it a known program of yours? What did it change?"),
-    "Two or more client types from one address in 15 minutes": (WEBSITE, "Is it a shared address, for example an office? If not: look at its other requests."),
-    "Fast burst from one address with two or more client types: 20+ requests in 3 minutes": (WEBSITE, "Is it your own monitoring or a shared address? If not: which paths did it ask for?")}
+    "Scripting client: 3+ state-changing requests from one address in 15 minutes": (ADDRESS, "Is it a known program of yours? What did it change?"),
+    "Two or more client types from one address in 15 minutes": (ADDRESS, "Is it a shared address, for example an office? If not: look at its other requests."),
+    "Fast burst from one address with two or more client types: 20+ requests in 3 minutes": (ADDRESS, "Is it your own monitoring or a shared address? If not: which paths did it ask for?")}
 URGENT = tuple(ALARMS)[:2]
+# A message may hold the group of an alarm only if no visitor can choose a part of it. The alarm on the server can be older or newer than this tool, so the tool looks at the alarm itself
+SAFE = {RULE: {"wazuh.rule.title", "wazuh.agent.id", "source.ip"}, ADDRESS: {"source.ip"}}
+OLDER = "Who it was: look into Wazuh. This alarm on the server has another version than this tool, so the names are not in this message."
 FORMATS = ("mail", "chat", "slack", "teams", "pagerduty", "pagerduty-key", "json")
 NO_KEY = "YOUR-INTEGRATION-KEY"  # stands in every text that is only shown
 KINDS = {"email": "mail", "slack": "chat", "mattermost": "chat", "chime": "chat", "sns": "chat"}  # type of the channel -> format. A webhook needs a format from you
@@ -64,9 +66,15 @@ def as_json(fmt, title, lines, key, severity, first):
     return json.dumps(o, ensure_ascii=False)
 
 
-def alarm_text(fmt, name):
-    """(subject, message) of one of our monitors. Both are Mustache templates. Each value in {{ }} is made safe for JSON by the server."""
-    what, step = ALARMS[name]; shown = what in (RULE, ADDRESS); title = "Wazuh alarm: " + NAME; do = "Do this first. Is it an authorised test? If not: " + step; new = f"New alarms: {NUMBER}. Time: {TIME} (UTC)."
+def group(m):
+    """The fields by which an alarm on the server is grouped"""
+    try: return {k for s in m["inputs"][0]["search"]["query"]["aggregations"]["by"]["composite"]["sources"] for k in s}
+    except (LookupError, TypeError, AttributeError): return {"unknown"}
+
+
+def alarm_text(fmt, name, fields=None):
+    """(subject, message) of one of our monitors. Both are Mustache templates. Each value in {{ }} is made safe for JSON by the server. fields: how the alarm on the server is grouped"""
+    what, step = ALARMS[name]; what = OLDER if what in SAFE and fields is not None and not fields <= SAFE[what] else what; shown = what in SAFE; title = "Wazuh alarm: " + NAME; do = "Do this first. Is it an authorised test? If not: " + step; new = f"New alarms: {NUMBER}. Time: {TIME} (UTC)."
     if fmt == "mail":  # the only one that lists all of them. In a chat the text could become too long, and then nothing arrives
         return title, f"{OPEN}{new}\n\n" + (what + ":\n{{#ctx.newAlerts}}- {{bucket_keys}}\n{{/ctx.newAlerts}}" if shown else what + "\n") + (SERVER + "\n" if what == ADDRESS else "\n" if shown else "") + f"\n{do}\n{PLAYBOOK}\n\n{NO_LINK} All details: Wazuh, menu Explore, Alerting.{CLOSE}"
     first = f"{what} of the first one: " + (f"`{FIRST}`" if fmt in ("chat", "slack") else FIRST) if shown else what
@@ -160,6 +168,7 @@ def show(there, live, daily):
         if used and not m.get("enabled"): wrong.append(f"the monitor '{m['name']}' is switched off, so it raises no alarm.")
         if used and m["name"] in URGENT and not goes: wrong.append(f"the urgent alarm '{m['name']}' goes to nobody.")
         for a in filter(noisy, other): wrong.append(f"your own action '{a.get('name')}' in '{m['name'].split(':')[0]}' sends a message EVERY MINUTE as long as an alarm is open. See docs/send-alarms.md, part 4.")
+        if any("bucket_keys" in json.dumps(a.get("message_template") or {}) for a in mine) and not group(m) <= SAFE.get(ALARMS[m["name"]][0], set()): wrong.append(f"the message of '{m['name'].split(':')[0]}' can hold a name that a visitor chose. Run this tool again with --urgent and --all.")
         if len(m["triggers"]) > 1: wrong.append(f"the monitor '{m['name'].split(':')[0]}' has a second trigger. An update of the kit removes it.")
     if used and live: wrong += [f"the urgent alarm '{n}' is not on this server." for n in URGENT if n not in {m["name"] for m in live}]
     for m in daily: print(f"  Test alarm every day, {((m.get('schedule') or {}).get('cron') or {}).get('expression', 'NOT at a fixed time')} (minute, hour, UTC) -> {', '.join(to(a) or 'A CHANNEL THAT IS GONE' for a in ours(m)) or 'nobody'}")
@@ -177,7 +186,7 @@ def plan(live, urgent, every):
     """[(monitor, our new actions)] for every monitor that must change."""
     out = []
     for m in live:
-        want = [action(c, alarm_text(c[0], m["name"]), True) for c in (urgent if m["name"] in URGENT else []) + every]
+        want = [action(c, alarm_text(c[0], m["name"], group(m)), True) for c in (urgent if m["name"] in URGENT else []) + every]
         if not same(want, ours(m)): out.append((m, want))
     return out
 

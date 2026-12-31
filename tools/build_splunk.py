@@ -2,7 +2,7 @@
 """Generate a Splunk app (rules/splunk/TA-ai-attack-agents) from the Sigma rules, on CIM field names. All searches ship disabled."""
 import os; HOME_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import glob, os, re, sys, yaml
-sys.path.insert(0, HOME_DIR + "/tools"); from falco_lost import FALCO_DROP, LOST; from visitor import LOOPBACK, ONE_ADDRESS
+sys.path.insert(0, HOME_DIR + "/tools"); from sigma_eval import fast; from falco_lost import FALCO_DROP, LOST; from visitor import LOOPBACK, ONE_ADDRESS
 ROOT = HOME_DIR + "/rules/"; A = ROOT + "splunk/TA-ai-attack-agents/default/"; os.makedirs(A, exist_ok=True)
 MAP = {"userIdentity.principalId": "aws_caller", "userIdentity.type": "aws_type", "userIdentity.invokedBy": "aws_invoked", "eventType": "eventType", "requestParameters.roleArn": "aws_role", "errorMessage": "errorMessage", "verb": "verb", "objectRef.resource": "kube_resource", "objectRef.subresource": "kube_part", "user.username": "user",
        "properties.clientInfo": "client", "callerIpAddress": "src", "operationName": "operationName", "identity.claims.idtyp": "caller_kind", "resultType": "resultType", "category": "category",  # cloud logs: the macros ai_aws, ai_kube and ai_azure_log give these names
@@ -17,7 +17,7 @@ def term(f, mods, v):
     if f in HEADS.values() and mods == ["re"] and v == ".": return f'match(_raw, "{START(f)}[^{esc(chr(34))}]")'  # filled
     if f in HEADS.values() and mods == ["contains"]: return f'match(_raw, "{START(f)}{esc("(" + chr(92) * 2 + ".|[^" + chr(34) + chr(92) * 2 + "])*")}{v}")'  # somewhere inside the text of this field
     if f in HEADS.values() and v in ("", "\\*"): return f'match(_raw, "{esc(chr(34) + f + chr(34) + ": *" + chr(34) + v + chr(34))}")'  # the text of the log says it: the field is there and empty, or exactly "*" (Node, Deno). A log without the field never matches
-    if "re" in mods: return f'match({f}, "{"(?s)" if ".*" in v else ""}{esc(v)}")'  # (?s): a dot also matches a line break, as in Wazuh
+    if "re" in mods: return f'match({f}, "{"(?s)" if ".*" in v else ""}{esc(fast(v))}")'  # (?s): a dot also matches a line break, as in Wazuh
     if isinstance(v, int): return f'{f}={v}'  # a number, such as the status 200
     raw = str(v).lower(); n = len(raw); v = esc(raw); x = f"lower({f})"  # n: length before escaping
     if "contains" in mods:  # tested in Splunk 10.9: like() takes a backslash as it is, but "%" and "_" cannot be escaped there. Values with these go to match()
@@ -118,7 +118,7 @@ PROGRAM = r'(%s) OR match(coalesce(http_user_agent,""),"^(curl/|[Pp]ython-|Pytho
 SCRIPT = "`ai_web` | where " + PROGRAM
 # The same number as RECORDS_N in tools/build_wazuh5.py
 stanza("A program read 10+ different pages with a number in 10 min", "A program, not a person with a browser, read ten or more different pages that end with a number, for example /api/orders/1, /2, /3, and the server answered. So somebody counts through the records. Every single request looks harmless. One address in 7.98 million requests to ordinary websites. A public website for data is read this way all day long: leave the search out there.", "medium",
-  '`ai_web_script` | where status>=200 AND status<300 AND http_method="GET" AND match(uri_path,"/[0-9]{1,12}/?$") | fillnull value=unknown dest | sort 0 _time | streamstats time_window=10m dc(uri_path) as records by src | where records>=10 | stats min(_time) as first max(_time) as last max(records) as records values(uri_path) as pages values(http_user_agent) as clients values(dest) as dest by src | eval pages=mvindex(pages,0,9), clients=mvindex(clients,0,9), dest=mvindex(dest,0,9) | convert ctime(first) ctime(last)', "src")
+  '`ai_web_script` | where status>=200 AND status<300 AND http_method="GET" AND match(uri_path,"(?i)(?:/|%2f)(?:[0-9]|%3[0-9]){1,12}(?:/|%2f|[.]|%2e|;[^/;]*+)*+$") | fillnull value=unknown dest | sort 0 _time | streamstats time_window=10m dc(uri_path) as records by src | where records>=10 | stats min(_time) as first max(_time) as last max(records) as records values(uri_path) as pages values(http_user_agent) as clients values(dest) as dest by src | eval pages=mvindex(pages,0,9), clients=mvindex(clients,0,9), dest=mvindex(dest,0,9) | convert ctime(first) ctime(last)', "src")
 # One attacker with several addresses: the same numbers as in tools/build_wazuh5.py (MANY_N, MANY_BROWSERS, MANY_MIN), change both together. "same" is what stays the same: the name of the program, the network (/24, or /64 for IPv6) and the account
 # The four steps with ai_h and ai_t write an IPv6 address in its long form: "::" stands for as many zeros as are missing
 NET = ' | eval ai_h=if(match(src,"::"),mvindex(split(src,"::"),0),src), ai_t=if(match(src,"::"),mvindex(split(src,"::"),1),"") | eval ai_h=coalesce(ai_h,""), ai_t=coalesce(ai_t,"") | eval ai_z=8-if(ai_h="",0,mvcount(split(ai_h,":")))-if(ai_t="",0,mvcount(split(ai_t,":"))) | eval ai_net=if(match(src,":"),mvjoin(mvindex(split(if(ai_h="","",ai_h.":").substr("0:0:0:0:0:0:0:0:",1,2*ai_z).ai_t,":"),0,3),":")."::/64",replace(src,"[.][0-9]+$",".0/24"))'

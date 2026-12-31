@@ -159,16 +159,6 @@
              "field": "source.ip"
             }
            }
-          },
-          {
-           "url.domain": {
-            "terms": {
-             "script": {
-              "lang": "painless",
-              "source": "doc.containsKey('url.domain') && doc['url.domain'].size() > 0 ? doc['url.domain'].value : 'none'"
-             }
-            }
-           }
           }
          ]
         }
@@ -246,16 +236,6 @@
            "source.ip": {
             "terms": {
              "field": "source.ip"
-            }
-           }
-          },
-          {
-           "url.domain": {
-            "terms": {
-             "script": {
-              "lang": "painless",
-              "source": "doc.containsKey('url.domain') && doc['url.domain'].size() > 0 ? doc['url.domain'].value : 'none'"
-             }
             }
            }
           }
@@ -426,16 +406,6 @@
            "source.ip": {
             "terms": {
              "field": "source.ip"
-            }
-           }
-          },
-          {
-           "url.domain": {
-            "terms": {
-             "script": {
-              "lang": "painless",
-              "source": "doc.containsKey('url.domain') && doc['url.domain'].size() > 0 ? doc['url.domain'].value : 'none'"
-             }
             }
            }
           }

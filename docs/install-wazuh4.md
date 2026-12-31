@@ -7,7 +7,7 @@ Do you still run **Wazuh 4**? Then use the rules in `rules/wazuh4`. They come fr
 ## What you get
 
 - **119 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
-- **12 alarms that count over time,** see below. Tested with 42 short stories in the real engine: 16 attacks raised the right alarm, 26 others raised none.
+- **12 alarms that count over time,** see below. Tested with 43 short stories in the real engine: 17 attacks raised the right alarm, 26 others raised none.
 - **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for Windows and macOS, and the alarms that compare several client types or many addresses, need Wazuh 5 or Splunk.
 - **One event gives one alert.** This is the way of Wazuh 4. If an event has several signs, you see the strongest one.
 - Blocks, decoys, web firewall, Falco and Suricata files are the same for both versions.

@@ -41,6 +41,9 @@ docs += [deny(acct("1"), 80 + i, f"/api/orders/{5012 + i}") for i in range(3)] +
 many = lambda n, ip: ev(1, source={"ip": X(ip)}, tags=["no-browser-headers"], http={"request": {"method": "GET"}, "response": {"status_code": 403}}, user_agent={"original": n + run}, url={"path": "/closed/x"}); docs += [many("campaign-", 200 + i) for i in range(4)] + [many("pair-", 210 + i) for i in range(3)]  # one program from four addresses, another one from three
 page = lambda ip, i, ua="curl/8.5.0", st=200: ev(1, source={"ip": X(ip)}, http={"request": {"method": "GET"}, "response": {"status_code": st}}, user_agent={"original": ua}, url={"path": f"/api/orders/{i}"})
 docs += [page(90, i) for i in range(11)] + [page(190, i % 9) for i in range(30)] + [page(191, i, CH) for i in range(14)] + [page(192, i, st=404) for i in range(14)]  # eleven records; nine records again and again; a browser; records that do not exist
+names = lambda d, k: {**d, "url": {**d["url"], "domain": f"shop{k}.example"}}  # a new name of the website in each request
+docs += [names(req(i, X(7), "python-requests/2.32", "POST"), i) for i in range(3)] + [names(req(i, X(21), u, "GET"), i) for i, u in enumerate(["curl/8.5.0"] * 3 + ["python-requests/2.32"] * 3)] + [names(req(1 + i // 5, X(31), ("curl/8.5.0", "python-requests/2.32")[i % 2], "GET"), i) for i in range(24)]
+docs += [page(91, (f"%3{i % 10}{i}", f"a%2f{i}", f"{i}/%2e", f"{i};a=b")[i % 4]) for i in range(11)]
 want = [("agent-" + run, "deploy-" + run), (X(6), X(16)), (X(20), X(120)), (X(30), X(130)), ("comment-" + run, "onecomment-" + run), (X(40), X(140)), ("calls-" + run, "fewcalls-" + run), ("port-" + run, "fewport-" + run), (X(60), X(160)), (X(50), X(150)), (X(70), X(170)), (acct("1"), acct("2")), ("same program: campaign-" + run, "same program: pair-" + run), (X(90), X(19))]  # one pair for each monitor, in the same order: must alert, must not
 if len(want) != len(monitors()): sys.exit(f"{len(monitors())} monitors, but this test knows {len(want)}. Nothing was written to the server")
 time.sleep(5)
@@ -53,5 +56,6 @@ print(len(F), "findings after", int(time.time() - t0), "s; fields:", sorted(F[0]
 bad = 0
 for m, (yes, no) in zip(monitors(), want):
     r = w.call("POST", AL + "/_execute?dryrun=true", m); tr = next(iter((r[1].get("trigger_results") or {"": {}}).values())) if isinstance(r[1], dict) else {}; got = json.dumps(tr.get("agg_result_buckets")); ok = r[0] == 200 and not tr.get("error") and f'"{yes}' in got and f'"{no}' not in got and not any(x in got for x in ("spread-", "cron-", "wrapped-")); ok = ok and ("decoy" not in m["name"] or (X(44) in got and X(41) in got and "077" in got and X(42) not in got and X(43) not in got)); ok = ok and (not m["name"].startswith("Successful login") or X(51) in got); bad += not ok
+    ok = ok and all(f'"{X(n)}"' in got for n in {"Scripting client": (7,), "Two or": (21,), "Fast burst": (31,), "A program read": (91,)}.get(" ".join(m["name"].split()[:3 if m["name"][0] == "A" else 2]).rstrip(":"), ()))  # the same attacks with a new name of the website each time, or with coded numbers
     print("ok  " if ok else "FAIL", m["name"], "" if ok else j(tr))
 sys.exit(bad > 0)

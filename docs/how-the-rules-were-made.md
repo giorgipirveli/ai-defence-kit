@@ -85,7 +85,7 @@ A rule that is right on paper can be silent in the product. So every Wazuh rule,
 |---|---|
 | Wazuh 5.0.0, running server | 126 of 126 rules. 1,381 events, 1,042 of 1,042 expected findings, none too many |
 | Engine of Wazuh 5.0.0 | 2,228 cases and 366 raw log lines right. The decoders ran in the engine, the rules were calculated |
-| Splunk 10.9 | 144 of 144 searches, 4,123 events. 142 of them also with Splunk's own schedule |
+| Splunk 10.9 | 144 of 144 searches, 4,133 events. 142 of them also with Splunk's own schedule |
 | Suricata 7 and 8 | All 31 signatures that alert, with live traffic, none of about 2,515 ordinary requests |
 | Falco 0.45.2, ModSecurity 3 with the OWASP rules | Harmless copies of each step, see `results.md` |
 | Windows 11 and Windows Server 2022 | 14 of 14 cases raised the right alert, 11 of 11 near misses stayed silent, on each system |

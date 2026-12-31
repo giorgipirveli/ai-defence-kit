@@ -12,6 +12,21 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 14.1
+
+**Please install this version soon, most of all with Wazuh 4.**
+
+- **No text of an attacker keeps the rules busy.** Every pattern was written so that it reads a line only once, and tested with very long hostile commands and addresses: at most 0.2 seconds for a line in Wazuh 4, and 0.02 seconds in `tools/check_logs.py`. Repeat it: `python3 tests/test_fast_patterns.py`.
+- **"A program reads many records"** also sees numbers in another spelling (`/api/orders/%31`, `/api/orders/1/.`), and `tools/check_logs.py` counts every program, also one with a name that nobody knows.
+- **`tools/check_logs.py`** looks for four more kinds of commands in shell histories, and reads lines of any length to the end.
+- **Wazuh 5:** the alarms "Scripting client", "Two or more client types" and "Fast burst" count for the address alone, not for each website. So a new name of the website in each request does not help an attacker.
+- **`tools/send_alarms.py`** looks at the alarm on your server before it writes a name into a message.
+
+**On your servers**
+
+- **Wazuh 4:** replace `ai-attack-agents.xml`.
+- **Wazuh 5 and Splunk:** the normal update, see above. **Do you send alarms by e-mail or chat?** Update Wazuh 5 first, then run `tools/send_alarms.py` again with your channels.
+
 ## Version 14
 
 **New**

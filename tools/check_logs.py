@@ -18,7 +18,7 @@ import argparse, bisect, bz2, calendar, collections as C, functools, gzip, ipadd
 from multiprocessing import Pool
 from urllib.parse import unquote, unquote_plus
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + "/tools"); sys.dont_write_bytecode = True
-from sigma_eval import Rule, _one
+from sigma_eval import PIECE, Rule, _one
 from read_logs import MON, moment
 RULES = H + "/rules/all-rules.json"; PLAYBOOK = H + "/protect/playbook.md"
 
@@ -276,7 +276,7 @@ def quick(rule, condition):
             return True
         return bool(test(S))
     return match
-COMMANDS = {"Shell command with two or more section labels", "Offensive security tool started", "Command searches the disk for keys and passwords", IDIOM, "Protection switched off on a Linux server", "Firewall rules or address blocks removed by hand", "AI command-line tool started with approvals switched off"}
+COMMANDS = {"Shell command with two or more section labels", "Offensive security tool started", "Command searches the disk for keys and passwords", IDIOM, "Protection switched off on a Linux server", "Firewall rules or address blocks removed by hand", "AI command-line tool started with approvals switched off", "False entry written into the log of logins or of the protection", "Command reads the settings and keys of a running program", "Shell opens a network connection by itself", "Command searches the disk for ways to become root"}
 @functools.lru_cache(1)
 def rules():
     """{group of logs: [(name, rule)]}. The file is written by tools/build_sigma.py from the same source as all other rules"""
@@ -355,7 +355,7 @@ def part(job):
                     if len(b["missing"]) < 200: b["missing"].add(show)
                 if len(b["ok"]) < 500: b["ok" if st[:1] == "2" else "refused"].add(show)
                 if f := family(a): b["families"].add(f)
-                if f and f != "a browser" and st[:1] == "2" and e["cs-method"] == "GET" and len(b["nums"]) < 200 and NUMBERED.search(plain): b["nums"].add(plain)
+                if f != "a browser" and st[:1] == "2" and e["cs-method"] == "GET" and len(b["nums"]) < 200 and NUMBERED.search(plain): b["nums"].add(plain)
                 if e["cs-method"] in ("POST", "PUT", "PATCH", "DELETE"): b["writes"] += 1
                 if e["cs-method"] == "POST":
                     if LOGIN.search(plain):  # 200 at a form: the form came again, so the password was wrong. 200 at an API: it was right
@@ -370,7 +370,8 @@ def part(job):
                 if e["ok"]: len(b["good"]) < 1000 and b["good"].append((t or 0, e["user"], e["how"]))
                 else: b["wrong"].append((t or 0, e["n"])); len(b["names"]) < 500 and b["names"].add(e["user"])
             elif kind in ("host", "command"):
-                c = str(e.get("typed") or e.get("CommandLine", "")); b = box.setdefault((ip, "commands"), {"kinds": set(), "style": []})
+                c = str(e.get("typed") or e.get("CommandLine", "")); b = box.setdefault((ip, "commands"), {"kinds": set(), "style": [], "long": set()})
+                if len(c) > PIECE and len(b["long"]) < 100: b["long"].add(len(c))
                 b["kinds"] |= {k for k, p in KINDS if p.search(c)}; b["style"].append(c.strip()[-60:] if IDIOM in found else None)
                 if len(b["style"]) > 20000: del b["style"][:10000]
         except Exception as y: u = unread.setdefault(path, [0, at[0], f"odd value ({y.__class__.__name__})"]); u[0] += 1
@@ -525,6 +526,7 @@ def judge(total):
                 if late: say(IN, f"Then a login with a password worked: account {clean(late[0][1], 40)}, {shown(late[0][0])}")
         elif kind in ("host", "command"):
             for _, b in boxes.get((ip, "commands"), []):
+                if b["long"]: say(LOOK, f"Very long commands: {len(b['long'])}, the longest with {max(b['long']):,} signs. Somebody can hide something in such a line, so read it by hand")
                 if len(b["kinds"]) >= 3 and hits: say(ATTACK, "Looked for several kinds of secrets: " + ", ".join(sorted(b["kinds"])))
                 if any(len(set(b["style"][i:i + 10]) - {None}) >= 4 for i in range(max(1, len(b["style"]) - 9))): ai.append("commands in the style of an AI agent, one after the other"); say(LOOK, "An AI agent, honest or not, probably typed commands here")
         if level is None: continue

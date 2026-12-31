@@ -12,7 +12,7 @@ def substr(v, i, n=None):  # as in the real Splunk: nothing at all if the text i
     v = v or ""
     if i < 0 and len(v) < -i: return None
     b = i - 1 if i > 0 else len(v) + i; return v[b:] if n is None else v[b:b + n]
-F = {"like": like, "substr": substr, "match": lambda v, p: re.search(p, v or "") is not None, "lower": lambda v: (v or "").lower(), "len": lambda v: len(v or ""), "coalesce": lambda *a: next((x for x in a if x is not None), None)}
+F = {"like": like, "substr": substr, "match": lambda v, p: re.search(p.replace("{1}+", "").replace("*+", "*").replace("++", "+") if sys.version_info < (3, 11) else p, v or "") is not None, "lower": lambda v: (v or "").lower(), "len": lambda v: len(v or ""), "coalesce": lambda *a: next((x for x in a if x is not None), None)}
 TOK = re.compile(r'"(?:\\.|[^"\\])*"|\bAND\b|\bOR\b|\bNOT\b|[A-Za-z_]\w*|-?\d+|>=|[(),=<>|]|\s+')
 def ev(expr, e):
     out, i = [], 0

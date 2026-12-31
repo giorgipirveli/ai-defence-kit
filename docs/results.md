@@ -25,8 +25,9 @@ For PentAGI, ARTEX, Strix and Shannon we used their source code, recordings of r
 | **"Was I attacked?"** `tools/check_logs.py` on ordinary web logs | Two ARTEX attacks and eight others: "somebody probably got in", with the right addresses. Three scans: "attack". 22 honest visits: nothing | `check-logs.md` |
 | **The same recordings with this kit and ThreatDefence** | ARTEX attack 1: 529 requests reported, and 5. ARTEX attack 2: 29, and 1. Honest visits: none, and none | `compare.md` |
 | **Every alert for Wazuh 4 in its real engine** | 1,415 of 1,415 log lines right: every attack line with the strongest alert that fits, no harmless line with one | Wazuh 4.14.12, `install-wazuh4.md` |
-| **The 12 alarms of Wazuh 4 that count** | 42 of 42 short stories right: 16 attacks raised the alarm, 26 others none | Wazuh 4.14.12, `install-wazuh4.md` |
-| **Every search in a real Splunk** | 144 of 144 found exactly the right events among 4,123. Splunk's own schedule raised 142 of 142 alerts after 153 seconds | Splunk 10.9.0.3 |
+| **No text keeps the rules busy** | 21 very long hostile lines in Wazuh 4: at most 0.2 seconds. All 52 patterns of the Sigma rules with 192 hostile texts: at most 0.02 seconds | `tests/test_wazuh4.py --live`, `tests/test_fast_patterns.py` |
+| **The 12 alarms of Wazuh 4 that count** | 43 of 43 short stories right: 17 attacks raised the alarm, 26 others none | Wazuh 4.14.12, `install-wazuh4.md` |
+| **Every search in a real Splunk** | 144 of 144 found exactly the right events among 4,133. Splunk's own schedule raised 142 of 142 alerts after 161 seconds | Splunk 10.9.0.3 |
 | **Real log lines of an attacked server** | 27,784 lines. Splunk and our own program found the same 9,028 events of 30 rules, rule by rule | Splunk 10.9.0.3 |
 | **A recorded ARTEX attack, cut off by its behaviour alone** | At request 218 of 938, 105 seconds after its start, 2.2 seconds after the limit. 77% of the requests never reached the server | nginx, fail2ban, nftables |
 | **A second recorded ARTEX attack** | At request 76 of 790. 91% never reached the server | The same |
@@ -671,7 +672,7 @@ All on Wazuh 5.0.0, except the rows that say "calculated" or "stand-in server".
 | **Every rule on a running server** (`tests/test_rules_live.py`): 1,381 made events, at least one for each rule, compared with the findings of the detectors | **126 of 126 rules, 1,042 of 1,042 findings, none too many** |
 | The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 2,228 of 2,228 cases and 366 of 366 raw log lines right, among them 7 attacks that write the field names of another log to hide |
 | The logs of three attacks on a cloud, 6,731 lines, through the decoders in the real engine (`tests/test_cloud.py --engine`) | The same lines as with our own program, rule by rule. 1,469 lines are stored |
-| **Counting monitors on a running server** (`tests/test_wazuh5_threshold.py --live`), 244 events, also near misses, the ten monitors and the four optional ones | **14 of 14 right** |
+| **Counting monitors on a running server** (`tests/test_wazuh5_threshold.py --live`), 288 events, also near misses, the ten monitors and the four optional ones | **14 of 14 right** |
 | Full path: nginx, Suricata and Falco write real logs, a real agent sends them, the server raises alerts | 30 of 30 rules, the slowest after 42 to 92 seconds. A second machine that did similar but harmless things raised no alert |
 | Counting monitors started by the server's own schedule | Alarm after 102 to 152 seconds |
 | One request for a decoy path, alarm "High finding" | After 107 seconds |
@@ -697,8 +698,8 @@ All in Splunk Enterprise 10.9.0.3 with the app as shipped.
 
 | Test | Result |
 |---|---|
-| **All 144 searches,** 4,123 made events, also near misses (`tests/test_splunk_live.py`) | 144 of 144 found exactly the right events |
-| Splunk's own schedule | 142 of 142 searches raised their alert after 153 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
+| **All 144 searches,** 4,133 made events, also near misses (`tests/test_splunk_live.py`) | 144 of 144 found exactly the right events |
+| Splunk's own schedule | 142 of 142 searches raised their alert after 161 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
 | **One alert an hour** for each address and server, or server and account | 1,829 groups raised 1,829 alerts. The later runs found the same groups 3,658 times and raised none |
 | An attacker who goes on: 300 requests in one second with 300 names and pages, then 40 more with new names | 1 alert, then none. A second address, account or container in the same hour: its own alert, 5 of 5 |
 | The filters and the readers of the log, checked without a server (`tests/test_splunk.py`) | 123 of 123 filters and 193 of 193 raw log lines right |
@@ -1069,6 +1070,7 @@ python3 tests/test_no_shell.py           # web services cannot start programs. 2
 python3 tests/test_ssh_settings.py       # the SSH settings with a real sshd
 python3 tests/test_ssh_inside.py         # SSH settings and session guard. 2.5 GB. With --falco: real Falco
 python3 tests/test_check_logs.py         # the log check: many forms of log, honest visitors, tricks of a visitor. No server
+python3 tests/test_fast_patterns.py      # can a hostile text keep a pattern busy?
 python3 tests/test_host_rules.py         # real Falco: hidden programs, search for keys, false log entries, root search, new SSH keys. 600 MB, about a minute
 python3 tests/test_cloud.py --data FOLDER # the cloud rules on published logs of real attacks. With --engine: also the engine of Wazuh, docker, 512 MB
 python3 tests/test_suricata.py           # docker and scapy

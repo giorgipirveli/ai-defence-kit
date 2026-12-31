@@ -232,10 +232,10 @@ def many_addresses():
     return monitor(MANY, [EV, "wazuh-events-v5-system-activity*"], ["same"], MANY_MIN, [signal], f"params.other >= 2 && (params.near >= {MANY_N} || params.all >= {MANY_BROWSERS})", subs, {"near": "near>ips", "other": "other>ips", "all": "ips"}, loose=True, keys={"same": key})
 # Somebody counts through the records: /api/orders/1, /2, /3 ... with a program, and the server answers. Every single request looks harmless. Only programs: a browser loads many such pages by itself.
 # 7.98 million requests to ordinary websites in 499 days: one address with 10. A public website for data reads this way all day long: there this alarm is useless
-RECORDS_N = 10  # for each address alone, not for each website: the visitor chooses the name of the website in his request, and with a new name each time he would stay under the limit
+RECORDS_N = 10
 def records():
     program = {"bool": {"should": [{"terms": {"tags": ["no-browser-headers", "headers-empty"]}}, *(FAM[x] for x in ("curl", "python", "go", "node", "bare", "headless"))], "minimum_should_match": 1}}
-    return monitor(RECORDS, EV, ["source.ip"], 10, [{"range": {ST: {"gte": 200, "lte": 299}}}, {"term": {"http.request.method": "GET"}}, {"regexp": {"url.path": {"value": ".*/[0-9]{1,12}/?"}}}, program], f"params.records >= {RECORDS_N}", {"records": {"cardinality": {"field": "url.path", "precision_threshold": 3000}}}, {"records": "records"})
+    return monitor(RECORDS, EV, ["source.ip"], 10, [{"range": {ST: {"gte": 200, "lte": 299}}}, {"term": {"http.request.method": "GET"}}, {"regexp": {"url.path": {"value": ".*(/|%2f)([0-9]|%3[0-9]){1,12}(/|%2f|[.]|%2e|;[^/]*)*"}}}, program], f"params.records >= {RECORDS_N}", {"records": {"cardinality": {"field": "url.path", "precision_threshold": 3000}}}, {"records": "records"})
 RECORDS = f"A program read {RECORDS_N}+ different pages with a number from one address in 10 minutes"  # this name stands in OPTIONAL of tools/install_wazuh5.py too
 def optional():
     """Not installed unless somebody asks for it: each one needs one more place for a monitor. tools/install_wazuh5.py --behaviour-alarm (it often comes after the last request of an attack), --account-alarm (it needs two header lines in the application), --many-addresses-alarm and --records-alarm."""
@@ -248,11 +248,12 @@ def optional():
 ACCOUNT = "One account asked for 3+ different records of somebody else in 24 hours"  # the names of both stand in OPTIONAL of tools/install_wazuh5.py too
 MANY = f"One attacker with several addresses: {MANY_N}+ addresses with attack signals in {MANY_MIN} minutes"  # this name too
 ADAPTS = "Behaviour of an automated attacker that adapts: 3 of 4 signs from one address in 60 minutes"
+# Only the address, never the name of the website (url.domain): the visitor writes this name into his request, and with a new name each time he would stay under every limit
 def monitors(): return [
     monitor("AI agent is driving a shell: 4+ different agent-style commands by one user in 10 minutes", [FI, "wazuh-findings-v5-system-activity*"], ["user.name", "wazuh.agent.id", "container.name"], 10, [{"term": {"wazuh.rule.title": SHELL}}], "params.n >= 4", DIFF, {"n": "diff"}, keys=BOX),
-    monitor("Scripting client: 3+ state-changing requests from one address in 15 minutes", FI, ["source.ip", "url.domain"], 15, [{"term": {"wazuh.rule.title": POSTS}}], "params.n >= 3"),
-    monitor("Two or more client types from one address in 15 minutes", EV, ["source.ip", "url.domain"], 15, [{"exists": {"field": UA}}], "params.n >= 5 && " + "(" + " + ".join(f"(params.{k} > 0 ? 1 : 0)" for k in FAM) + ") >= 2", {k: {"filter": v} for k, v in FAM.items()}, {"n": "_count", **{k: f"{k}._count" for k in FAM}}),
-    monitor("Fast burst from one address with two or more client types: 20+ requests in 3 minutes", EV, ["source.ip", "url.domain"], 3, [{"exists": {"field": UA}}], "params.n >= 20 && " + "(" + " + ".join(f"(params.{k} > 0 ? 1 : 0)" for k in FAM) + ") >= 2", {k: {"filter": v} for k, v in FAM.items()}, {"n": "_count", **{k: f"{k}._count" for k in FAM}}),
+    monitor("Scripting client: 3+ state-changing requests from one address in 15 minutes", FI, ["source.ip"], 15, [{"term": {"wazuh.rule.title": POSTS}}], "params.n >= 3"),
+    monitor("Two or more client types from one address in 15 minutes", EV, ["source.ip"], 15, [{"exists": {"field": UA}}], "params.n >= 5 && " + "(" + " + ".join(f"(params.{k} > 0 ? 1 : 0)" for k in FAM) + ") >= 2", {k: {"filter": v} for k, v in FAM.items()}, {"n": "_count", **{k: f"{k}._count" for k in FAM}}),
+    monitor("Fast burst from one address with two or more client types: 20+ requests in 3 minutes", EV, ["source.ip"], 3, [{"exists": {"field": UA}}], "params.n >= 20 && " + "(" + " + ".join(f"(params.{k} > 0 ? 1 : 0)" for k in FAM) + ") >= 2", {k: {"filter": v} for k, v in FAM.items()}, {"n": "_count", **{k: f"{k}._count" for k in FAM}}),
     monitor("AI attack-style comments: 2+ different commands that start with a comment by one user in 10 minutes", [FI, "wazuh-findings-v5-system-activity*"], ["user.name", "wazuh.agent.id", "container.name"], 10, [{"term": {"wazuh.rule.title": COMMENT}}], "params.n >= 2", DIFF, {"n": "diff"}, keys=BOX),
     # A detector alone raises no alarm. So every finding of our rules of the level high comes here, one alarm for each rule, server and address. Not by the level: Wazuh itself writes high findings too, for example for each missing update.
     # A finding has the time of its EVENT, not its own (class WazuhEnrichedFindingService of the plugin 5.0.0.1, and 60 of 60 findings on our server). It can come 100 seconds late, so the window must be much longer than that.

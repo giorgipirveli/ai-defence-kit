@@ -13,7 +13,7 @@ Wazuh 4 has its own ways. Each was measured with version 4.14.12, and this progr
   - The rules that come with Wazuh stand first. Our rules hang below them where they would take the event away (Suricata, AWS, firewall lines). noalert="1" lets an event go on if none of our rules fits."""
 import glob, json, os, re, sys
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + "/tools"); sys.dont_write_bytecode = True
-from sigma_eval import Rule
+from sigma_eval import Rule, fast
 GROUPS = ("web", "host", "cloud", "network"); BASE, SIZE, MOST = 108000, 75, 8  # the first 80 numbers: the parents. Then 75 numbers for each alert, they stay the same in later versions: numbers.json
 LEVEL = {"high": 12, "medium": 8, "low": 4}; FIXED = {"status", "user", "url", "id", "action", "protocol", "data", "extra_data", "srcuser", "dstuser", "srcip", "dstip", "srcport", "dstport", "system_name", "hostname", "program_name", "location"}
 WEB = {"cs-uri-stem": "uri", "cs-uri-query": "args", "cs-user-agent": "ua", "sc-status": "status", "cs-method": "method", "cs-content-type": "content_type", "cs-accept-language": "accept_language", "cs-sec-ch-ua": "sec_ch_ua", "cs-sec-fetch-mode": "sec_fetch_mode", "cs-scheme": "scheme", "cs-username": "user", "cs-decoy": "decoy", "cs-deny": "deny"}
@@ -35,7 +35,7 @@ PARENTS = {"web": [(1, '<decoded_as>json</decoded_as><field name="uri_decoded" t
 #   <different_field> compares only with the LAST event: seven times A and then B is "different". So these alarms say "10+ requests", not "10 different ones", and one thing alone, again and again, raises none.
 #   <if_matched_group> counts an event once for EACH parent of its rule, so twice or more. <if_matched_sid> counts right, but takes one rule. An alert with several rules gets one more rule below them that joins them.
 #   Without <if_sid> a counting rule also fires on any other event with the same address.
-NUMBERED = "/[0-9]{1,12}/?\\z"  # a page that ends with a number: one record
+NUMBERED = "(?i)(?:/|%2f)(?:[0-9]|%3[0-9]){1,12}(?:/|%2f|[.]|%2e|;[^/;]*+)*+\\z"  # a page that ends with a number: one record. "*+" never goes back: else a long row of ; would keep the server busy for hours. %31 is 1 for the server, and /1/, /1/. and /1;a are /1
 PROGRAMS = "(?i)^(?:curl/|python-|python/|go-http-client/|wget/|axios/|node-fetch|node\\z|okhttp/|mozilla/5[.]0\\z)| aiohttp/|headless"
 RECORD = f'<status type="pcre2">^2</status><field name="method" type="pcre2">^GET\\z</field><field name="uri" type="pcre2">{NUMBERED}</field>'
 # A program gives its name, or it calls itself a browser and does not send what every browser sends (BARE and RUNTIME of tools/build_sigma.py)
@@ -81,13 +81,14 @@ def counting(rules, info):
             out.append(f'<rule id="{i}" level="{level}"><if_sid>{", ".join(str(r[0]) for r in ids[n])}</if_sid><description>{re.sub("[<>&]", "", title)}</description>{mitre(n)}<group>ai_{n},</group></rule>'); ids[n] = [(i,)]
     if len(joined) - first > 9: raise SystemExit("STOPPED: too many joining rules, no number is left")
     for i, title, n, sec, what, same, other, last in COUNTS:
-        out.append(f'<rule id="{BASE + i}" level="{11 if last else 10}" frequency="{n}" timeframe="{sec}"><if_sid>{", ".join(str(x[0]) for y in (last or [what]) for x in ids[y])}</if_sid>' + (f"<if_matched_group>ai_{what}</if_matched_group>" if last else f"<if_matched_sid>{ids[what][0][0]}</if_matched_sid>") + ("<same_srcip />" if same == "srcip" else "".join(f"<same_field>{x}</same_field>" for x in same.split())) + (f"<different_field>{other}</different_field>" if other else "") + f"<description>{title}</description><group>ai_counting,{"ai_waf_burst," if i == 53 else ""}</group></rule>")
+        burst = "ai_waf_burst," if i == 53 else ""
+        out.append(f'<rule id="{BASE + i}" level="{11 if last else 10}" frequency="{n}" timeframe="{sec}"><if_sid>{", ".join(str(x[0]) for y in (last or [what]) for x in ids[y])}</if_sid>' + (f"<if_matched_group>ai_{what}</if_matched_group>" if last else f"<if_matched_sid>{ids[what][0][0]}</if_matched_sid>") + ("<same_srcip />" if same == "srcip" else "".join(f"<same_field>{x}</same_field>" for x in same.split())) + (f"<different_field>{other}</different_field>" if other else "") + f"<description>{title}</description><group>ai_counting,{burst}</group></rule>")
     return out, joined
 def esc(t): return re.sub(r"[^\w /:=,;%@#~'\-]", lambda m: "\\" + m[0] if m[0] not in '<>&"' else f"\\x{ord(m[0]):02x}", t)
 def one(mods, v, inner=None):
     """One value of Sigma as a pattern. inner: the value stands as "name":"value" in a text"""
     v = "true" if v is True else str(v)
-    if "re" in mods: return v
+    if "re" in mods: return fast(v)
     a, z = (f'"{inner}":\\s*"', '"') if inner else ("^", "\\z")
     if "contains" in mods: return (a + '[^"]*' if inner else "") + esc(v)
     if "startswith" in mods: return a + esc(v)
@@ -95,7 +96,7 @@ def one(mods, v, inner=None):
     return a + "".join({"*": ".*", "?": "."}.get(p, esc(p[1:] if p in ("\\*", "\\?") else p)) for p in re.split(r"(\\[*?]|[*?])", v)) + z
 def pattern(mods, values, inner=None):
     vals = values if isinstance(values, list) else [values]; flag = "(?s:" if "re" in mods else "(?si:"  # Sigma ignores the case of a text, but not of a pattern
-    return flag + ("".join(f"(?=.*(?:{one(mods, v, inner)}))" for v in vals) if "all" in mods else "|".join(one(mods, v, inner) for v in vals)) + ")"
+    return flag + ("\\A" + "".join(f"(?=.*(?:{one(mods, v, inner)}))" for v in vals) if "all" in mods else "|".join(one(mods, v, inner) for v in vals)) + ")"
 WAF = r"^[^`]{0,130}\] ModSecurity: Access denied with code \d+ \(phase \d\)[.] Matched \"Operator `Rx' with parameter `\(\?#"  # only the firewall itself writes this part. Behind it stand texts of the visitor
 def signature(mods, v):
     """The kit gives some log lines a name (field Signature). Here the same signs of the line itself: (log, field, pattern)"""
