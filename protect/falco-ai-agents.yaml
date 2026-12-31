@@ -236,6 +236,37 @@
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: NOTICE
   tags: [aisoc, process]
+# ---------- An intruder looks around, tests the ways out and writes false entries into the log ----------
+- rule: AISOC false log entry
+  desc: A command writes a line that looks like a message of the SSH server, of fail2ban, of the web firewall or of a guard of this kit
+  condition: >
+    aisoc_exec and (proc.name in (logger, systemd-cat) or proc.cmdline contains "logger " or proc.cmdline contains "systemd-cat " or proc.cmdline contains "/var/log/auth.log" or proc.cmdline contains "/var/log/secure" or proc.cmdline contains "/dev/log") and
+    (proc.cmdline contains "Failed password" or proc.cmdline contains "Invalid user " or proc.cmdline contains "authentication failure" or proc.cmdline contains "Accepted password" or proc.cmdline contains "Accepted publickey" or proc.cmdline contains "session opened for user" or proc.cmdline contains "fail2ban.actions" or proc.cmdline contains "ModSecurity: " or
+     proc.cmdline contains "ai-block-keeper " or proc.cmdline contains "ai-watchdog-failed" or proc.cmdline contains "ai-watchdog-repaired" or proc.cmdline contains "egress-blocked" or proc.cmdline contains "app-port-blocked")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+- rule: AISOC settings of a running program read
+  desc: A command opens /proc/<number>/environ, where passwords and keys of a service often stand
+  condition: >
+    aisoc_exec and proc.cmdline contains "/proc/" and proc.cmdline contains "/environ"
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+- rule: AISOC connection opened by the shell itself
+  desc: The shell bash connects through /dev/tcp or /dev/udp, without any program
+  condition: >
+    aisoc_exec and (proc.cmdline contains "/dev/tcp/" or proc.cmdline contains "/dev/udp/")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
+- rule: AISOC search for ways to become root
+  desc: A command searches the disk for programs that run with the rights of root
+  condition: >
+    aisoc_exec and ((proc.cmdline contains "find " and proc.cmdline contains " -perm ") or proc.cmdline contains "getcap -r" or proc.cmdline contains "getcap / -r")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
 # runc and crun start from memory by design. A name can be chosen freely, so the program that starts them must fit too. CHANGE-ME: the full path of a program of yours that starts others from memory
 - list: aisoc_memory_programs
   items: [runc, crun, "runc:[2:INIT]", "runc:[1:CHILD]", "runc:[0:PARENT]", memfd-bind]

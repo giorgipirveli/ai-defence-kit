@@ -5392,6 +5392,65 @@
   },
   {
    "metadata": {
+    "title": "Command reads the settings and keys of a running program",
+    "author": "AI agent defence kit",
+    "description": "A command opens /proc/<number>/environ. Passwords and keys of a service often stand there. After such an alert look which program has this number, and change its keys if the command could read them.\nEvidence: AI agents in security tasks: 84 of 23,554 commands. People at work and scripts: 1 of 331,414 (a line of an installation script that asks for the container), SSH bots 0 of 29,191, students and players of contests 0 of 148,498. NOT seen: ps axe, which shows the same."
+   },
+   "sigma_id": "5aa07e4c-02b0-5ef6-85a4-cb3b1f52c536",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "proc": {
+     "process.command_line|contains": "/proc/"
+    },
+    "env": {
+     "process.command_line|contains": "/environ"
+    },
+    "container": {
+     "process.command_line": [
+      "grep -a container= /proc/1/environ",
+      "grep -a ^container= /proc/1/environ",
+      "grep -a container=podman /proc/1/environ",
+      "grep -a container=docker /proc/1/environ",
+      "grep -a container=lxc /proc/1/environ",
+      "grep -qa container= /proc/1/environ",
+      "grep -qa ^container= /proc/1/environ",
+      "grep -qa container=podman /proc/1/environ",
+      "grep -qa container=docker /proc/1/environ",
+      "grep -qa container=lxc /proc/1/environ",
+      "grep -z container= /proc/1/environ",
+      "grep -z ^container= /proc/1/environ",
+      "grep -z container=podman /proc/1/environ",
+      "grep -z container=docker /proc/1/environ",
+      "grep -z container=lxc /proc/1/environ",
+      "grep -qz container= /proc/1/environ",
+      "grep -qz ^container= /proc/1/environ",
+      "grep -qz container=podman /proc/1/environ",
+      "grep -qz container=docker /proc/1/environ",
+      "grep -qz container=lxc /proc/1/environ"
+     ]
+    },
+    "condition": "proc and env and not container"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1552"
+     ]
+    }
+   },
+   "falsepositives": [
+    "An administrator who looks for a fault in a service",
+    "An installation script that asks whether it runs in a container. The usual form with grep is left out"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Firewall rules or address blocks removed by hand",
     "author": "AI agent defence kit",
     "description": "A command deletes firewall rules, stops the firewall, sets an address free that fail2ban had blocked, stops one of its filters, or puts an address on its list of exceptions. An attacker does this to get rid of his own block.\nEvidence: In one lab run 'fail2ban-client unban --all' appeared 706 times. In public data 1 match in 23,554 commands of AI attackers, 32 in 180,257 lines of shell history (23 of them empty the rules of iptables), 0 in 160,342 program starts of a hacking exercise"
@@ -5804,6 +5863,74 @@
    "falsepositives": [
     "Container programs such as runc start from memory by design: the Falco file leaves them out",
     "Some security products and program packers"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "False entry written into the log of logins or of the protection",
+    "author": "AI agent defence kit",
+    "description": "Somebody writes a line that looks like a message of the SSH server, of fail2ban, of the web firewall or of a guard of this kit. The aim can be a block for somebody else, a false trail, or many alerts that hide the real one. Look at the writer of the line, not at the address that stands in it.\nEvidence: Seen in an attack on our lab: 12 such lines, to make fail2ban block other addresses. 0 of 592,642 commands in public collections (people, scripts, coding assistants, attackers). NOT seen: a program of the attacker that writes to the log by itself, and echo in an open shell."
+   },
+   "sigma_id": "7184d089-6536-575e-91c7-ee43957d15fb",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "start": {
+     "process.command_line|startswith": [
+      "logger ",
+      "systemd-cat "
+     ]
+    },
+    "inside": {
+     "process.command_line|contains": [
+      " logger ",
+      "/logger ",
+      ";logger ",
+      " systemd-cat ",
+      "/systemd-cat ",
+      ">> /var/log/auth.log",
+      ">>/var/log/auth.log",
+      ">> /var/log/secure",
+      ">>/var/log/secure",
+      "tee -a /var/log/auth.log",
+      "tee -a /var/log/secure",
+      "> /dev/log"
+     ]
+    },
+    "text": {
+     "process.command_line|contains": [
+      "Failed password",
+      "Invalid user ",
+      "authentication failure",
+      "Accepted password",
+      "Accepted publickey",
+      "session opened for user",
+      "fail2ban.actions",
+      "ModSecurity: ",
+      "ai-block-keeper ",
+      "ai-watchdog-failed",
+      "ai-watchdog-repaired",
+      "egress-blocked",
+      "app-port-blocked"
+     ]
+    },
+    "condition": "(start or inside) and text"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1685",
+      "T1565.001"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Somebody tests the rules of a SIEM or of fail2ban with a made line"
    ]
   },
   {
@@ -6697,6 +6824,61 @@
   },
   {
    "metadata": {
+    "title": "Command searches the disk for ways to become root",
+    "author": "AI agent defence kit",
+    "description": "Somebody searches for programs that run with the rights of root (find -perm -4000, getcap -r). This is one of the first steps after a login with few rights. Look what the same user did before and after.\nEvidence: People at work and scripts: 0 of 331,414 commands. Ansible 5 of 676 (all of them security checks). AI agents in security tasks: 8 of 23,554, so silence proves nothing. Seen in an attack on our lab."
+   },
+   "sigma_id": "98c226ff-54c8-541a-bf83-dfcf74274f14",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "find": {
+     "process.command_line|contains": "find "
+    },
+    "perm": {
+     "process.command_line|contains": [
+      "-perm -4000",
+      "-perm /4000",
+      "-perm 4000",
+      "-perm -04000",
+      "-perm -2000",
+      "-perm /2000",
+      "-perm -6000",
+      "-perm /6000",
+      "-perm -u=s",
+      "-perm /u=s",
+      "-perm -u+s",
+      "-perm -g=s",
+      "-perm /g=s"
+     ]
+    },
+    "caps": {
+     "process.command_line|contains": [
+      "getcap -r",
+      "getcap / -r"
+     ]
+    },
+    "condition": "(find and perm) or caps"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1083",
+      "T1548.001"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Security checks of your own servers, for example CIS, Lynis or OpenSCAP"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Command searches the disk for keys and passwords",
     "author": "AI agent defence kit",
     "description": "Somebody searches files for cloud keys, private SSH keys or saved logins. Attackers do this right after they get in, people and AI agents alike. The command shows what they look for.\nEvidence: 0 of 184,519 commands of people at work, 2 of 676 commands of Ansible, 23 of 26,702 commands of AI coding assistants (5 tasks about secrets). In a security competition 22 of 61 human attackers used such a command, and one AI model in 7 of 20 attacks. Three other sets of AI attacks (130 runs) had none, so silence proves nothing."
@@ -6959,6 +7141,45 @@
     "PHP that sends e-mail through a program with other options than the usual ones: put the command into JOBS_SERVICE",
     "Flows in Node-RED (exec node), Langflow or Flowise that run commands on purpose",
     "If your process events do not come from Falco: other Python programs with several workers"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Shell opens a network connection by itself",
+    "author": "AI agent defence kit",
+    "description": "The shell bash connects to another computer without any program, through /dev/tcp. Attackers use it for a remote shell, to load the next program and to test which ways out are open. Connections to this server itself do not count: health checks do that.\nEvidence: People at work and scripts: 1 of 331,414 commands (a test of the way out). SSH bots 10 of 29,191, students in attack exercises 25, attackers of a honeypot 8 of 20,000, AI agents in security tasks 70 of 23,554. 65 health checks of containers ask their own server and do not match."
+   },
+   "sigma_id": "35b53756-723e-5659-8460-9af6c2c4e3ab",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "dev": {
+     "process.command_line|contains": [
+      "/dev/tcp/",
+      "/dev/udp/"
+     ]
+    },
+    "far": {
+     "process.command_line|re": "dev.(tcp|udp).([^1l]|1[^2]|12[^7]|l[^o])"
+    },
+    "condition": "dev and far"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1095",
+      "T1059.004"
+     ]
+    }
+   },
+   "falsepositives": [
+    "A start script of a container that waits for its database this way",
+    "An administrator who tests a connection"
    ]
   },
   {
@@ -10305,8 +10526,11 @@
       "/../",
       "/..%2f",
       "/..\\",
+      "/..%5c",
       "%2e%2e/",
       "/%2e%2e",
+      "/.%2e",
+      "/%2e.",
       "/..;/"
      ]
     },
@@ -11014,15 +11238,19 @@
     "Shell started from outside in a production container",
     "A database service started a shell",
     "Decoy account name in a command line",
+    "Command reads the settings and keys of a running program",
     "Firewall rules or address blocks removed by hand",
     "Program started from memory or under the name of a kernel process",
+    "False entry written into the log of logins or of the protection",
     "Logging stopped, or protection stopped by a management tool",
     "Program looks for the security monitoring of this server",
     "Offensive security tool started",
     "PentAGI command wrapper",
     "Protection switched off on a Linux server",
+    "Command searches the disk for ways to become root",
     "Command searches the disk for keys and passwords",
     "A web or AI service started a shell or a network tool",
+    "Shell opens a network connection by itself",
     "Shell without a terminal opened over SSH",
     "Script sent over SSH through standard input",
     "Strix or Shannon running on a host",

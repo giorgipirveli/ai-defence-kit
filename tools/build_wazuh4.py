@@ -27,9 +27,9 @@ PARENTS = {"web": [(1, '<decoded_as>json</decoded_as><field name="uri_decoded" t
            "aws": [(10, '<decoded_as>json</decoded_as><field name="eventSource" type="pcre2">[.]amazonaws[.]com\\z</field><field name="eventName" type="pcre2">.</field>')], "aws4": [(11, '<if_sid>80200</if_sid><field name="aws.eventName" type="pcre2">.</field>')],
            "k8s": [(12, '<decoded_as>json</decoded_as><field name="apiVersion" type="pcre2">^audit[.]k8s[.]io/</field>')], "azure": [(13, '<decoded_as>json</decoded_as><field name="operationName" type="pcre2">.</field><field name="category" type="pcre2">.</field>')],
            "eve": [(20, '<if_sid>86600, 86603</if_sid><field name="event_type" type="pcre2">^(?:alert|dns)\\z</field>'), (21, '<decoded_as>json</decoded_as><field name="event_type" type="pcre2">^(?:alert|dns)\\z</field>')],
-           "waf": [(30, '<if_sid>31300, 31301, 30100</if_sid><match type="pcre2">ModSecurity: Access denied with code \\d+ </match>'), (31, '<match type="pcre2">^(?!\\{).{0,120}\\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>')],
-           "kernel": [(32, '<if_sid>4100</if_sid><match type="pcre2">(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>'), (33, '<match type="pcre2">^(?!\\{)[^"]{0,90}(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>')],
-           "f2b": [(34, '<match type="pcre2">^(?!\\{)[^"]{0,60}fail2ban[.]actions +\\[\\d+\\]: NOTICE +\\[</match>'), (35, '<match type="pcre2">^\\s*\\[\\d+\\]: NOTICE +\\[</match>')], "keeper": [(36, '<match type="pcre2">^(?:[0-9TZ:-]{20} )?ai-block-keeper [a-z-]+ </match>')], "watchdog": [(37, '<match type="pcre2">^(?!\\{)(?:[^"]{0,90} )?ai-watchdog-[a-z]+ item=</match>')]}
+           "waf": [(30, '<if_sid>31300, 31301, 30100</if_sid><match type="pcre2">^(?:[0-9/]{10} [0-9:]{8} )?\\[\\w+\\] \\d+#\\d+: \\*\\d+ \\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>'), (31, '<match type="pcre2">^(?:[0-9/]{10} [0-9:]{8} )?\\[\\w+\\] \\d+#\\d+: \\*\\d+ \\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>')],
+           "kernel": [(32, '<if_sid>4100</if_sid><program_name type="pcre2">^kernel\\z</program_name><match type="pcre2">^(?:\\[ *[0-9.]+\\] )?(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>'), (33, '<program_name type="pcre2">^kernel\\z</program_name><match type="pcre2">^(?:\\[ *[0-9.]+\\] )?(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>')],
+           "f2b": [(34, '<match type="pcre2">^[0-9-]{10} [0-9:,]{12} fail2ban[.]actions +\\[\\d+\\]: NOTICE +\\[</match>'), (35, '<match type="pcre2">^\\s*\\[\\d+\\]: NOTICE +\\[</match>')], "keeper": [(36, '<match type="pcre2">^[0-9TZ:-]{20} ai-block-keeper [a-z-]+ </match>')], "watchdog": [(37, '<program_name type="pcre2">^ai-watchdog\\z</program_name><match type="pcre2">^ai-watchdog-[a-z]+ item=</match>')]}
 def esc(t): return re.sub(r"[^\w /:=,;%@#~'\-]", lambda m: "\\" + m[0] if m[0] not in '<>&"' else f"\\x{ord(m[0]):02x}", t)
 def one(mods, v, inner=None):
     """One value of Sigma as a pattern. inner: the value stands as "name":"value" in a text"""
@@ -43,6 +43,7 @@ def one(mods, v, inner=None):
 def pattern(mods, values, inner=None):
     vals = values if isinstance(values, list) else [values]; flag = "(?s:" if "re" in mods else "(?si:"  # Sigma ignores the case of a text, but not of a pattern
     return flag + ("".join(f"(?=.*(?:{one(mods, v, inner)}))" for v in vals) if "all" in mods else "|".join(one(mods, v, inner) for v in vals)) + ")"
+WAF = r"^[^`]{0,130}\] ModSecurity: Access denied with code \d+ \(phase \d\)[.] Matched \"Operator `Rx' with parameter `\(\?#"  # only the firewall itself writes this part. Behind it stand texts of the visitor
 def signature(mods, v):
     """The kit gives some log lines a name (field Signature). Here the same signs of the line itself: (log, field, pattern)"""
     end = "" if "startswith" in mods else None
@@ -50,13 +51,13 @@ def signature(mods, v):
     if v.startswith("AISOC "): return "eve", "alert.signature", "(?i)^" + esc(v) + ("" if "startswith" in mods else "\\z")
     a, _, b = v.partition(" ")
     if a == "session-guard": return "guard", "action", f"^{esc(b)}\\z"
-    if a == "fail2ban-ban": return "f2b", "LOG", rf"NOTICE +\[{esc(b)}[^\]]*\] Ban [0-9A-Fa-f.:]+\s*\z"
-    if a == "fail2ban-flush": return "f2b", "LOG", rf"NOTICE +\[{esc(b)}[^\]]*\] Flush ticket"
-    if a == "block-keeper": return "keeper", "LOG", f"ai-block-keeper {esc(b)}" + ("" if end == "" else " ")
-    if a == "watchdog": return "watchdog", "LOG", f"ai-watchdog-{esc(b.strip())} item="
+    if a == "fail2ban-ban": return "f2b", "LOG", rf"^[^\[]*\[\d+\]: NOTICE +\[{esc(b)}[^\]]*\] Ban [0-9A-Fa-f.:]+\s*\z"
+    if a == "fail2ban-flush": return "f2b", "LOG", rf"^[^\[]*\[\d+\]: NOTICE +\[{esc(b)}[^\]]*\] Flush ticket"
+    if a == "block-keeper": return "keeper", "LOG", f"^.{{20}} ai-block-keeper {esc(b)}" + ("" if end == "" else " ")
+    if a == "watchdog": return "watchdog", "LOG", f"^ai-watchdog-{esc(b.strip())} item="
     if v == "egress-blocked": return "kernel", "LOG", "egress-blocked(?!-cloud-keys)[a-z-]* +IN="
     if v in ("egress-blocked-cloud-keys", "app-port-blocked"): return "kernel", "LOG", esc(v) + " +IN="
-    if v.startswith("waf-denied"): return "waf", "LOG", {"waf-denied": "ModSecurity: Access denied", "waf-denied-admin": r"parameter `\(\?#admin-(?:key|login)\)", "waf-denied-upload": r"parameter `\(\?#upload-attack\)"}[v]
+    if v.startswith("waf-denied"): return "waf", "LOG", {"waf-denied": "ModSecurity: Access denied", "waf-denied-admin": WAF + r"admin-(?:key|login)\)", "waf-denied-upload": WAF + r"upload-attack\)"}[v]
     raise SystemExit(f"STOPPED: nobody has told tools/build_wazuh4.py where the signature {v!r} comes from")
 def places(kind, key, values):
     """One field of Sigma: [(log, name of the field in Wazuh 4, pattern)]. More than one: any of them"""

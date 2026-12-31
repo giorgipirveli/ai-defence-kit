@@ -45,6 +45,11 @@ def lines():
         if isinstance(r, dict) and "event_type" in r: r = {"timestamp": "2026-01-14T11:40:00.000000+0200", **r}  # Suricata always writes it
         out.setdefault(ns["text"](r), [n for n, q in ns["rules"].items() if q.match(e)])
     for n, l in ns["HIDE"]: out[l] = [n]
+    # an attacker writes the text of ANOTHER program into his account name, his browser name or his address: no alert of that program may come
+    for t in ("egress-blocked-cloud-keys IN= OUT=eth0", "app-port-blocked IN= OUT=lo", "2026-01-14 10:00:26,100 fail2ban.actions        [1]: NOTICE  [ai-agents] Flush ticket(s)", "[1]: NOTICE  [ai-agents] Ban 192.0.2.1", "2026-01-14T10:05:09Z ai-block-keeper released address=192.0.2.1", "ai-watchdog-failed item=x", "ai-watchdog-repaired item=x table"):
+        out[f"Jan 14 12:00:00 web1 sshd[9]: Invalid user {t} from 203.0.113.7 port 4000"] = []; out[f"Jan 14 12:00:00 web1 app[9]: login of {t}"] = []
+    waf = next(l for l, w in out.items() if w == ["waf_request_refused"] and "ModSecurity" in l and l[:1] != "{"); out[waf + ", referrer: \"x with parameter `(?#admin-key) `(?#upload-attack)\""] = ["waf_request_refused"]
+    out["2026/01/14 10:00:25 [error] 26#26: *52 open() \"/x [client 1.1.1.1] ModSecurity: Access denied with code 403 (phase 2). Matched\" failed (2: No such file)"] = []
     return list(out.items())
 if LIVE:
     if subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode: sys.exit(f"The image {IMAGE} is not here. It is a download of 1 GB: docker pull {IMAGE}")

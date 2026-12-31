@@ -1,0 +1,44 @@
+title: Command searches the disk for ways to become root
+id: 98c226ff-54c8-541a-bf83-dfcf74274f14
+status: test
+description: 'Somebody searches for programs that run with the rights of root (find -perm -4000, getcap -r). This
+  is one of the first steps after a login with few rights. Look what the same user did before and after.
+
+  Evidence: People at work and scripts: 0 of 331,414 commands. Ansible 5 of 676 (all of them security checks). AI
+  agents in security tasks: 8 of 23,554, so silence proves nothing. Seen in an attack on our lab.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.discovery
+- attack.t1083
+- attack.privilege-escalation
+- attack.t1548.001
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  find:
+    CommandLine|contains: 'find '
+  perm:
+    CommandLine|contains:
+    - -perm -4000
+    - -perm /4000
+    - -perm 4000
+    - -perm -04000
+    - -perm -2000
+    - -perm /2000
+    - -perm -6000
+    - -perm /6000
+    - -perm -u=s
+    - -perm /u=s
+    - -perm -u+s
+    - -perm -g=s
+    - -perm /g=s
+  caps:
+    CommandLine|contains:
+    - getcap -r
+    - getcap / -r
+  condition: (find and perm) or caps
+falsepositives:
+- Security checks of your own servers, for example CIS, Lynis or OpenSCAP
+level: medium

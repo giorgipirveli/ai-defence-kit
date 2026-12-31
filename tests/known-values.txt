@@ -1247,6 +1247,28 @@ host/proc_database_shell	sh -c /opt/CHANGE-ME/archive.sh pg_wal/
 host/proc_database_shell	sh -c /opt/CHANGE-ME/nightly-copy.sh
 host/proc_database_shell	sh -c locale -a
 host/proc_decoy_account	<your account>
+host/proc_environment_read	/environ
+host/proc_environment_read	/proc/
+host/proc_environment_read	grep -a ^container= /proc/1/environ
+host/proc_environment_read	grep -a container= /proc/1/environ
+host/proc_environment_read	grep -a container=docker /proc/1/environ
+host/proc_environment_read	grep -a container=lxc /proc/1/environ
+host/proc_environment_read	grep -a container=podman /proc/1/environ
+host/proc_environment_read	grep -qa ^container= /proc/1/environ
+host/proc_environment_read	grep -qa container= /proc/1/environ
+host/proc_environment_read	grep -qa container=docker /proc/1/environ
+host/proc_environment_read	grep -qa container=lxc /proc/1/environ
+host/proc_environment_read	grep -qa container=podman /proc/1/environ
+host/proc_environment_read	grep -qz ^container= /proc/1/environ
+host/proc_environment_read	grep -qz container= /proc/1/environ
+host/proc_environment_read	grep -qz container=docker /proc/1/environ
+host/proc_environment_read	grep -qz container=lxc /proc/1/environ
+host/proc_environment_read	grep -qz container=podman /proc/1/environ
+host/proc_environment_read	grep -z ^container= /proc/1/environ
+host/proc_environment_read	grep -z container= /proc/1/environ
+host/proc_environment_read	grep -z container=docker /proc/1/environ
+host/proc_environment_read	grep -z container=lxc /proc/1/environ
+host/proc_environment_read	grep -z container=podman /proc/1/environ
 host/proc_firewall_opened	 (-D|--delete) (INPUT|OUTPUT) 
 host/proc_firewall_opened	 (-F|--flush) (-|INPUT|OUTPUT)| (-F|-D|--delete) f2b| (-P|--policy) (INPUT|OUTPUT) ACCEPT
 host/proc_firewall_opened	 (-[rPe]|--remove|--purge|--erase) | -ev
@@ -1468,6 +1490,33 @@ host/proc_hidden_program	[rcu_
 host/proc_hidden_program	kworker/
 host/proc_hidden_program	memfd:
 host/proc_hidden_program	memfd:runc_cloned
+host/proc_log_forged	 logger 
+host/proc_log_forged	 systemd-cat 
+host/proc_log_forged	/logger 
+host/proc_log_forged	/systemd-cat 
+host/proc_log_forged	;logger 
+host/proc_log_forged	> /dev/log
+host/proc_log_forged	>> /var/log/auth.log
+host/proc_log_forged	>> /var/log/secure
+host/proc_log_forged	>>/var/log/auth.log
+host/proc_log_forged	>>/var/log/secure
+host/proc_log_forged	Accepted password
+host/proc_log_forged	Accepted publickey
+host/proc_log_forged	Failed password
+host/proc_log_forged	Invalid user 
+host/proc_log_forged	ModSecurity: 
+host/proc_log_forged	ai-block-keeper 
+host/proc_log_forged	ai-watchdog-failed
+host/proc_log_forged	ai-watchdog-repaired
+host/proc_log_forged	app-port-blocked
+host/proc_log_forged	authentication failure
+host/proc_log_forged	egress-blocked
+host/proc_log_forged	fail2ban.actions
+host/proc_log_forged	logger 
+host/proc_log_forged	session opened for user
+host/proc_log_forged	systemd-cat 
+host/proc_log_forged	tee -a /var/log/auth.log
+host/proc_log_forged	tee -a /var/log/secure
 host/proc_logging_reduced	 (-[rPe]|--remove|--purge|--erase) | -ev
 host/proc_logging_reduced	 (remove|erase|autoremove) 
 host/proc_logging_reduced	 (remove|purge|erase|autoremove|autopurge|rm) | install .*(fail2ban|falco|auditd|suricata|wazuh-agent)- 
@@ -1844,6 +1893,22 @@ host/proc_protection_stopped	wazuh-agent.pre -e /var/lib/dpkg/info/wazuh-agent.p
 host/proc_protection_stopped	wazuh-agent.pre /var/lib/dpkg/info/wazuh-agent.prerm 
 host/proc_protection_stopped	yum 
 host/proc_protection_stopped	zypper 
+host/proc_root_search	-perm -04000
+host/proc_root_search	-perm -2000
+host/proc_root_search	-perm -4000
+host/proc_root_search	-perm -6000
+host/proc_root_search	-perm -g=s
+host/proc_root_search	-perm -u+s
+host/proc_root_search	-perm -u=s
+host/proc_root_search	-perm /2000
+host/proc_root_search	-perm /4000
+host/proc_root_search	-perm /6000
+host/proc_root_search	-perm /g=s
+host/proc_root_search	-perm /u=s
+host/proc_root_search	-perm 4000
+host/proc_root_search	find 
+host/proc_root_search	getcap -r
+host/proc_root_search	getcap / -r
 host/proc_secret_search	 rg 
 host/proc_secret_search	.aws/credentials
 host/proc_secret_search	.docker/config.json
@@ -1970,6 +2035,9 @@ host/proc_service_shell	tomcat
 host/proc_service_shell	wget 
 host/proc_service_shell	wildfly
 host/proc_service_shell	www-data
+host/proc_shell_connection	/dev/tcp/
+host/proc_shell_connection	/dev/udp/
+host/proc_shell_connection	dev.(tcp|udp).([^1l]|1[^2]|12[^7]|l[^o])
 host/proc_ssh_shell_without_terminal	ssh-shell-without-terminal
 host/proc_ssh_stdin_script	 -c /usr/bin/python3
 host/proc_ssh_stdin_script	 -c perl
@@ -3103,6 +3171,7 @@ web/web_script_client_state_changes	node
 web/web_script_client_state_changes	node-fetch
 web/web_script_client_state_changes	python-httpx/
 web/web_script_client_state_changes	python-requests/
+web/web_upload_program	%2E%2E/
 web/web_upload_program	%2e%2e/
 web/web_upload_program	.ashx
 web/web_upload_program	.ashx/
@@ -3132,9 +3201,16 @@ web/web_upload_program	.pht
 web/web_upload_program	.pht/
 web/web_upload_program	.phtml
 web/web_upload_program	.phtml/
+web/web_upload_program	/%2E%2E
+web/web_upload_program	/%2E.
 web/web_upload_program	/%2e%2e
+web/web_upload_program	/%2e.
+web/web_upload_program	/.%2E
+web/web_upload_program	/.%2e
 web/web_upload_program	/..%2F
 web/web_upload_program	/..%2f
+web/web_upload_program	/..%5C
+web/web_upload_program	/..%5c
 web/web_upload_program	/../
 web/web_upload_program	/..;/
 web/web_upload_program	/..\\

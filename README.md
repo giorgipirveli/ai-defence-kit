@@ -27,7 +27,7 @@ Then we wrote the rules, and hardened them in our lab with live AI attacks, roun
 - **Sets traps:** decoy pages, files, keys and record numbers.
 - **Watches stolen keys** in AWS, Azure and Kubernetes: `docs/cloud.md`.
 - **Sees a server that calls a visitor back,** the sign of a remote shell. It needs no name and works with HTTPS.
-- **Guards itself:** an alert when somebody lifts a block, changes the allow list or stops a protection program.
+- **Guards itself:** an alert when somebody lifts a block, changes the allow list, stops a protection program or writes false lines into its log.
 - **Tells you what to do:** every alert has a row in `protect/playbook.md`.
 
 ## Results from our lab
@@ -41,8 +41,8 @@ Then we wrote the rules, and hardened them in our lab with live AI attacks, roun
 | Dangerous uploads | 43 of 43 refused, 16 of 16 honest files passed |
 | Records of other customers, 60 spellings of the address, in a test application | 58 opened without the owner check, 0 with it |
 | Log of a real break-in with stolen AWS keys, published by ThreatDefence | 1,052 lines of the attacker raise an alert, 0 of 891 lines of staff |
-| Wazuh 4.14.12, real engine | 1,334 of 1,334 log lines right, attacks and harmless ones |
-| Wazuh 5.0.0 and Splunk 10.9 | 122 of 122 Wazuh rules and 139 of 139 searches found their test events |
+| Wazuh 4.14.12, real engine | 1,396 of 1,396 log lines right, attacks and harmless ones |
+| Wazuh 5.0.0 and Splunk 10.9 | 126 of 126 Wazuh rules and 143 of 143 searches found their test events |
 
 False alarms of the web rules were counted in 13.0 million requests of public web logs. Every number: `docs/results.md`.
 
@@ -61,7 +61,7 @@ The measures for the whole organisation, most useful first: `docs/defence-plan.m
 Follow `docs/install.md` step by step. The most important points:
 
 1. **Choose your own decoy names first** (`tools/set_decoys.py`). The names in the kit are public.
-2. Load the rules: `docs/install-wazuh5.md` or `docs/install-splunk.md`. In Splunk, all 139 searches are switched off at first. Still on Wazuh 4? `docs/install-wazuh4.md`.
+2. Load the rules: `docs/install-wazuh5.md` or `docs/install-splunk.md`. In Splunk, all 143 searches are switched off at first. Still on Wazuh 4? `docs/install-wazuh4.md`.
 3. Watch for one or two weeks. Let the alarms reach people: `docs/send-alarms.md`.
 4. Switch on the blocks, one after the other, and prove each one with a test. **Never for medical devices, industrial control or the servers they need.**
 
@@ -81,10 +81,10 @@ All limits and all tested versions: `docs/tested-with.md`.
 
 | Folder | Content |
 |---|---|
-| `rules/wazuh5` | 122 rules (116 for servers and network, 6 for Windows), 15 decoders, 10 counting monitors |
-| `rules/splunk` | 139 searches as a Splunk app |
-| `rules/sigma` | 127 Sigma rules, the source of the two above. For other products, convert these. Read the field `definition` first: 36 rules need a log field or a text that this kit makes. A rule with the words "Building block" must not raise an alert alone |
-| `rules/wazuh4` | 115 alerts for servers that still run Wazuh 4, tested in its real engine: `docs/install-wazuh4.md` |
+| `rules/wazuh5` | 126 rules (120 for servers and network, 6 for Windows), 15 decoders, 10 counting monitors |
+| `rules/splunk` | 143 searches as a Splunk app |
+| `rules/sigma` | 131 Sigma rules, the source of the two above. For other products, convert these. Read the field `definition` first: 36 rules need a log field or a text that this kit makes. A rule with the words "Building block" must not raise an alert alone |
+| `rules/wazuh4` | 119 alerts for servers that still run Wazuh 4, tested in its real engine: `docs/install-wazuh4.md` |
 | `rules/suricata`, `rules/yara` | 47 network signatures, 20 file rules |
 | `protect` | Blocks, web firewall, block keeper, watchdog, Falco rules, playbook |
 | `tools`, `tests` | Installer, checks, and the tests. Try `python3 tests/quick_check.py`: it needs only Python 3.10 with PyYAML, no server, and changes nothing |

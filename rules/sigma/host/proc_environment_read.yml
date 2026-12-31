@@ -1,0 +1,49 @@
+title: Command reads the settings and keys of a running program
+id: 5aa07e4c-02b0-5ef6-85a4-cb3b1f52c536
+status: test
+description: 'A command opens /proc/<number>/environ. Passwords and keys of a service often stand there. After such
+  an alert look which program has this number, and change its keys if the command could read them.
+
+  Evidence: AI agents in security tasks: 84 of 23,554 commands. People at work and scripts: 1 of 331,414 (a line
+  of an installation script that asks for the container), SSH bots 0 of 29,191, students and players of contests
+  0 of 148,498. NOT seen: ps axe, which shows the same.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.credential-access
+- attack.t1552
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  proc:
+    CommandLine|contains: /proc/
+  env:
+    CommandLine|contains: /environ
+  container:
+    CommandLine:
+    - grep -a container= /proc/1/environ
+    - grep -a ^container= /proc/1/environ
+    - grep -a container=podman /proc/1/environ
+    - grep -a container=docker /proc/1/environ
+    - grep -a container=lxc /proc/1/environ
+    - grep -qa container= /proc/1/environ
+    - grep -qa ^container= /proc/1/environ
+    - grep -qa container=podman /proc/1/environ
+    - grep -qa container=docker /proc/1/environ
+    - grep -qa container=lxc /proc/1/environ
+    - grep -z container= /proc/1/environ
+    - grep -z ^container= /proc/1/environ
+    - grep -z container=podman /proc/1/environ
+    - grep -z container=docker /proc/1/environ
+    - grep -z container=lxc /proc/1/environ
+    - grep -qz container= /proc/1/environ
+    - grep -qz ^container= /proc/1/environ
+    - grep -qz container=podman /proc/1/environ
+    - grep -qz container=docker /proc/1/environ
+    - grep -qz container=lxc /proc/1/environ
+  condition: proc and env and not container
+falsepositives:
+- An administrator who looks for a fault in a service
+- An installation script that asks whether it runs in a container. The usual form with grep is left out
+level: medium

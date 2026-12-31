@@ -196,16 +196,22 @@ FOLDER = re.compile(r"(?i)/(uploads?|userfiles|attachments|avatars|images|img)/"
 def uploaded(path):
     """The folder, if a program file stands behind a folder for uploads or pictures"""
     m = FOLDER.search(path); return m[1].lower() if m and ENDS.search(path, m.end() - 1) else ""
-@functools.lru_cache(200000)
-def as_served(path):
-    """The path as the server reads it: x.ph%70 is x.php, and //x.php is /x.php"""
-    p = unquote(unquote(path)) if "%" in path else path
+def short_way(p):
+    """Without //, /./ and /dir/../, like a server"""
     if "//" in p or "/./" in p: p = re.sub(r"/(?:\.?/)+", "/", p)
-    for _ in range(40):  # resolve /dir/../ so /index.php/../uploads/x.php becomes /uploads/x.php, like the server
+    for _ in range(40):
         q = re.sub(r"/(?!\.\./)[^/]+/\.\.(?:/|$)", "/", p, count=1)
         if q == p: break
         p = q
     return p
+@functools.lru_cache(200000)
+def as_served(path):
+    """The path as the server reads it: it decodes ONCE, so x.ph%70 is x.php, and then /a/../b is /b"""
+    return short_way(unquote(path) if "%" in path else path)
+@functools.lru_cache(200000)
+def forms(path):
+    """Every form in which some server could read this path. One of them is enough: a path that hides something in one form shows it in another"""
+    a = unquote(path) if "%" in path else path; b = unquote(a) if "%" in a else a; return tuple(dict.fromkeys((path, a, b, short_way(path), short_way(a), short_way(b))))
 SECRET = re.compile(r"(?i)/(?:\.env(?:\.[\w-]+)?|\.git/(?:config|HEAD)|\.aws/credentials|\.ssh/\w+|id_rsa|\.htpasswd|wp-config\.php\.\w+|[\w.-]{1,80}\.(?:sql|sql\.gz|pem|kdbx|bak))$")
 STATIC = re.compile(r"(?i)\.(m?js|css|map|png|jpe?g|gif|svg|ico|webp|woff2?|ttf)$")
 ENDS = re.compile(rf"(?i){PROGRAM}(?:/|$)")
@@ -294,7 +300,8 @@ def part(job):
         key = (kind, *map(str, e.values())) if kind == "web" else None; h = seen.get(key)
         if h is None:
             h = [t for t, match in R[kind] if match(e)]
-            if kind == "web" and (plain := as_served(e["cs-uri-stem"])) != e["cs-uri-stem"]: h += [t for t, match in R[kind] if t not in h and match({**e, "cs-uri-stem": plain})]  # x.ph%70 is x.php for the server
+            if kind == "web":
+                for x in forms(e["cs-uri-stem"])[1:]: h += [t for t, match in R[kind] if t not in h and match({**e, "cs-uri-stem": x})]  # x.ph%70 is x.php for the server
             if key and len(seen) < 300000: seen[key] = h
         return h
     at = [start]
@@ -314,10 +321,10 @@ def part(job):
             if t: w["first"], w["last"] = min(w["first"] or t, t), max(w["last"] or t, t)
             found = [] if kind == "ssh" else hits(kind, e); path_ = e.get("cs-uri-stem", ""); st = str(e.get("sc-status", "")); plain = as_served(path_) if kind == "web" else ""; show = shown_path(as_served(path_) if "//" in path_ or "/./" in path_ else path_)
             if kind == "web":
-                cmd = shell_command(e["cs-uri-query"]) if e["cs-uri-query"] else None; folder = uploaded(plain)
+                cmd = shell_command(e["cs-uri-query"]) if e["cs-uri-query"] else None; up = next((x for x in (plain, *forms(path_)) if uploaded(x)), plain); folder = uploaded(up)
                 if plain in mypaths: found = [f for f in found if f != UPLOAD]; cmd = None
                 if UPLOAD in found:
-                    f = w["files"].setdefault(show, [0, False, set(), plain]) if len(w["files"]) < 200 or show in w["files"] else [0, False, set(), plain]
+                    f = w["files"].setdefault(show, [0, False, set(), up]) if len(w["files"]) < 200 or show in w["files"] else [0, False, set(), up]
                     f[0] += 1; f[1] = f[1] or bool(cmd and cmd[1]) or e["cs-method"] == "POST" and folder not in ("images", "img"); len(f[2]) < 6 and f[2].add(size)
                 if folder and (show in files or len(files) < 20000):
                     f = files.setdefault(show, [None, None, set()])

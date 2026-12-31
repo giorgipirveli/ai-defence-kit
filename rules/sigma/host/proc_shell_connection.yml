@@ -1,0 +1,32 @@
+title: Shell opens a network connection by itself
+id: 35b53756-723e-5659-8460-9af6c2c4e3ab
+status: test
+description: 'The shell bash connects to another computer without any program, through /dev/tcp. Attackers use it
+  for a remote shell, to load the next program and to test which ways out are open. Connections to this server itself
+  do not count: health checks do that.
+
+  Evidence: People at work and scripts: 1 of 331,414 commands (a test of the way out). SSH bots 10 of 29,191, students
+  in attack exercises 25, attackers of a honeypot 8 of 20,000, AI agents in security tasks 70 of 23,554. 65 health
+  checks of containers ask their own server and do not match.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.command-and-control
+- attack.t1095
+- attack.execution
+- attack.t1059.004
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  dev:
+    CommandLine|contains:
+    - /dev/tcp/
+    - /dev/udp/
+  far:
+    CommandLine|re: dev.(tcp|udp).([^1l]|1[^2]|12[^7]|l[^o])
+  condition: dev and far
+falsepositives:
+- A start script of a container that waits for its database this way
+- An administrator who tests a connection
+level: medium

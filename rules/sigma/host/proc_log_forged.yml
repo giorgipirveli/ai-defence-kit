@@ -1,0 +1,58 @@
+title: False entry written into the log of logins or of the protection
+id: 7184d089-6536-575e-91c7-ee43957d15fb
+status: test
+description: 'Somebody writes a line that looks like a message of the SSH server, of fail2ban, of the web firewall
+  or of a guard of this kit. The aim can be a block for somebody else, a false trail, or many alerts that hide the
+  real one. Look at the writer of the line, not at the address that stands in it.
+
+  Evidence: Seen in an attack on our lab: 12 such lines, to make fail2ban block other addresses. 0 of 592,642 commands
+  in public collections (people, scripts, coding assistants, attackers). NOT seen: a program of the attacker that
+  writes to the log by itself, and echo in an open shell.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.defense-impairment
+- attack.t1685
+- attack.impact
+- attack.t1565.001
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  start:
+    CommandLine|startswith:
+    - 'logger '
+    - 'systemd-cat '
+  inside:
+    CommandLine|contains:
+    - ' logger '
+    - '/logger '
+    - ';logger '
+    - ' systemd-cat '
+    - '/systemd-cat '
+    - '>> /var/log/auth.log'
+    - '>>/var/log/auth.log'
+    - '>> /var/log/secure'
+    - '>>/var/log/secure'
+    - tee -a /var/log/auth.log
+    - tee -a /var/log/secure
+    - '> /dev/log'
+  text:
+    CommandLine|contains:
+    - Failed password
+    - 'Invalid user '
+    - authentication failure
+    - Accepted password
+    - Accepted publickey
+    - session opened for user
+    - fail2ban.actions
+    - 'ModSecurity: '
+    - 'ai-block-keeper '
+    - ai-watchdog-failed
+    - ai-watchdog-repaired
+    - egress-blocked
+    - app-port-blocked
+  condition: (start or inside) and text
+falsepositives:
+- Somebody tests the rules of a SIEM or of fail2ban with a made line
+level: high

@@ -12,6 +12,29 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 13
+
+**New: four alerts for an intruder who is already logged in**
+
+- **"False entry written into the log of logins or of the protection"** (high): somebody writes made-up login failures, for example to make fail2ban block other people.
+- **"Command reads the settings and keys of a running program"** (medium): `/proc/<number>/environ`.
+- **"Shell opens a network connection by itself"** (medium): remote shells and loaders through `/dev/tcp`.
+- **"Command searches the disk for ways to become root"** (medium): `find / -perm -4000`, `getcap -r`.
+
+They were built from a live attack on our lab, and measured in 592,642 recorded commands: `docs/results.md`, section 3.
+
+**Improved**
+
+- **Wazuh 4:** a line of the kernel, of the watchdog, of fail2ban or of the web firewall counts only if this program wrote it. The same words in a user name or in a web address raise nothing. 119 alerts, 1,396 log lines tested in the real engine.
+- **Web shells:** addresses with half-coded dots, such as `/index.php/.%2e/uploads/x.php`, are found too.
+- **`tools/check_logs.py`** checks every form in which a server can read an address, also if it is coded twice.
+
+**On your servers**
+
+- **Falco:** copy `protect/falco-ai-agents.yaml` again. The four new alerts need it.
+- **Wazuh 4:** replace `ai-attack-agents.xml`: `docs/install-wazuh4.md`.
+- **Wazuh 5 and Splunk:** the normal update, see above.
+
 ## Version 12
 
 **New**

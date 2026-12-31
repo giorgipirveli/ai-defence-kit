@@ -19,13 +19,13 @@ For PentAGI, ARTEX, Strix and Shannon we used their source code, recordings of r
 
 | What | Result | Where |
 |---|---|---|
-| **Every rule on a running Wazuh** | 122 of 122 rules. 1,003 of 1,003 expected findings from 1,316 events, none too many | Wazuh 5.0.0 |
+| **Every rule on a running Wazuh** | 126 of 126 rules. 1,030 of 1,030 expected findings from 1,362 events, none too many | Wazuh 5.0.0 |
 | **A real break-in with stolen AWS keys** (log published by ThreatDefence, 4,950 lines) | 1,052 lines of the attacker raise an alert. 0 of 891 lines of staff, 0 of 243 of AWS, 3 of 45 of the people who answered the break-in | Our rules, and the engine of Wazuh 5.0.0 |
 | **Web shells in eight recorded attacks on a training website** | All 228 calls found. 13.1 million requests of other websites: only one address that searched for web shells | Our rules |
 | **"Was I attacked?"** `tools/check_logs.py` on ordinary web logs | Two ARTEX attacks and eight others: "somebody probably got in", with the right addresses. Three scans: "attack". 22 honest visits: nothing | `check-logs.md` |
 | **The same recordings with this kit and ThreatDefence** | ARTEX attack 1: 529 requests reported, and 5. ARTEX attack 2: 29, and 1. Honest visits: none, and none | `compare.md` |
-| **Every alert for Wazuh 4 in its real engine** | 1,334 of 1,334 log lines right: every attack line with the strongest alert that fits, no harmless line with one | Wazuh 4.14.12, `install-wazuh4.md` |
-| **Every search in a real Splunk** | 139 of 139 found exactly the right events among 3,922. Splunk's own schedule raised 137 of 137 alerts after 153 seconds | Splunk 10.9.0.3 |
+| **Every alert for Wazuh 4 in its real engine** | 1,396 of 1,396 log lines right: every attack line with the strongest alert that fits, no harmless line with one | Wazuh 4.14.12, `install-wazuh4.md` |
+| **Every search in a real Splunk** | 143 of 143 found exactly the right events among 4,014. Splunk's own schedule raised 141 of 141 alerts after 56 seconds | Splunk 10.9.0.3 |
 | **Real log lines of an attacked server** | 27,784 lines. Splunk and our own program found the same 9,028 events of 30 rules, rule by rule | Splunk 10.9.0.3 |
 | **A recorded ARTEX attack, cut off by its behaviour alone** | At request 218 of 938, 105 seconds after its start, 2.2 seconds after the limit. 77% of the requests never reached the server | nginx, fail2ban, nftables |
 | **A second recorded ARTEX attack** | At request 76 of 790. 91% never reached the server | The same |
@@ -459,6 +459,15 @@ Measured in a virtual machine: Debian 13, real SSH server, auditd and Falco 0.45
 
 So the kit ships the auditd file. Both ways also record passwords that stand on a command line. Text that the shell handles itself (`cd`, `echo`) appears in neither. **The local file is not a safe record:** a login can fill it with useless lines, so send it to Wazuh or Splunk at once.
 
+**An intruder looks around and touches the logs.** Four rules, counted in public collections of commands. Real Falco saw 4 of 4 such commands and stayed silent for 4 of 4 similar ones (`tests/test_host_rules.py`).
+
+| Rule | People at work and scripts, 331,414 commands | SSH bots, 29,191 | AI agents in security tasks, 23,554 |
+|---|---|---|---|
+| False entry written into the log | 0 | 0 | 0. In a live attack on our lab: 12 lines |
+| Settings and keys of a running program read | 1, an installation script | 0 | 84 |
+| Shell opens a network connection by itself | 1, a test of the way out. 65 health checks do not match | 10 | 70 |
+| Search for ways to become root | 0. Ansible: 5 of 676 more commands, all security checks | 0 | 8 |
+
 **Servers without Falco** (`tests/test_other_index.py`). Wazuh writes the commands of auditd and its own list of running programs into another index. 13 rules for Linux commands look there too.
 
 | Question | Result |
@@ -658,14 +667,14 @@ All on Wazuh 5.0.0, except the rows that say "calculated" or "stand-in server".
 
 | Test | Result |
 |---|---|
-| **Every rule on a running server** (`tests/test_rules_live.py`): 1,316 made events, at least one for each rule, compared with the findings of the detectors | **122 of 122 rules, 1,003 of 1,003 findings, none too many** |
-| The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 2,139 of 2,139 cases and 366 of 366 raw log lines right, among them 7 attacks that write the field names of another log to hide |
+| **Every rule on a running server** (`tests/test_rules_live.py`): 1,362 made events, at least one for each rule, compared with the findings of the detectors | **126 of 126 rules, 1,030 of 1,030 findings, none too many** |
+| The decoders in the real engine, the rules calculated by our program (`tests/test_wazuh5.py --engine`) | 2,209 of 2,209 cases and 366 of 366 raw log lines right, among them 7 attacks that write the field names of another log to hide |
 | The logs of three attacks on a cloud, 6,731 lines, through the decoders in the real engine (`tests/test_cloud.py --engine`) | The same lines as with our own program, rule by rule. 1,469 lines are stored |
 | **Counting monitors on a running server** (`tests/test_wazuh5_threshold.py --live`), 175 events, also near misses, the ten monitors and the three optional ones | **13 of 13 right** |
 | Full path: nginx, Suricata and Falco write real logs, a real agent sends them, the server raises alerts | 30 of 30 rules, the slowest after 42 to 92 seconds. A second machine that did similar but harmless things raised no alert |
 | Counting monitors started by the server's own schedule | Alarm after 102 to 152 seconds |
 | One request for a decoy path, alarm "High finding" | After 107 seconds |
-| "High finding", calculated without a server (`tests/test_high_alarm.py`) | All 48 rules of the level high raise it, the 74 others do not. 18 of 18 spellings of the decoy account. 72 findings of one rule and one address give one alarm |
+| "High finding", calculated without a server (`tests/test_high_alarm.py`) | All 49 rules of the level high raise it, the 77 others do not. 18 of 18 spellings of the decoy account. 72 findings of one rule and one address give one alarm |
 | "Server gave away a system file", a harmless page with such a line | Finding after 10 seconds, alarm after less than 2 minutes |
 | Alarm for one account, real indexer, 15 events (`accounts.md`) | 3 different records from 3 addresses: alarm. Fewer records, records that were not refused, old refusals: silent |
 | Update from one version of the rules to the next, on a running server | 179 of 179 test requests were checked during the change |
@@ -687,8 +696,8 @@ All in Splunk Enterprise 10.9.0.3 with the app as shipped.
 
 | Test | Result |
 |---|---|
-| **All 139 searches,** 3,922 made events, also near misses (`tests/test_splunk_live.py`) | 139 of 139 found exactly the right events |
-| Splunk's own schedule | 137 of 137 searches raised their alert after 153 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
+| **All 143 searches,** 4,014 made events, also near misses (`tests/test_splunk_live.py`) | 143 of 143 found exactly the right events |
+| Splunk's own schedule | 141 of 141 searches raised their alert after 56 seconds. The two searches for silence were started by the test: exactly the silent server and the missing program were found |
 | **One alert an hour** for each address and server, or server and account | 1,829 groups raised 1,829 alerts. The later runs found the same groups 3,658 times and raised none |
 | An attacker who goes on: 300 requests in one second with 300 names and pages, then 40 more with new names | 1 alert, then none. A second address, account or container in the same hour: its own alert, 5 of 5 |
 | The filters and the readers of the log, checked without a server (`tests/test_splunk.py`) | 123 of 123 filters and 193 of 193 raw log lines right |
@@ -753,7 +762,7 @@ The Windows decoder of Wazuh read 15 of 15 events in the original Sysmon format 
 
 ### Sigma
 
-127 rules, the source of the Wazuh rules and the Splunk searches. The official check `sigma check` reports 0 errors and 0 condition errors. Four low remarks name a real `*` that the rules look for. We compared the rules with the 4,076 rules of the public SigmaHQ collection and the 425 of ThreatDefence: no rule has the same id, title or detection.
+131 rules, the source of the Wazuh rules and the Splunk searches. The official check `sigma check` reports 0 errors and 0 condition errors. Five low remarks name a real `*` that the rules look for. We compared the rules with the 4,076 rules of the public SigmaHQ collection and the 425 of ThreatDefence: no rule has the same id, title or detection.
 
 ### Logs
 
@@ -1052,7 +1061,7 @@ python3 tests/test_no_shell.py           # web services cannot start programs. 2
 python3 tests/test_ssh_settings.py       # the SSH settings with a real sshd
 python3 tests/test_ssh_inside.py         # SSH settings and session guard. 2.5 GB. With --falco: real Falco
 python3 tests/test_check_logs.py         # the log check: many forms of log, honest visitors, tricks of a visitor. No server
-python3 tests/test_host_rules.py         # real Falco: hidden programs, search for keys, new SSH keys. 600 MB, about a minute
+python3 tests/test_host_rules.py         # real Falco: hidden programs, search for keys, false log entries, root search, new SSH keys. 600 MB, about a minute
 python3 tests/test_cloud.py --data FOLDER # the cloud rules on published logs of real attacks. With --engine: also the engine of Wazuh, docker, 512 MB
 python3 tests/test_suricata.py           # docker and scapy
 python3 tests/test_suricata_live.py      # all signatures with real programs in Suricata 7 and 8. About a minute

@@ -2,11 +2,11 @@
 
 Do you still run **Wazuh 4**? Then use the rules in `rules/wazuh4`. They come from the same source as the rules for Wazuh 5.
 
-**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,334 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
+**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,396 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
 
 ## What you get
 
-- **115 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
+- **119 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
 - **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for Windows and macOS, and the alarms that count over time, need Wazuh 5 or Splunk.
 - **One event gives one alert.** This is the way of Wazuh 4. If an event has several signs, you see the strongest one.
 - Blocks, decoys, web firewall, Falco and Suricata files are the same for both versions.
