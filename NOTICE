@@ -90,5 +90,5 @@ The rules hold numbers and names of techniques from MITRE ATT&CK(R).
 7. The format of the rules
 --------------------------
 rules/sigma uses the Sigma format (sigmahq.io). All rules were made for this kit. No rule of the collection SigmaHQ is in this kit.
-We compared our 126 rules with the 4,076 rules of github.com/SigmaHQ/sigma and the 425 of ThreatDefence: no rule has the same id, title or detection.
+We compared our 127 rules with the 4,076 rules of github.com/SigmaHQ/sigma and the 425 of ThreatDefence: no rule has the same id, title or detection.
 Some lists name the same programs or public test addresses, for example the names of shells and web servers.

@@ -39,7 +39,7 @@ How many recorded attacks raise at least one alert. The kit also has a rule that
 |---|---|---|
 | Tools known by name | More than 80 | 32 |
 | Cloud | More than 60 rules for AWS, Azure, Entra ID and Kubernetes, decoys in the cloud | 18 rules |
-| Products | Also Microsoft Sentinel and Defender, Elastic, Zeek, and blocking rules for the web firewalls of Cloudflare, AWS and Azure | Wazuh 5, Splunk, Suricata, Falco, ModSecurity, nginx, fail2ban |
+| Products | Also Microsoft Sentinel and Defender, Elastic, Zeek, and blocking rules for the web firewalls of Cloudflare, AWS and Azure | Wazuh 5, Splunk, Suricata, Falco, ModSecurity, nginx, fail2ban, and Wazuh 4 |
 | Network, inside of a request | Their signature for three kinds of attack found ARTEX attack 1 and Nuclei. This kit has taken it over, see `NOTICE` | The same signature |
 | Updates | Nearly every day | `tools/watch_sources.py` compares once a week and names what is new |
 

@@ -36,15 +36,15 @@ Every rule stands in one place, `tools/build_sigma.py`, and becomes a file in th
 
 | Program | Makes |
 |---|---|
-| `tools/build_sigma.py` | 126 Sigma rules |
-| `tools/build_wazuh5.py` | 121 rules, 15 decoders and the counting monitors for Wazuh 5 |
-| `tools/build_splunk.py` | 138 searches as a Splunk app |
+| `tools/build_sigma.py` | 127 Sigma rules |
+| `tools/build_wazuh5.py` | 122 rules, 15 decoders and the counting monitors for Wazuh 5 |
+| `tools/build_splunk.py` | 139 searches as a Splunk app |
 
 So a repair reaches all products at the same time. The builders also refuse what a product accepts but never runs, see step 6.
 
 ## 4. Put the evidence into the rule
 
-All 126 rules hold these four things, and you can read them before you switch a rule on:
+All 127 rules hold these four things, and you can read them before you switch a rule on:
 
 - **What it sees,** and what it does not prove.
 - **Evidence:** the source or the recording, and how often the rule matched there, in attacks and in ordinary data.
@@ -83,9 +83,9 @@ A rule that is right on paper can be silent in the product. So every Wazuh rule,
 
 | Product | Result |
 |---|---|
-| Wazuh 5.0.0, running server | 121 of 121 rules. 1,310 events, 999 of 999 expected findings, none too many |
-| Engine of Wazuh 5.0.0 | 2,121 cases and 366 raw log lines right. The decoders ran in the engine, the rules were calculated |
-| Splunk 10.9 | 138 of 138 searches, 3,910 events. 136 of them also with Splunk's own schedule |
+| Wazuh 5.0.0, running server | 122 of 122 rules. 1,316 events, 1,003 of 1,003 expected findings, none too many |
+| Engine of Wazuh 5.0.0 | 2,139 cases and 366 raw log lines right. The decoders ran in the engine, the rules were calculated |
+| Splunk 10.9 | 139 of 139 searches, 3,922 events. 137 of them also with Splunk's own schedule |
 | Suricata 7 and 8 | All 31 signatures that alert, with live traffic, none of about 2,515 ordinary requests |
 | Falco 0.45.2, ModSecurity 3 with the OWASP rules | Harmless copies of each step, see `results.md` |
 | Windows 11 and Windows Server 2022 | 14 of 14 cases raised the right alert, 11 of 11 near misses stayed silent, on each system |

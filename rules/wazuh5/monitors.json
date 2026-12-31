@@ -66,7 +66,7 @@
             "terms": {
              "script": {
               "lang": "painless",
-              "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; return c == 'host' ? 'none' : c"
+              "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; if (c == 'host' || c == 'none') return 'none'; if (doc.containsKey('rule.name') && doc['rule.name'].size() > 0 && doc['rule.name'].value == 'container-shell-from-outside') return 'from outside'; if (doc.containsKey('process.parent.executable') && doc['process.parent.executable'].size() > 0) { String p = doc['process.parent.executable'].value; if (p.endsWith('/containerd-shim-runc-v2') || p.endsWith('/containerd-shim') || p.endsWith('/conmon') || p.endsWith('/runc') || p.endsWith('/crun')) return 'from outside'; } return c"
              }
             }
            }
@@ -625,7 +625,7 @@
             "terms": {
              "script": {
               "lang": "painless",
-              "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; return c == 'host' ? 'none' : c"
+              "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; if (c == 'host' || c == 'none') return 'none'; if (doc.containsKey('rule.name') && doc['rule.name'].size() > 0 && doc['rule.name'].value == 'container-shell-from-outside') return 'from outside'; if (doc.containsKey('process.parent.executable') && doc['process.parent.executable'].size() > 0) { String p = doc['process.parent.executable'].value; if (p.endsWith('/containerd-shim-runc-v2') || p.endsWith('/containerd-shim') || p.endsWith('/conmon') || p.endsWith('/runc') || p.endsWith('/crun')) return 'from outside'; } return c"
              }
             }
            }

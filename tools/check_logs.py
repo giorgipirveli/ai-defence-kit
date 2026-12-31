@@ -199,7 +199,13 @@ def uploaded(path):
 @functools.lru_cache(200000)
 def as_served(path):
     """The path as the server reads it: x.ph%70 is x.php, and //x.php is /x.php"""
-    p = unquote(unquote(path)) if "%" in path else path; return re.sub(r"/(?:\.?/)+", "/", p) if "//" in p or "/./" in p else p
+    p = unquote(unquote(path)) if "%" in path else path
+    if "//" in p or "/./" in p: p = re.sub(r"/(?:\.?/)+", "/", p)
+    for _ in range(40):  # resolve /dir/../ so /index.php/../uploads/x.php becomes /uploads/x.php, like the server
+        q = re.sub(r"/(?!\.\./)[^/]+/\.\.(?:/|$)", "/", p, count=1)
+        if q == p: break
+        p = q
+    return p
 SECRET = re.compile(r"(?i)/(?:\.env(?:\.[\w-]+)?|\.git/(?:config|HEAD)|\.aws/credentials|\.ssh/\w+|id_rsa|\.htpasswd|wp-config\.php\.\w+|[\w.-]{1,80}\.(?:sql|sql\.gz|pem|kdbx|bak))$")
 STATIC = re.compile(r"(?i)\.(m?js|css|map|png|jpe?g|gif|svg|ico|webp|woff2?|ttf)$")
 ENDS = re.compile(rf"(?i){PROGRAM}(?:/|$)")

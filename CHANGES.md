@@ -12,6 +12,26 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 12
+
+**New**
+
+- **Rules for Wazuh 4, tested in its real engine** (`rules/wazuh4`, `docs/install-wazuh4.md`): 115 alerts for web, web firewall, fail2ban, block keeper, Suricata, Falco, session guard, AWS, Azure and Kubernetes. 1,334 log lines went through Wazuh 4.14.12: every attack line gave the right alert, no harmless line gave one.
+- **"Program read administration or configuration data"** (medium): somebody reads settings or administration data with a program, for example after a login with a stolen password. In two recorded ARTEX attacks it finds 8 requests. Add your own addresses to the list `ADMIN` in `tools/build_sigma.py`.
+
+**Improved**
+
+- **"AI agent is driving a shell"** counts commands that somebody starts from outside (`docker exec`) for the whole server, not for each container. In a live attack on our lab the alarm comes five minutes earlier.
+- **Web shells:** an address such as `/index.php/../uploads/x.php` is found too.
+- **Programs in memory:** a container program is an exception only if it stands in a folder of the system.
+- **Kubernetes:** also containers that run at the start of a pod, and containers for a fault search.
+- `tools/check_logs.py` reads addresses with `..` as the server does.
+
+**On your servers**
+
+- **Wazuh 4: did you copy `ai-attack-agents.xml` of version 11? Take it away before you restart the manager,** and use the new file. The manager does not start with the old one: `docs/install-wazuh4.md`.
+- **Wazuh 5 and Splunk:** the normal update, see above. All other files are the same as in version 11.
+
 ## Version 11
 
 **New**
@@ -19,7 +39,6 @@ The order of 3 and 4 does no harm. But a new rule stays silent until its file is
 - **"Was I attacked?" One command for old logs** (`tools/check_logs.py`, `docs/check-logs.md`). No Wazuh, no Splunk, no installation. It reads web logs of nginx, Apache, IIS, Caddy and Traefik, SSH logins, typed commands, CloudTrail, Kubernetes, Falco, and says who attacked, what they got, and what to do.
 - **A fair comparison** with another large rule set, on the same recorded attacks: `docs/compare.md`.
 - **Stay current:** `tools/watch_sources.py` compares once a week with a public list and names what our rules do not find yet. On GitHub it opens an issue.
-- **Wazuh 4 support** (`rules/wazuh4`, `docs/install-wazuh4.md`): the same alerts as classic Wazuh 4 rules, for servers not yet on Wazuh 5. Built from the same source and checked offline (131,032 checks, 88 of 93 alerts; five with the most branched logic stay on Wazuh 5 and Splunk). Prove it on your own Wazuh 4 with `tests/test_wazuh4.py`.
 - **"Attack text in the name of the browser"** (medium): Shellshock, Log4Shell and scanners such as Nikto.
 - **Three kinds of web attack from one address in a minute** (Suricata, medium). It also reads what stands in a form.
 - **Rules for the cloud** (`docs/cloud.md`): 18 rules for AWS, Azure and Kubernetes, and five Splunk searches that count. They look at what a stolen key does, not at names. 12 of the 18 were checked line by line with the published logs of three attacks, the others with written lines.

@@ -1,0 +1,85 @@
+title: Program read administration or configuration data
+id: 2de72276-3aa2-5647-a835-6655a1c751c7
+status: test
+description: 'A program without the headers of a browser, or a browser without a window, read an administration,
+  configuration or secrets endpoint, and the server answered 200. Administrators open these in a browser; a script
+  that reads them has usually taken a login with a stolen or default password first. Add your own sensitive endpoints
+  to the list ADMIN (CHANGE-ME).
+
+  Evidence: Two recorded ARTEX attacks: 8 of 1,732 requests. Attack on our lab: the first reading of the settings
+  of the shop gave no alert, this rule was written after it. 13.1 million requests of public logs: 29 accepted readings,
+  all of one address that also guessed millions of passwords. 0 in 12,963 requests of recorded honest visits.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.collection
+- attack.t1213
+- attack.credential-access
+- attack.t1552
+logsource:
+  category: webserver
+detection:
+  get:
+    cs-method: GET
+    sc-status: 200
+    cs-uri-stem:
+    - /rest/admin/application-configuration
+    - /rest/admin/application-configuration/
+    - /actuator/env
+    - /actuator/env/
+    - /actuator/configprops
+    - /actuator/configprops/
+    - /actuator/heapdump
+    - /actuator/heapdump/
+    - /actuator/threaddump
+    - /actuator/threaddump/
+    - /actuator/beans
+    - /actuator/beans/
+    - /actuator/mappings
+    - /actuator/mappings/
+    - /api/config
+    - /api/config/
+    - /api/admin/config
+    - /api/admin/config/
+    - /admin/config
+    - /admin/config/
+    - /config.json
+    - /config.json/
+    - /app-config.json
+    - /app-config.json/
+    - /CHANGE-ME-your-admin-endpoint
+    - /CHANGE-ME-your-admin-endpoint/
+  bare:
+    cs-sec-fetch-mode: ''
+    cs-accept-language: ''
+    cs-sec-ch-ua: ''
+  runtime:
+    cs-sec-ch-ua: ''
+    cs-accept-language: \*
+  headless:
+    cs-user-agent|contains: Headless
+  cli:
+    cs-user-agent|startswith:
+    - curl/
+    - python-requests/
+    - Python-urllib/
+    - python-httpx/
+    - Go-http-client/
+    - node-fetch
+    - axios/
+  aio:
+    cs-user-agent|contains: ' aiohttp/'
+  plain:
+    cs-user-agent:
+    - Mozilla/5.0
+    - node
+  honest:
+    cs-user-agent|contains:
+    - PowerShell/
+    - (compatible;
+  condition: get and ((bare or runtime or headless) or cli or aio or plain or honest)
+falsepositives:
+- 'Your own monitoring that reads a configuration or an actuator address: exclude its address, or take the address
+  out of the list ADMIN'
+- 'A health check: this rule does not list /actuator/health'
+level: medium

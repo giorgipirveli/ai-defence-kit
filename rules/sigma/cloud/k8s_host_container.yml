@@ -40,23 +40,31 @@ detection:
   power2:
     requestObject.spec.containers.securityContext.privileged: true
   power3:
-    requestObject.spec.volumes.hostPath.path|startswith: /
+    requestObject.spec.initContainers.securityContext.privileged: true
   power4:
-    requestObject.spec.template.spec.hostPID: true
+    requestObject.spec.volumes.hostPath.path|startswith: /
   power5:
-    requestObject.spec.template.spec.hostNetwork: true
+    requestObject.spec.template.spec.hostPID: true
   power6:
-    requestObject.spec.template.spec.containers.securityContext.privileged: true
+    requestObject.spec.template.spec.hostNetwork: true
   power7:
-    requestObject.spec.template.spec.volumes.hostPath.path|startswith: /
+    requestObject.spec.template.spec.containers.securityContext.privileged: true
   power8:
-    requestObject.spec.jobTemplate.spec.template.spec.hostPID: true
+    requestObject.spec.template.spec.initContainers.securityContext.privileged: true
   power9:
-    requestObject.spec.jobTemplate.spec.template.spec.hostNetwork: true
+    requestObject.spec.template.spec.volumes.hostPath.path|startswith: /
   power10:
-    requestObject.spec.jobTemplate.spec.template.spec.containers.securityContext.privileged: true
+    requestObject.spec.jobTemplate.spec.template.spec.hostPID: true
   power11:
+    requestObject.spec.jobTemplate.spec.template.spec.hostNetwork: true
+  power12:
+    requestObject.spec.jobTemplate.spec.template.spec.containers.securityContext.privileged: true
+  power13:
+    requestObject.spec.jobTemplate.spec.template.spec.initContainers.securityContext.privileged: true
+  power14:
     requestObject.spec.jobTemplate.spec.template.spec.volumes.hostPath.path|startswith: /
+  power15:
+    requestObject.spec.ephemeralContainers.securityContext.privileged: true
   node:
     user.username|startswith: 'system:node:'
   system:
@@ -97,7 +105,7 @@ detection:
     - system:serviceaccount:kube-system:ttl-controller
     - system:serviceaccount:kube-system:validatingadmissionpolicy-status-controller
   condition: what and (power0 or power1 or power2 or power3 or power4 or power5 or power6 or power7 or power8 or
-    power9 or power10 or power11) and not node and not system
+    power9 or power10 or power11 or power12 or power13 or power14 or power15) and not node and not system
 falsepositives:
 - 'The installation of monitoring, storage and network programs. They need this power: compare with your change
   plan'

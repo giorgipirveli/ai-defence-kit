@@ -1,84 +1,64 @@
 #!/usr/bin/env python3
-"""Wazuh 4 rules (rules/wazuh4), built by tools/build_wazuh4.py from the Sigma source.
+"""The rules for Wazuh 4 (rules/wazuh4), built by tools/build_wazuh4.py.
 
-Part 1 (always, no server): every built rule fires on exactly the same events as its Sigma rule. This proves the logic:
-the "or", "not" and the field patterns were turned into Wazuh 4 rules without changing what they catch.
+  python3 tests/test_wazuh4.py            no server: is the file complete, and does it hold nothing that stops a Wazuh 4 manager?
+  python3 tests/test_wazuh4.py --live     the real engine of Wazuh 4, in an own container without a network: it must load the rules, and every test event of the kit goes
+                                          through it as a real log line. Needs docker and the image wazuh/wazuh-manager:4.14.12 (1 GB to download). Other version: --image NAME
 
-Part 2 (only with the wazuh/wazuh-manager:4.x image): the real wazuh-logtest loads the rules and matches sample events.
-Without the image it is skipped with a note. Pull the image on a normal connection, then run this test again.
-
-  python3 tests/test_wazuh4.py            part 1 only (no server): proves the logic
-  python3 tests/test_wazuh4.py --live     also part 2: the real wazuh-logtest, if the wazuh/wazuh-manager:4.x image is there
-"""
-import json, os, re, subprocess, sys
-H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [H + "/tools", H + "/tests"]; sys.dont_write_bytecode = True
+Wazuh 4 gives one alert for each event. So the answer must be the strongest alert that the Sigma rules expect, and none for a harmless event."""
+import os; H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import collections as C, json, re, shutil, subprocess, sys, tempfile, time, xml.dom.minidom
+sys.dont_write_bytecode = True; sys.path[:0] = [H + "/tools", H + "/tests"]; LIVE = "--live" in sys.argv; IMAGE = sys.argv[sys.argv.index("--image") + 1] if "--image" in sys.argv else "wazuh/wazuh-manager:4.14.12"; SHOW = int(os.environ.get("SHOW", 8)); sys.argv = sys.argv[:1]
 import build_wazuh4 as b
-from sigma_eval import Rule
-import glob
-
-def events():
-    """The fire and near-miss events that the Wazuh 5 test already uses, so both tests agree on what is an attack."""
-    src = open(H + "/tests/test_wazuh5.py", encoding="utf-8").read()
-    ns = {"json": json}; exec("from build_wazuh5 import HEADS\n" + src[src.index("CH = "):src.index("def raw(e)")], ns)
-    out = [e for part in {**ns["C"], **ns["O"]}.values() for e in part] + [e for _, _, e in ns["X"] + ns["XW"]]
-    return [e for e in out if isinstance(e, dict)]
-
-def lit(ev, field, pat, neg):
-    try: base = field in ev and re.search(pat, str(ev[field])) is not None
-    except re.error: base = None  # a pattern Python cannot read: counted as a problem below
-    return base if base is None else (not base if neg else base)
-
-def part1():
-    rules, skipped = b.build(); terms = {}
-    for title, level, group, term in rules: terms.setdefault(title, []).append(term)
-    bad = n = 0; E = events(); unreadable = set()
-    for group in b.GROUPS:
-        for path in sorted(glob.glob(f"{H}/rules/sigma/{group}/*.yml")):
-            r = Rule(path); title = r.d["title"]
-            if title not in terms: continue  # left to Wazuh 5 / Splunk on purpose (see build output)
-            for ev in E:
-                sig = r.match(ev); got = []
-                for term in terms.get(title, []):
-                    vals = [lit(ev, f, p, g) for f, p, g in term]
-                    if None in vals: unreadable.add(title)
-                    got.append(all(v for v in vals if v is not None) and None not in vals)
-                wz = any(got); n += 1
-                if wz != sig:
-                    bad += 1
-                    if bad <= 6: print(f"FAIL {title}: Sigma says {sig}, Wazuh 4 says {wz} on {({k: ev[k] for k in list(ev)[:4]})}")
-    if unreadable: print(f"NOTE: patterns Python could not read (checked only in the real engine, part 2): {', '.join(sorted(unreadable))}")
-    print(f"part 1: {n - bad} of {n} rule/event checks agree with Sigma. {len(terms)} alerts converted, {len(rules)} Wazuh 4 rules, {len(skipped)} alerts left to Wazuh 5/Splunk")
-    return bad == 0
-
-def part2():
-    img = next((i for i in ("wazuh/wazuh-manager:4.14.0", "wazuh/wazuh-manager:4.13.1", "wazuh/wazuh-manager:4.12.0") if have(i)), None)
-    if not img:
-        print("part 2: skipped. The wazuh/wazuh-manager:4.x image is not here. Pull it on a normal connection (docs/install-wazuh4.md), then run this test again.")
-        return True
-    N = "aisoc-wazuh4-logtest"; subprocess.run(["docker", "rm", "-f", N], capture_output=True)
-    samples = [  # one event per log type that must raise an AI-agent alert
-        ('{"src_ip":"203.0.113.9","method":"GET","uri":"/x","args":"q=sqlmap","status":"200","ua":"sqlmap/1.9"}', "web"),
-        ('{"output_fields":{"proc":{"cmdline":"sh -c whoami; id; uname -a","exepath":"/usr/bin/dash","pexepath":"/usr/sbin/mysqld"},"user":{"name":"mysql"}}}', "host"),
-    ]
-    try:
-        r = subprocess.run(["docker", "run", "--rm", "-i", "--name", N, "--network", "none", "--memory", "768m", "--entrypoint", "bash", img, "-c",
-                            f"cp /rules/* /var/ossec/etc/rules/ 2>/dev/null; mkdir -p /var/ossec/etc/rules; cp /rules/ai-attack-agents.xml /var/ossec/etc/rules/; /var/ossec/bin/wazuh-logtest -v"],
-                           input="\n".join(s for s, _ in samples), capture_output=True, text=True, timeout=180,
-                           **{"env": None})
-        out = r.stdout + r.stderr
-        hit = len(re.findall(r"id: '1100\d\d'", out)) + out.count("ai_attack_agents")
-        ok = hit >= 1
-        print(f"part 2: wazuh-logtest in {img}: {'the rules loaded and matched' if ok else 'PROBLEM, see below'} ({hit} rule hits)")
-        if not ok: print(out[-1500:])
-        return ok
-    except Exception as x:
-        print(f"part 2: could not run wazuh-logtest ({x.__class__.__name__}: {x}). Mount the rules and run it by hand: docs/install-wazuh4.md")
-        return True  # do not fail the suite on a container problem; part 1 is the real logic proof
-
-def have(img): return subprocess.run(["docker", "image", "inspect", img], capture_output=True).returncode == 0
-
-if __name__ == "__main__":
-    ok = part1()
-    if "--live" in sys.argv: ok = part2() and ok
-    else: print("part 2 (wazuh-logtest in a real Wazuh 4 image): run with --live once the image is pulled. Skipped.")
-    print("RESULT", "PASS" if ok else "FAIL"); sys.exit(0 if ok else 1)
+bad = 0
+def check(good, text, more=""):
+    global bad; bad += not good; print("ok  " if good else "FAIL", text, "" if good else str(more)[:1500])
+file = H + "/rules/wazuh4/ai-attack-agents.xml"; rules, left, _ = b.build(); doc = xml.dom.minidom.parse(file); X = doc.getElementsByTagName("rule"); ids = [int(r.getAttribute("id")) for r in X]; ALERT = {r[0]: (r[1], r[3]) for r in rules if r[1]}
+check(len(ids) == len(set(ids)) and set(ids) == {r[0] for r in rules} | {b.BASE + i for L in b.PARENTS.values() for i, _ in L}, f"the file is up to date: {len(ids)} rules, every number once"); check(all(100000 <= i < 120000 for i in ids), "all numbers stand in the range for own rules, 100000 to 119999")
+wrong = [r.getAttribute("id") for r in X for f in r.getElementsByTagName("field") if f.getAttribute("name") in b.FIXED]; check(not wrong, "no <field> for a fixed name: such a rule stops the manager at its start", wrong)
+seen = {b.BASE + i for L in b.PARENTS.values() for i, _ in L}; late = []
+for r in X:
+    i = int(r.getAttribute("id")); up = [int(x) for e in r.getElementsByTagName("if_sid") for x in e.firstChild.data.split(",")]; late += [i for x in up if x >= b.BASE and x not in seen]; seen.add(i)
+check(not late, "every rule stands behind the rules that it hangs below", late); have = {n for _, n in ALERT.values()}; print(f"     {len(have)} alerts. Not possible in Wazuh 4: {', '.join(left) or 'none'}")
+INSIDE = r'''
+import json,socket,struct,subprocess,sys,time
+subprocess.run("for d in permanent exclusion; do [ -d /var/ossec/data_tmp/$d/var/ossec ] && cp -an /var/ossec/data_tmp/$d/var/ossec/. /var/ossec/; done; cp /t/rules.xml /var/ossec/etc/rules/ai-attack-agents.xml; mkdir -p /var/ossec/queue/sockets /var/ossec/queue/db; chown -R wazuh:wazuh /var/ossec/queue /var/ossec/etc /var/ossec/logs /var/ossec/stats /var/ossec/var/run",shell=True,capture_output=True)
+t=subprocess.run("/var/ossec/bin/wazuh-analysisd -t",shell=True,capture_output=True,text=True); note=[l for l in (t.stdout+t.stderr).splitlines() if "malicious-ioc" not in l and " INFO: " not in l]
+if t.returncode: print(json.dumps({"error":note[-4:]})); sys.exit()
+print(json.dumps({"loaded":note})); subprocess.run("/var/ossec/bin/wazuh-db; /var/ossec/bin/wazuh-analysisd",shell=True,capture_output=True); P="/var/ossec/queue/sockets/logtest"
+for _ in range(100):
+    try: s=socket.socket(socket.AF_UNIX); s.connect(P); s.close(); break
+    except OSError: time.sleep(.3)
+tok=None
+for l in open("/t/lines.jsonl"):
+    e=json.loads(l); s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect(P); p={"event":e["line"],"log_format":"json" if e["line"][:1]=="{" else "syslog","location":"/var/log/x"}
+    if tok: p["token"]=tok
+    m=json.dumps({"version":1,"origin":{"name":"t","module":"t"},"command":"log_processing","parameters":p}).encode(); s.sendall(struct.pack("<I",len(m))+m); n=struct.unpack("<I",s.recv(4,socket.MSG_WAITALL))[0]; d=json.loads(s.recv(n,socket.MSG_WAITALL)).get("data",{}); s.close(); tok=d.get("token",tok); o=d.get("output",{}); r=o.get("rule",{})
+    print(json.dumps({"id":int(r.get("id",0)),"level":r.get("level"),"alert":d.get("alert"),"decoder":o.get("decoder",{}).get("name"),"say":[x for x in d.get("messages",[]) if "INFO" not in x][:2]}))
+'''
+def lines():
+    """Every test event of the kit as a real log line: (line, Sigma rules that fit)"""
+    src = open(H + "/tests/test_wazuh5.py", encoding="utf-8").read(); ns = {"__file__": H + "/tests/test_wazuh5.py", "__name__": "x"}; exec(compile(src[:src.index("class Engine:")], "events", "exec"), ns); out = {}
+    for e in [e for p in {**ns["C"], **ns["O"]}.values() for e in p] + [e for _, _, e in ns["X"] + ns["XW"] + ns["NEWER"]]:
+        try: r = ns["raw"](e)
+        except (KeyError, TypeError): continue
+        if isinstance(r, dict) and "event_type" in r: r = {"timestamp": "2026-01-14T11:40:00.000000+0200", **r}  # Suricata always writes it
+        out.setdefault(ns["text"](r), [n for n, q in ns["rules"].items() if q.match(e)])
+    for n, l in ns["HIDE"]: out[l] = [n]
+    return list(out.items())
+if LIVE:
+    if subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode: sys.exit(f"The image {IMAGE} is not here. It is a download of 1 GB: docker pull {IMAGE}")
+    D = tempfile.mkdtemp(prefix="aisoc-wazuh4-", dir=os.environ.get("AISOC_TMP")); os.chmod(D, 0o755); L = lines(); shutil.copy(file, D + "/rules.xml"); open(D + "/lines.jsonl", "w").write("".join(json.dumps({"line": l}) + "\n" for l, _ in L)); open(D + "/inside.py", "w").write(INSIDE); t0 = time.time()
+    r = subprocess.run(["docker", "run", "--rm", "--name", "aisoc-wazuh4-test", "--network", "none", "--memory", "1500m", "-v", D + ":/t:ro", "--entrypoint", "/var/ossec/framework/python/bin/python3", IMAGE, "-B", "/t/inside.py"], capture_output=True, text=True, timeout=600); shutil.rmtree(D)
+    got = [json.loads(l) for l in r.stdout.splitlines() if l[:1] == "{"]; first = got.pop(0) if got else {"error": [r.stderr[-800:]]}; check("loaded" in first, f"the engine of {IMAGE} loads the rules", first)
+    if "loaded" in first:
+        check(not first["loaded"], "and has nothing to say about them", first["loaded"][:6]); check(len(got) == len(L), f"{len(got)} of {len(L)} lines answered"); lv = {n: x for x, n in ALERT.values()}; miss, extra, weak, fired = [], [], [], set()
+        for (l, want), g in zip(L, got):
+            want = [n for n in want if n in lv]; mine = ALERT.get(g["id"], (None, None))[1]; fired.add(mine)
+            if want and mine is None: miss.append((want, g["id"], g["decoder"], g["say"], l[:330]))
+            elif mine and mine not in want: extra.append((mine, want, l[:330]))
+            elif mine and lv[mine] < max(lv[n] for n in want): weak.append((mine, want, l[:200]))
+        for name, bads in (("every attack line gives an alert", miss), ("no alert that Sigma does not expect", extra), ("of several signs the strongest one", weak)): check(not bads, name, f"{len(bads)} wrong\n      " + "\n      ".join(map(str, bads[:SHOW])))
+        need = {n for _, w in L for n in w if n in lv}; check(not have - need, "every alert has a line that must raise it", have - need); print(f"     {len(L)} lines in {time.time() - t0:.0f} s. {len(fired - {None})} of {len(have)} alerts were the strongest one at least once")
+else: print("     The real engine did not run: --live")
+print("RESULT", "FAIL" if bad else "PASS"); sys.exit(bool(bad))

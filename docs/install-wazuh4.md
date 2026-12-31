@@ -1,68 +1,64 @@
 # Wazuh 4
 
-Wazuh 5 changed how rules work. If you still run **Wazuh 4.x**, use the rules in `rules/wazuh4/` instead of `rules/wazuh5/`. They are built from the same source and catch the same attacks, written as classic Wazuh rules (XML) with PCRE2.
+Do you still run **Wazuh 4**? Then use the rules in `rules/wazuh4`. They come from the same source as the rules for Wazuh 5.
 
-**Read this first.** These rules were built by `tools/build_wazuh4.py` and checked **offline**: every rule fires on exactly the same test events as its Wazuh 5 and Splunk version (131,032 checks, `tests/test_wazuh4.py`). They were **not yet proven on a real Wazuh 4 server by us**, because that needs a large image download. Before you rely on them, pull the image and run the test (last part of this page). Start in watch mode, as with every part of this kit.
+**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,334 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
 
-## What is and is not here
+## What you get
 
-- **320 rules for 88 alerts.** Web, server (Falco) and cloud.
-- **Five alerts are not here**, because their "or"/"not" logic would need hundreds of flat Wazuh 4 rules. The file lists them in a comment at the top. For these, use Wazuh 5 or Splunk: "AI-style shell command started by a web service", "Firewall rules or address blocks removed by hand", "Logging stopped, or protection stopped by a management tool", "Protection switched off on a Linux server", "A web or AI service started a shell or a network tool".
-- The blocks, decoys, the web firewall, Suricata and YARA do **not** change: they do not depend on the Wazuh version. Only the alert rules differ.
+- **115 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
+- **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for Windows and macOS, and the alarms that count over time, need Wazuh 5 or Splunk.
+- **One event gives one alert.** This is the way of Wazuh 4. If an event has several signs, you see the strongest one.
+- Blocks, decoys, web firewall, Falco and Suricata files are the same for both versions.
 
 ## Install
 
-**1. The rules.** Copy the file to the manager and set the owner:
+Try it on a test server first. **A mistake in a rule file stops the whole manager.** So step 2 tests before the restart.
+
+**1. Copy the rules** to the manager:
 
 ```
 cp rules/wazuh4/ai-attack-agents.xml /var/ossec/etc/rules/
-chown wazuh:wazuh /var/ossec/etc/rules/ai-attack-agents.xml   # on some systems the user is ossec
+chown wazuh:wazuh /var/ossec/etc/rules/ai-attack-agents.xml
+chmod 660 /var/ossec/etc/rules/ai-attack-agents.xml
 ```
 
-**2. Read the kit's JSON logs.** Wazuh 4 turns a JSON log line into fields by itself. On the server that writes a log of this kit (the web server, the Falco host, the computer that collects the cloud logs), add a block to `/var/ossec/etc/ossec.conf` for each log, with `<log_format>json</log_format>`:
+The rules have numbers from 108000 to 119999. Do you have own rules with such numbers? Then change `BASE` in `tools/build_wazuh4.py` and build again.
+
+**2. Test, and restart only if the test is good:**
+
+```
+/var/ossec/bin/wazuh-analysisd -t && systemctl restart wazuh-manager
+```
+
+With an error message: take the file away again, and nothing has happened. In Docker: `docker exec NAME /var/ossec/bin/wazuh-analysisd -t`, then restart the container.
+
+**3. Send the logs.** On each server, in `/var/ossec/etc/ossec.conf` of the agent. Take only the lines for logs that you have:
 
 ```xml
 <localfile><only-future-events>no</only-future-events><log_format>json</log_format><location>/var/log/nginx/ai.json.log</location></localfile>
-<localfile><only-future-events>no</only-future-events><log_format>json</log_format><location>/var/log/falco/events.json</location></localfile>
+<localfile><only-future-events>no</only-future-events><log_format>json</log_format><location>/var/log/falco/falco.json</location></localfile>
+<localfile><only-future-events>no</only-future-events><log_format>json</log_format><location>/var/log/suricata/eve.json</location></localfile>
+<localfile><only-future-events>no</only-future-events><log_format>syslog</log_format><location>/var/log/fail2ban.log</location></localfile>
 ```
 
-(`<only-future-events>no</only-future-events>` lets Wazuh read the lines that are already in the log, not only new ones.)
+`docs/install.md` says how each log is made. AWS works with the module `aws-s3` of Wazuh and with plain CloudTrail files.
 
-The rules read the same field names that stand in the log: for the web log `uri`, `args`, `ua`, `status`, `method`; for Falco `output_fields.proc.cmdline` and so on; for the cloud the names that AWS, Kubernetes and Azure write. You do not need a decoder.
-
-**3. Restart and watch.**
+**4. Prove it.** Call your website once with the name of a scanner, and look for the alert "Security scanner names itself":
 
 ```
-/var/ossec/bin/wazuh-control restart
+curl -A 'sqlmap/1.9' https://YOUR-SITE/
 ```
 
-The alerts appear with the groups `ai_attack_agents` and `ai_attack_agents_web` (or `_host`, `_cloud`). Send them where your other alerts go. Watch for one or two weeks before you act on them, and look for alerts on your own monitoring, backups and tests: put those addresses or paths on your allow list, or leave out the rule.
+**5. Watch for one or two weeks** before you act on an alert automatically. The levels: 12 is high, 8 is medium, 4 is a weak sign that proves nothing alone. `protect/playbook.md` has a row for every alert.
 
-## Two things to check on your server
-
-- **A rule with "not" and a missing field.** A few rules say "this field must *not* match". Wazuh versions have handled a **missing** field differently here. The test in the last part sends such a case; look that it behaves as you expect before you trust these rules.
-- **A proxy or CDN that removes `Accept-Language`.** Then the rule "Browser sends only half of its headers" can fire for every visitor. Let the proxy pass the header on, or leave that rule out. This is the same note as for Wazuh 5.
-
-## Prove it on your own Wazuh 4
-
-Pull the image once, on a normal connection (it is large):
+## The way back
 
 ```
-docker pull wazuh/wazuh-manager:4.14.0
-python3 tests/test_wazuh4.py --live
+rm /var/ossec/etc/rules/ai-attack-agents.xml
+/var/ossec/bin/wazuh-analysisd -t && systemctl restart wazuh-manager
 ```
 
-The test has two parts. The first runs always and needs no server: it proves the rules match the same events as the rest of the kit. The second starts `wazuh-logtest` inside the image, loads these rules and sends a few sample events, and checks that they fire. Without `--live` the second part is skipped; without the image it says so and skips.
+## Did you copy the file of version 11?
 
-You can also test one line by hand:
-
-```
-echo '{"src_ip":"203.0.113.9","method":"GET","uri":"/x","args":"q=1","status":"200","ua":"sqlmap/1.9"}' \
-  | /var/ossec/bin/wazuh-logtest
-```
-
-It must name a rule of the group `ai_attack_agents`.
-
-## When you move to Wazuh 5
-
-Use `rules/wazuh5/` and `docs/install-wazuh5.md`. The Wazuh 5 set has all alerts, the counting monitors and the cloud decoders. The Wazuh 4 rules are here only so that you are not without protection until you upgrade.
+Take it away. It used a field name that Wazuh 4 does not allow, and the manager does not start with it. The file from version 12 on is built and tested in another way.

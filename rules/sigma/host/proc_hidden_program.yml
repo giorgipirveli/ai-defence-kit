@@ -41,7 +41,20 @@ detection:
     - /conmon
     - /crio
     - /buildkitd
-  condition: (memory and not runc) or kernel
+  runcdir:
+    ParentImage|startswith:
+    - /usr/bin/
+    - /usr/sbin/
+    - /usr/local/bin/
+    - /usr/local/sbin/
+    - /sbin/
+    - /bin/
+    - /var/lib/rancher/
+    - /snap/
+    - /opt/
+    - /run/containerd/
+    - /run/crio/
+  condition: (memory and not (runc and runcdir)) or kernel
 falsepositives:
 - 'Container programs such as runc start from memory by design: the Falco file leaves them out'
 - Some security products and program packers

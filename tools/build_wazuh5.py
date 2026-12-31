@@ -149,7 +149,7 @@ def cloud(d, name):
         if d != {"root": {"userIdentity.type": "Root"}, "service": {"eventType": "AwsServiceEvent"}, "by": {"userIdentity.invokedBy|re": "[a-z]"}, "wrong": {"errorMessage": "Failed authentication"}, "asked": {"eventName": "PasswordRecoveryRequested"}, "condition": "root and not service and not by and not wrong and not asked"}: raise SystemExit(f"{name}: the decoder ai-aws knows only the first form of this rule")
         return {"root": {"tags": "aws-root"}, "condition": "root"}
     power = sorted(k for k in d if k.startswith("power")); names = {k.split("|")[0].split("spec.")[-1] for p in power for k in d[p]}
-    if names != {"hostPID", "hostNetwork", "containers.securityContext.privileged", "volumes.hostPath.path"} or len(power) != 12: raise SystemExit(f"{name}: the decoder ai-k8s knows only hostPID, hostNetwork, privileged and hostPath")
+    if names != {"hostPID", "hostNetwork", "containers.securityContext.privileged", "initContainers.securityContext.privileged", "ephemeralContainers.securityContext.privileged", "volumes.hostPath.path"} or len(power) != 16: raise SystemExit(f"{name}: the decoder ai-k8s knows only hostPID, hostNetwork, privileged and hostPath")
     return {**{k: conv(v, name) for k, v in d.items() if k not in power and k != "condition"}, "power": {"tags": "k8s-host-power"}, "condition": re.sub(r"\(power0( or power\d+)*\)", "power", d["condition"])}
 def rule(d, det, title=None, level=None):
     tech = [t[7:].upper() for t in d["tags"] if re.match(r"attack\.t\d", t)]
@@ -158,7 +158,10 @@ def rule(d, det, title=None, level=None):
 # Thresholds are NOT Sigma rules here. Wazuh 5.0.0 accepts "count() by" rules, but creating a detector that contains one fails for custom
 # integrations (NullPointerException: fieldMappings is null, TransportIndexDetectorAction). Alerting bucket monitors do the counting instead.
 EV, FI = "wazuh-events-v5-security*", "wazuh-findings-v5-security*"
-BOX = {"container.name": {"lang": "painless", "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; return c == 'host' ? 'none' : c"}}  # Falco writes "host" for a command outside of containers, auditd writes nothing. One group, so a command that both saw counts once
+OUTSIDE = yaml.safe_load(open(HOME_DIR + "/rules/sigma/host/proc_ai_shell_into_container.yml"))["detection"]["outside"]["ParentImage|endswith"]
+# Falco writes "host" for a command outside of containers, auditd writes nothing. One group, so a command that both saw counts once.
+# Commands that somebody starts from outside (docker exec) count together for the whole server: an attacker with Docker rights goes from container to container. Scripts inside of different containers stay apart
+BOX = {"container.name": {"lang": "painless", "source": "def c = doc.containsKey('container.name') && doc['container.name'].size() > 0 ? doc['container.name'].value : 'none'; if (c == 'host' || c == 'none') return 'none'; if (doc.containsKey('rule.name') && doc['rule.name'].size() > 0 && doc['rule.name'].value == 'container-shell-from-outside') return 'from outside'; if (doc.containsKey('process.parent.executable') && doc['process.parent.executable'].size() > 0) { String p = doc['process.parent.executable'].value; if (" + " || ".join(f"p.endsWith('{x}')" for x in OUTSIDE) + ") return 'from outside'; } return c"}}
 SHELL, POSTS = "Shell command written in the style of an AI agent", "Scripting client sent a state-changing request"
 # Alerting cannot handle a null bucket key: one event without the field stops the whole trigger. Hence the script that returns 'none'.
 def monitor(name, index, field, minutes, flt, script, subs=None, paths=None, loose=False, sev="2", keys={}):  # loose: also the first group field may be empty. keys: own script for a group field
