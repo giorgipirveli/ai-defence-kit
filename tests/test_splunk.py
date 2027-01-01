@@ -86,7 +86,16 @@ def macro(name, line):  # the first rex of a macro on one raw log line: (address
     m = re.search(re.search(r'rex field=_raw "((?:\\.|[^"\\])*)"', mc[name]["definition"])[1].replace("(?<", "(?P<"), line); g = m.groupdict() if m else {}; return g.get("ai_src") or g.get("ai_json"), g.get("ai_jail")
 KERNEL = r"[\w:.+ -]{10,40} \S+ kernel: "  # a line that the kernel wrote, and not a visitor
 lines = [(k if k != "waf-warning" else None, None if k == "waf-warning" or k.startswith("watchdog") else "203.0.113.7", v) for k, v in ns["LINE"].items()] + [x for x in ns["RAW"] if not re.match(KERNEL, x[2])]
-cases = re.findall(r'match\(_raw,"((?:\\.|[^"\\])*)"\),"([^"]+)"', mc["ai_waf"]["definition"]); wafname = lambda l: next((n for p, n in cases if re.search(p, l)), "waf-denied-upload" if (m := re.search(re.search(r'rex field=_raw "((?:\\.|[^"\\])*)"', mc["ai_waf"]["definition"])[1].replace("(?<", "(?P<"), l)) and m["ai_file"] else "waf-denied")
+cases = re.findall(r'match\(_raw,"((?:\\.|[^"\\])*)"\),"([^"]+)"', mc["ai_waf"]["definition"]); wafname = lambda l: next((n for p, n in cases if re.search(p, l)), {"-file": "waf-denied-upload", "-admin": "waf-denied-admin"}.get(m["ai_class"], "waf-denied") if (m := re.search(re.search(r'rex field=_raw "((?:\\.|[^"\\])*)"', mc["ai_waf"]["definition"])[1].replace("(?<", "(?P<"), l)) else "waf-denied")
+# The structured WAF event has an nginx-generated request ID at the end of the log.
+request_id_rx = next(pattern for pattern in re.findall(r'rex field=_raw "((?:\\.|[^"\\])*)"', mc["ai_waf"]["definition"]) if "(?<request_id>" in pattern)
+request_id = re.search(request_id_rx.replace("(?<", "(?P<"), ns["WAFJ"]("blocked-admin"))
+if not request_id or request_id["request_id"] != "aabbccddeeff00112233445566778899":
+    m_bad += 1
+    print("FAIL structured administrator WAF request ID")
+if "latest(request_id) as request_id" not in cp["AI agents - Administrator key or administrator login used from outside"]["search"]:
+    m_bad += 1
+    print("FAIL administrator alert drops its request ID when grouping")
 def path(line):  # the path that ai_waf reads out of a line of ModSecurity, in two steps
     a, b = (re.compile(re.search(p, mc["ai_waf"]["definition"])[1].replace("(?<", "(?P<")) for p in (r'rex field=_raw "([^"]*\(\?<ai_rest>[^"]*)"', r'rex field=ai_rest "([^"]*)"')); m = a.search(line); m = m and b.search(m["ai_rest"]); return m and m["uri_path"]
 for sig, line, (_, _, want) in ns["WAFF"]:

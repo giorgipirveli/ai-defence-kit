@@ -11,7 +11,9 @@ QUICK = [("Every rule for Wazuh: attacks that must raise it, harmless events tha
          ("Each finding of the level high raises one alarm", "test_high_alarm.py"), ("No name is lost from a list or written wrong", "test_lists.py"), ("Alarms that count web requests", "test_behaviour_score.py"), ("Alarms for an intruder over SSH", "test_login_monitors.py"),
          ("Shell rules: AI style and ordinary commands", "test_shell_style.py"), ("No text of an attacker keeps a pattern busy", "test_fast_patterns.py"), ("Changed website files are found, honest ones are not", "test_check_site_files.py"), ("A service that is taken over", "test_service_rules.py"), ("Hold a whole network, and let the neighbours free", "test_network_hold.py"),
          ("Who owns this record?", "test_owner_check.py"), ("List of allowed changes", "test_write_list.py"), ("Containers that open a way to the server", "test_check_containers.py"),
-         ("The build stops before it writes something that cannot work", "test_build_checks.py"), ("Every alert has instructions, and the numbers in the guides are right", "test_playbook.py")]
+         ("The build stops before it writes something that cannot work", "test_build_checks.py"), ("Every alert has instructions, and the numbers in the guides are right", "test_playbook.py"),
+         ("Rollout evidence matches the configuration and client journeys", "test_rollout.py"),
+         ("Only observed AWS role sessions are linked to the incident", "test_cloud_sessions.py")]
 MORE = [("Stopped protection is seen in every spelling", "test_protection_rules.py"), ("Open ports and factory passwords", "test_check_monitoring.py"), ("Gaps between log files and Wazuh", "test_check_gaps.py"),
         ("Pages that give password hashes or e-mail addresses to a visitor without a login", "test_open_answers.py"),
         ("Silence alarm", "test_check_silence.py"), ("Odd lines and a full disk do not stop the block keeper", "test_keeper_survives.py"), ("Alarms to e-mail, chat and on-call system", "test_send_alarms.py"), ("The package builder refuses private texts and broken links", "test_make_release.py")]

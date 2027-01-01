@@ -86,7 +86,7 @@ Repeat it: the top of `tests/test_cloud.py`.
 
 ## Limits
 
-- **An attacker who takes a role with the stolen key (`AssumeRole`) gets another id.** From then on the rules with "key" in their name do not see him. The same is true for stolen logins of serverless programs and containers. So after each alert look which roles the key took. GuardDuty, the threat detection of AWS, watches these too.
+- **An attacker who takes a role with the stolen key (`AssumeRole`) gets another id.** From then on the rules with "key" in their name do not see him. The same is true for stolen logins of serverless programs and containers. Use `tools/check_cloud_sessions.py` with the CloudTrail event ID to follow observed role transitions offline. See `docs/cloud-sessions.md`. GuardDuty findings also provide incident leads.
 - **Six of the 18 rules were checked only with lines that we wrote ourselves:** the root account, switched-off logs in AWS and Azure, the two other rules for the Azure activity log, and the test of AI models. The published logs have no such line.
 - In this AWS account, staff signed in without keys. Where people work with keys, more alerts come.
 - Google Cloud, Okta and Microsoft 365 are not covered. The free rules of [ThreatDefence](https://github.com/ThreatDefence/agentic-attack-detections) have more for the cloud.

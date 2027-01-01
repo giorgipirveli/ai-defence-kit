@@ -12,6 +12,16 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 15.2
+
+- **Offline triage** keeps web and SSH evidence scoped to its log family and site where available. Conventional rotations still correlate. Reports include supporting source lines, and web response wording makes clear what the log actually recorded.
+- **Bundled WAF** can emit the administrator-policy alert without enabling the ModSecurity error log. For the optional policy, reserve the 418 response at the WAF and use the instructions in `docs/close-admin-access.md`.
+- **Deployment preflight** checks common placeholders and configuration-bound canary evidence, including client address handling, alert delivery and rollback. See `docs/rollout.md`.
+- **AWS incident triage** follows observed role-session transitions from an event ID in exported CloudTrail. See `docs/cloud-sessions.md`.
+- **Validation** includes local regression fixtures, a real WAF canary and a published measurement method in `docs/research.md`.
+
+**On your servers.** Update nginx and WAF log formats and SIEM content together. Reapply your own site values and test the effective configuration before reloading. The optional WAF administrator policy requires the explicit change in `docs/close-admin-access.md`. Offline tools can be upgraded independently.
+
 ## Version 15.1
 
 - **`tools/check_site_files.py`** finds more: very short web shells, programs with a name such as `x.php.jpg`, and signs anywhere in a file of up to 200 MB. Measured on 45,894 clean files: no false attack alarm.

@@ -160,7 +160,7 @@ write("future/access.log", SHELL); write("future/home/erin/.bash_history", ["#41
 slow = {"web": '1.2.3.4 - - ' + AT + ' "GET / HTTP/1.1" ' + "a" * 900000 + "!", "ssh": "Jan 15 10:00:00 web1 sshd[1]: Failed password for" + " a from 1.1.1.1 port 1" * 40000, "commands": line("203.0.113.2", "/?" + "&cmd=/a" * 1100), "folders": line("203.0.113.2", "/img/" * 1560), "commas": "1.2.3.4" + ", 1.2.3.4" * 90000}
 for k, l in slow.items(): start = time.time(); ask(write(f"slow{k}/access.log", [l] * 20)); used = time.time() - start; check(used < 15, f"hostile lines, {k}: {used:.1f} s")
 end("a web shell with more behind its name", [line("203.0.113.9", "/uploads/x.php/index.php/1", 200, "curl/8", "POST", i, 90 + i) for i in range(50)], 3); end("one web shell in 14 spellings", [line("203.0.113.9", "/uploads" + "/" * (i + 1) + "x.php", 200, "curl/8", "POST", i, 90 + i) for i in range(14)], 3, "SOMEBODY"); end("another name for the parameter", honest() + [line("203.0.113.9", f"/shell.php?z={c}", 200, "curl/8", t=i, size=90 + 9 * i) for i, c in enumerate(("whoami", "uname+-a", "cat+/etc/hosts"))], 3, "ran shell commands")
-end("a browser got .env, .git and a copy of the database", honest() + [line("203.0.113.9", u, t=i, size=333 + i) for i, u in enumerate(("/.env", "/.git/config", "/backup.sql"))], 2, "Got files that nobody should get"); end("  a website that answers every name with its start page", [line("203.0.113.9", u, t=i, size=5000) for i, u in enumerate(("/", "/.env", "/.git/config", "/backup.sql"))], 0)
+end("a browser got .env, .git and a copy of the database", honest() + [line("203.0.113.9", u, t=i, size=333 + i) for i, u in enumerate(("/.env", "/.git/config", "/backup.sql"))], 2, "HTTP 200 for potentially sensitive paths"); end("  a website that answers every name with its start page", [line("203.0.113.9", u, t=i, size=5000) for i, u in enumerate(("/", "/.env", "/.git/config", "/backup.sql"))], 0)
 end("3,000 logins with the same answer", [line("203.0.113.9", "/login", 302, "curl/8", "POST", i // 20) for i in range(3000)], 2)
 end("a password in quotes", ["PGPASSWORD='my hunter2' grep -rn password / --include=*.env", "find / -name id_rsa", "cat ~/.aws/credentials"], 2, no=("hunter2",), file=".bash_history")
 
@@ -177,4 +177,17 @@ keep = cl.judge; cl.judge = lambda t: 1 / 0; r = None
 try: ask(f"{D}/a/access.log")
 except ZeroDivisionError: r = True
 cl.judge = keep; check(r and "NO ANSWER: the program stopped" in open(H + "/tools/check_logs.py", encoding="utf-8").read(), "a fault of the program itself is never \"nothing found\"")
+# Auth events from another environment, or another site in one log, are independent.
+failed = [line("192.0.2.17", "/api/login", 401, m="POST", t=i, size=61) for i in range(15)]
+ok_login = line("192.0.2.17", "/api/login", 200, m="POST", t=16, size=512)
+separated = ask(write("staging/access.log", failed), write("production/access.log", [ok_login]))
+check(separated[0] < 3 and "looked successful" not in separated[2], "independent staging and production logs", separated[2][:500])
+separated = ask(write("multi/access.log", ["staging.example " + l for l in failed] + ["production.example " + ok_login]))
+check(separated[0] < 3 and "looked successful" not in separated[2], "named web sites in one file stay independent", separated[2][:500])
+rotated = ask(write("rotate/access.log.1.gz", failed, True), write("rotate/access.log", [ok_login]))
+check(rotated[0] == 3 and {event["status"] for event in rotated[1]["found"][0]["evidence"]} >= {"200", "401"}, "rotated logs still join with source evidence", rotated[2][:500])
+end("public SQL tutorial", [line("192.0.2.18", "/examples/tutorial.sql", size=512)], 1,
+    "HTTP 200 for potentially sensitive paths", "Evidence:", no=("Got files",))
+
+
 shutil.rmtree(D); print(f"RESULT {'FAIL' if bad else 'PASS'} {n - bad} of {n}"); sys.exit(bool(bad))

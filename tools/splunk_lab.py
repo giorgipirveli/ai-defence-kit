@@ -63,7 +63,7 @@ def read(line):
         if j.get("event_type") == "dns": return [("ai_dns", {"QueryName": q["rrname"]}) for q in j["dns"].get("queries", [j["dns"]]) if "rrname" in q]
         if "src_ip" in j and "ua" in j:
             e = pick(j, (("method", "cs-method"), ("uri", "cs-uri-stem"), ("args", "cs-uri-query"), ("status", "sc-status"), ("ua", "cs-user-agent"), ("content_type", "cs-content-type"), ("user", "cs-username"), ("decoy", "cs-decoy"), ("deny", "cs-deny"), ("acct", "cs-acct"), ("scheme", "cs-scheme"), ("sec_fetch_mode", "cs-sec-fetch-mode"), ("accept_language", "cs-accept-language"), ("sec_ch_ua", "cs-sec-ch-ua")))
-            return [("ai_web", e)] + [("ai_waf", {"Signature": s}) for w, s in (("blocked", "waf-denied"), ("blocked-file", "waf-denied-upload")) if j.get("waf") == w]
+            return [("ai_web", e)] + [("ai_waf", {"Signature": s}) for w, s in (("blocked", "waf-denied"), ("blocked-file", "waf-denied-upload"), ("blocked-admin", "waf-denied-admin")) if j.get("waf") == w]
         return []
     if re.match(r"\d{4}/\d\d/\d\d ", line):
         if not re.match(r"[\d/]+ [\d:]+ \[\w+\] \d+#\d+: \*\d+ \[client [^\]]+\] ModSecurity: Access denied with code \d", line): return []

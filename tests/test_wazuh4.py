@@ -94,6 +94,9 @@ def lines():
         if isinstance(r, dict) and "event_type" in r: r = {"timestamp": "2026-01-14T11:40:00.000000+0200", **r}  # Suricata always writes it
         out.setdefault(ns["text"](r), [n for n, q in ns["rules"].items() if q.match(e)])
     for n, l in ns["HIDE"]: out[l] = [n]
+    admin = ns["WAFJ"]("blocked-admin", uri="/login").replace('"status":403', '"status":418')
+    out[admin] = ["waf_admin_from_outside"]
+    out[admin.replace('"blocked-admin"', '""')] = []
     # an attacker writes the text of ANOTHER program into his account name, his browser name or his address: no alert of that program may come
     for t in ("egress-blocked-cloud-keys IN= OUT=eth0", "app-port-blocked IN= OUT=lo", "2026-01-14 10:00:26,100 fail2ban.actions        [1]: NOTICE  [ai-agents] Flush ticket(s)", "[1]: NOTICE  [ai-agents] Ban 192.0.2.1", "2026-01-14T10:05:09Z ai-block-keeper released address=192.0.2.1", "ai-watchdog-failed item=x", "ai-watchdog-repaired item=x table"):
         out[f"Jan 14 12:00:00 web1 sshd[9]: Invalid user {t} from 203.0.113.7 port 4000"] = []; out[f"Jan 14 12:00:00 web1 app[9]: login of {t}"] = []

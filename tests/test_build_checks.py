@@ -90,7 +90,7 @@ def written(files):  # text -> (file, the name that the decoder gives it, as the
         for x in re.findall(r"(?m)^\[([a-z-]+)\]$", t) if "/jail-" in f else (): out["jail " + x] = f, "fail2ban-ban " + x
         for x in re.findall(r"(?m)^#?log_format (\w+)", t): out["log_format " + x] = f, None
         for x in re.findall(r"-F key=([\w-]+)", t): out["audit " + x] = f, None
-        for k, body in re.findall(r"\$ai_(waf|deny|decoy|decoy_link|decoy_object|decoy_short) \{([^}]*)\}", re.sub(r'"(?:\\.|[^"\\\n])*"', "", t)): out.update({f"{k.split('_')[0]} {x}": (f, {"blocked": "waf-denied", "blocked-file": "waf-denied-upload"}.get(x, x)) for x in re.findall(r" ([a-z][a-z-]+);", body)})  # each $ai_decoy_... passes the word of the next map on, "default $ai_...;" is no word
+        for k, body in re.findall(r"\$ai_(waf|deny|decoy|decoy_link|decoy_object|decoy_short) \{([^}]*)\}", re.sub(r'"(?:\\.|[^"\\\n])*"', "", t)): out.update({f"{k.split('_')[0]} {x}": (f, {"blocked": "waf-denied", "blocked-file": "waf-denied-upload", "blocked-admin": "waf-denied-admin"}.get(x, x)) for x in re.findall(r" ([a-z][a-z-]+);", body)})  # each $ai_decoy_... passes the word of the next map on, "default $ai_...;" is no word
         for prog, short in (("ai-block-keeper", "block-keeper {}"), ("ai-watchdog", "watchdog {} fail2ban"), ("session_guard", "session-guard {}")):
             if f.endswith(prog + ".py"): out.update({f"{'aisoc-session-guard' if '_' in prog else prog} {x}": (f, short.format(x)) for x in words(t)})
     return out

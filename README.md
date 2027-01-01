@@ -12,7 +12,7 @@ You need no installation, only Python and the logs that you already have:
 python3 tools/check_logs.py /var/log/nginx
 ```
 
-It answers in plain words: who attacked, what they got, and what to do now. It reads web logs, SSH logins, typed commands, AWS CloudTrail and Kubernetes logs, and it says clearly what it could not read. In our test it reported all 13 recorded attacks, and called no honest visitor an attacker: `docs/check-logs.md`.
+It reports suspicious activity in plain language and shows evidence to verify before deciding what happened. It reads web logs, SSH logins, typed commands, AWS CloudTrail and Kubernetes logs, and it says clearly what it could not read. The examples, test results, and evidence limits are in `docs/check-logs.md`.
 
 ## First we studied the attackers
 
@@ -56,11 +56,11 @@ False alarms of the web rules were counted in 13.0 million requests of public we
 5. **Close doors:** `docs/any-model-checklist.md`, 17 doors, each with a test of a few minutes.
 6. **Check containers and monitoring:** `sudo python3 tools/check_containers.py` and, on the server of Wazuh or Splunk, `sudo python3 tools/check_monitoring.py --passwords`. The second one tries the public factory passwords, once each: use it only on your own systems.
 
-The measures for the whole organisation, most useful first: `docs/defence-plan.md`.
+The organisation-wide measures are in `docs/defence-plan.md`. The research and comparison method for version 15.2 are in `docs/research.md`.
 
 ## Install
 
-Follow `docs/install.md` step by step. The most important points:
+Follow `docs/install.md` step by step. For a canary deployment, use `docs/rollout.md`. The most important points:
 
 1. **Choose your own decoy names first** (`tools/set_decoys.py`). The names in the kit are public.
 2. Load the rules: `docs/install-wazuh5.md` or `docs/install-splunk.md`. In Splunk, all 150 searches are switched off at first. Still on Wazuh 4? `docs/install-wazuh4.md`.

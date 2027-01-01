@@ -71,7 +71,7 @@ ModSecurity 3 with the OWASP rules and the settings of this kit (`install-waf.md
 
 - We wrote the exceptions after we had seen the ordinary sessions. Your website needs its own: 30 of 130 honest requests that we wrote by hand were refused. So start in watch mode.
 - The firewall lets ordinary requests pass, also a login with a guessed password.
-- The alert "Administrator key or administrator login used from outside" needs the error log of nginx. The firewall of this kit does not write one, because it holds parts of passwords. There such a refusal counts for the alert "Web firewall refused 5+ requests".
+- The original test used the nginx error log. Version 15.2 also supports a structured administrator-policy refusal in the bundled WAF. See step 3 of `docs/close-admin-access.md`.
 - More tests and all settings: `install-waf.md`, "What we measured".
 
 ### Block by behaviour

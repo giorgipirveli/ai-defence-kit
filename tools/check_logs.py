@@ -54,8 +54,8 @@ def flat(o, p="", out=None):
     else: out[p[:-1]] = o
     return out
 def address(ip): return ip if re.fullmatch(r"[\w.:-]{1,255}", str(ip)) else "an address with odd signs"  # a visitor or a broken program wrote it
-def web(ip, t, method, uri, status, agent, size, more=()):
-    path, _, query = uri.partition("?"); return "web", address(bare(str(ip))), t, {"cs-method": method, "cs-uri-stem": path[:16_000], "cs-uri-query": query[:16_000], "sc-status": status, "cs-user-agent": agent, **dict(more)}, size
+def web(ip, t, method, uri, status, agent, size, more=(), site=None):
+    path, _, query = uri.partition("?"); return "web", address(bare(str(ip))), t, {"cs-method": method, "cs-uri-stem": path[:16_000], "cs-uri-query": query[:16_000], "sc-status": status, "cs-user-agent": agent, **dict(more), "_site": site}, size
 def iso(text): return moment('{"time":"%s"}' % str(text)[:40])
 def local(d, mon, y, hh, mm, ss, sign, zh, zm): return calendar.timegm((int(y), MON[mon], int(d), int(hh), int(mm), int(ss))) - int(sign + "1") * (int(zh) * 3600 + int(zm) * 60)
 def any_time(v):
@@ -86,7 +86,7 @@ def from_json(j):
     text = lambda v: "" if v is None else str(v)
     if "src_ip" in j and "ua" in j and "method" in j:  # the web log of this kit
         names = (("content_type", "cs-content-type"), ("user", "cs-username"), ("decoy", "cs-decoy"), ("deny", "cs-deny"), ("scheme", "cs-scheme"), ("sec_fetch_mode", "cs-sec-fetch-mode"), ("accept_language", "cs-accept-language"), ("sec_ch_ua", "cs-sec-ch-ua"))
-        return web(text(j["src_ip"]), iso(j.get("time")), text(j.get("method")), text(j.get("uri")) + "?" + text(j.get("args")), text(j.get("status")), text(j["ua"]), None, ((b, text(j[a])) for a, b in names if j.get(a) is not None))
+        return web(text(j["src_ip"]), iso(j.get("time")), text(j.get("method")), text(j.get("uri")) + "?" + text(j.get("args")), text(j.get("status")), text(j["ua"]), text(j.get("bytes")) or None, ((b, text(j[a])) for a, b in names if j.get(a) is not None), site=j.get("server_name") or j.get("host"))
     if "eventName" in j and "userIdentity" in j:
         u = j["userIdentity"] if isinstance(j["userIdentity"], dict) else {"type": j["userIdentity"]}; return "cloud", clean(u.get("arn") or u.get("principalId") or u.get("type") or "unknown", 120), iso(j.get("eventTime")), flat(j), None
     if "objectRef" in j or text(j.get("apiVersion")).startswith("audit.k8s.io"): return "cloud", clean((j.get("user") or {}).get("username", "unknown"), 120), iso(j.get("requestReceivedTimestamp")), flat(j), None
@@ -107,7 +107,7 @@ def from_json(j):
     e = flat(j); g = {k: next((e[n] for n in names if e.get(n) not in (None, "")), None) for k, names in JSON_WEB.items()}  # Caddy, Traefik, nginx with an own JSON form
     if isinstance(g["line"], str) and g["uri"] is None and len(r := g["line"].split(" ")) > 1: g["method"], g["uri"] = r[0], r[1]
     if g["ip"] and g["uri"] is not None and re.fullmatch(r"\d{3}", text(g["status"])):
-        ua = g["ua"][0] if isinstance(g["ua"], list) else g["ua"]; return web(behind(text(g["ip"]), text(e.get("http_x_forwarded_for"))), any_time(g["t"]), text(g["method"]), text(g["uri"]), text(g["status"]), text(ua) if ua != "-" else "", None if g["size"] is None else text(g["size"]))
+        ua = g["ua"][0] if isinstance(g["ua"], list) else g["ua"]; return web(behind(text(g["ip"]), text(e.get("http_x_forwarded_for"))), any_time(g["t"]), text(g["method"]), text(g["uri"]), text(g["status"]), text(ua) if ua != "-" else "", None if g["size"] is None else text(g["size"]), site=e.get("server_name") or e.get("server.address") or e.get("RouterName") or e.get("request.host"))
     if {"group", "refused"} <= set(j) or "digestStartTime" in j: return ("-",)  # other logs of this kit, and the check sums of CloudTrail
     return "?", "JSON of an unknown kind"
 class TooBig(Exception): pass
@@ -170,15 +170,15 @@ def parse(path, lines, state, deep=0):
                 v = l.split(" ")
                 if len(v) == len(state["iis"]):
                     d = dict(zip(state["iis"], v)); g = lambda k: "" if d.get(k, "-") == "-" else d[k]
-                    yield web(g("c-ip"), iso(f"{d.get('date')} {d.get('time')}"), g("cs-method"), g("cs-uri-stem") + "?" + g("cs-uri-query"), g("sc-status"), g("cs(User-Agent)").replace("+", " "), g("sc-bytes") or None); continue
+                    yield web(g("c-ip"), iso(f"{d.get('date')} {d.get('time')}"), g("cs-method"), g("cs-uri-stem") + "?" + g("cs-uri-query"), g("sc-status"), g("cs(User-Agent)").replace("+", " "), g("sc-bytes") or None, site=g("s-sitename") or g("s-computername")); continue
             h = HEAD.match(l)
-            if h and h[1] in ("sshd", "sshd-session") and len(l) < 4000 and not REQUEST.search(l) and (m := SSH.match(l, h.end())): yield "ssh", m[6], moment(l), {"ok": m[2] == "Accepted", "user": m[5], "how": m[3], "n": int(m[1] or 1)}, None; continue
+            if h and h[1] in ("sshd", "sshd-session") and len(l) < 4000 and not REQUEST.search(l) and (m := SSH.match(l, h.end())): yield "ssh", m[6], moment(l), {"ok": m[2] == "Accepted", "user": m[5], "how": m[3], "n": int(m[1] or 1), "_site": l[:h.start(1)].split()[-1]}, None; continue
             if h and l[h.end():h.end() + 1] in "{[" and not deep: yield from parse(path, [l[h.end():] + "\n" * whole], state, 1); continue
             m = WEB.match(l[h.end():] if h else l)
             if m and (m[12] or m[4] in MON):
                 ip, more, *when, day, req, st, size, _, ua = m.groups(); r = req.split(" "); front = m.string[:m.start(3 if m[3] else 12) - 1]
                 if "," in front and not (more and "," not in front[m.end(2) - m.start():] and all(map(plain_ip, (ip + more).split(",")))): yield "?", "an address with odd signs in front"; continue
-                yield web(visitor(ip + more) if more else ip, iso(day) if day else local(*when), r[0] if len(r) > 1 else "", " ".join(r[1:-1]) if len(r) > 2 else r[-1], st, "" if ua in (None, "-") else ua, size); continue
+                yield web(visitor(ip + more) if more else ip, iso(day) if day else local(*when), r[0] if len(r) > 1 else "", " ".join(r[1:-1]) if len(r) > 2 else r[-1], st, "" if ua in (None, "-") else ua, size, site=m.string[:m.start(1)].strip()); continue
             if not whole and len(l) < 2000 and not (state.get("at", 1) == 1 and i == 0): yield ("-",); continue  # the last line, somebody is still writing it
             if not REQUEST.search(l) and (OTHER.match(l) and (l[0] != "#" or not ASKED.search(l)) or h and not ASKED.search(l) and not re.match(r"(?i)(nginx|httpd|apache|haproxy|caddy|traefik)", os.path.basename(h[1]))): yield ("-",); continue
             yield "?", "unknown form"
@@ -291,10 +291,26 @@ def refused(e):
     code = e.get("responseStatus.code") or e.get("properties.statusCode") or e.get("resultSignature") or ""
     return bool(e.get("errorCode")) or bool(re.match(r"[45]\d\d$|Forbidden|Unauthorized", str(code))) or str(e.get("resultType", "")).lower() in ("failure", "failed")
 def new_box(): return {"n": 0, "bad": 0, "missing": set(), "no": 0, "page": 0, "yes": 0, "calls": 0, "tokens": 0, "families": set(), "codes": set(), "ok": set(), "refused": set(), "writes": 0, "docs": 0, "nums": set()}
+def log_family(path):
+    """Only conventional rotations of the same file share its source scope."""
+    path = os.path.abspath(path)
+    return re.sub(r"(?<=\.log)\.\d+$|(?<=/secure)\.\d+$", "", re.sub(r"\.(?:gz|bz2|xz)$", "", path))
+
+def log_scope(kind, family, event):
+    if kind in ("web", "ssh", "command", "alarm"):
+        site = event.get("_site")
+        return family, site.lower() if isinstance(site, str) else ""
+    if kind == "cloud" and "eventSource" in event:
+        return "AWS", str(event.get("userIdentity.accountId") or event.get("recipientAccountId") or "")
+    if kind == "cloud":
+        # Local files supply the scope when the event does not identify the tenant or cluster.
+        return family, ""
+    return "", ""
+
 def part(job):
     """(path, number of the first line, lines, state, since, addresses to leave out, paths to leave out) -> tables"""
-    path, start, lines, state, since, ignore, mypaths = job; R = rules(); seen = {}; net = [ipaddress.ip_network(x, strict=False) for x in ignore]
-    who, box, sizes, files, n, first, last, unread, root = {}, {}, C.defaultdict(set), {}, C.Counter(), None, None, {}, set()
+    path, start, lines, state, since, ignore, mypaths = job; R = rules(); seen = {}; family_path = log_family(path); net = [ipaddress.ip_network(x, strict=False) for x in ignore]
+    who, box, sizes, files, n, first, last, unread, root = {}, {}, C.defaultdict(set), {}, C.Counter(), None, None, {}, C.defaultdict(set)
     @functools.lru_cache(100000)
     def mine(ip):
         try: a = ipaddress.ip_address(ip)
@@ -318,8 +334,10 @@ def part(job):
             kind, ip, t, e, size = x; n[kind] += 1; t = t if t and 0 < t < 4102444800 else None  # after the year 2100: unknown
             if since and t and t < since or mine(ip): continue
             if t: first, last = min(first or t, t), max(last or t, t)
-            real, ip = ip, household(ip) if kind in ("web", "ssh", "alarm") else ip; w = who.get((kind, ip))
-            if w is None: w = who[kind, ip] = {"n": 0, "first": t, "last": t, "agents": C.Counter(), "hits": {}, "ips": set(), "files": {}, "ran": {}, "secret": {}, "others": C.Counter()}
+            real, ip = ip, household(ip) if kind in ("web", "ssh", "alarm") else ip
+            scope = log_scope(kind, family_path, e)
+            w = who.get((kind, scope, ip))
+            if w is None: w = who[kind, scope, ip] = {"n": 0, "first": t, "last": t, "agents": C.Counter(), "hits": {}, "ips": set(), "files": {}, "ran": {}, "secret": {}, "others": C.Counter(), "evidence": {}}
             w["n"] += e.get("n", 1) if kind == "ssh" else 1
             if len(w["ips"]) < 1000: w["ips"].add(real)
             if t: w["first"], w["last"] = min(w["first"] or t, t), max(w["last"] or t, t)
@@ -330,27 +348,42 @@ def part(job):
                 if UPLOAD in found:
                     f = w["files"].setdefault(show, [0, False, set(), up]) if len(w["files"]) < 200 or show in w["files"] else [0, False, set(), up]
                     f[0] += 1; f[1] = f[1] or bool(cmd and cmd[1]) or e["cs-method"] == "POST" and folder not in ("images", "img"); len(f[2]) < 6 and f[2].add(size)
-                if folder and (show in files or len(files) < 20000):
-                    f = files.setdefault(show, [None, None, set()])
+                if folder and ((scope, show) in files or len(files) < 20000):
+                    f = files.setdefault((scope, show), [None, None, set()])
                     if st[:1] == "2": f[0] = min(filter(None, (f[0], t)), default=None); len(f[2]) < 60 and f[2].add(ip)
                     elif st in ("404", "410"): f[1] = min(filter(None, (f[1], t)), default=None)
                 if cmd and (show in w["ran"] or len(w["ran"]) < 50):
                     r = w["ran"].setdefault(show, [0, 0, set(), False]); r[0] += 1; r[3] = r[3] or cmd[1]
                     if st[:1] == "2": r[1] += 1; len(r[2]) < 20 and cmd[1] and r[2].add((cmd[0], size))
                 if st == "200" and size not in ("0", "-"):
-                    if plain == "/": len(root) < 50 and root.add(size)
+                    if plain == "/": len(root[scope]) < 50 and root[scope].add(size)
                     elif SECRET.search(plain) and len(w["secret"]) < 50: w["secret"][show] = size
             no = kind == "cloud" and refused(e)
             for title in found:
                 h = w["hits"].setdefault(title, [0, [], 0]); h[0] += 1; h[2] += no
                 place = (show, st, size) if kind == "web" else (clean(str(e.get("eventName") or e.get("operationName") or f"{e.get('verb', '')} {e.get('objectRef.resource', '')}".strip() or e.get("TargetFilename") or ("CommandLine" in e and program(str(e.get("typed") or e["CommandLine"]))) or e.get("Signature", "")), 60), "", None)
                 if len(h[1]) < MOST and not any(p[0] == place[0] for p in h[1]): h[1].append(place)
+            reason = "Matched detection" if found else ""
+            if kind == "web":
+                if e["cs-method"] == "POST" and LOGIN.search(plain):
+                    reason = "Login endpoint response"
+                elif st == "200" and SECRET.search(plain):
+                    reason = "Response for a potentially sensitive path"
+                elif cmd or UPLOAD in found:
+                    reason = "Request associated with a possible web shell"
+            elif kind == "ssh":
+                reason = "SSH login accepted" if e["ok"] else "SSH login refused"
+            if reason:
+                evidence_key = (reason, st, show if reason == "Request associated with a possible web shell" else "")
+                if evidence_key not in w["evidence"] and len(w["evidence"]) < MOST:
+                    w["evidence"][evidence_key] = {"file": clean(path, 300), "line": at[0], "time": t,
+                                                    "reason": reason, "path": show or None, "status": st or None}
             if kind == "alarm" and not found and not e["Signature"].startswith(("SURICATA ", "AISOC")): w["others"][clean(e["Signature"], 70)] += 1
             elif kind == "web":
                 a = e["cs-user-agent"]
                 if len(w["agents"]) < 40 or a in w["agents"]: w["agents"][a[:300]] += 1
-                if st == "200" and size not in (None, "-", "0") and len(sizes[size]) < 30: sizes[size].add(show)
-                b = box.get(k := (ip, int((t or 0) // 300)))
+                if st == "200" and size not in (None, "-", "0") and len(sizes[scope, size]) < 30: sizes[scope, size].add(show)
+                b = box.get(k := (scope, ip, int((t or 0) // 300)))
                 if b is None: b = box[k] = new_box()
                 b["n"] += 1
                 if st[:1] in ("4", "5"):
@@ -369,23 +402,24 @@ def part(job):
                     elif plain.endswith("/xmlrpc.php"): b["calls"] += 1
                 if DOCS.search(plain): b["docs"] += 1
             elif kind == "ssh":
-                b = box.setdefault((ip, "ssh"), {"wrong": [], "names": set(), "good": []})
+                b = box.setdefault((scope, ip, "ssh"), {"wrong": [], "names": set(), "good": []})
                 if e["ok"]: len(b["good"]) < 1000 and b["good"].append((t or 0, e["user"], e["how"]))
                 else: b["wrong"].append((t or 0, e["n"])); len(b["names"]) < 500 and b["names"].add(e["user"])
             elif kind in ("host", "command"):
-                c = str(e.get("typed") or e.get("CommandLine", "")); b = box.setdefault((ip, "commands"), {"kinds": set(), "style": [], "long": set()})
+                c = str(e.get("typed") or e.get("CommandLine", "")); b = box.setdefault((scope, ip, "commands"), {"kinds": set(), "style": [], "long": set()})
                 if len(c) > PIECE and len(b["long"]) < 100: b["long"].add(len(c))
                 b["kinds"] |= {k for k, p in KINDS if p.search(c)}; b["style"].append(c.strip()[-60:] if IDIOM in found else None)
                 if len(b["style"]) > 20000: del b["style"][:10000]
         except Exception as y: u = unread.setdefault(path, [0, at[0], f"odd value ({y.__class__.__name__})"]); u[0] += 1
     edge = {int((first or 0) // 300), int((last or 0) // 300)}
-    box = {k: b for k, b in box.items() if not isinstance(k[1], int) or k[1] in edge or b["bad"] >= 5 or b["no"] + b["page"] + b["yes"] or b["calls"] >= 20 or b["tokens"] >= 20 or len(b["families"]) > 1 or b["writes"] >= 3 or b["docs"] or len(b["nums"]) >= 5}
+    box = {k: b for k, b in box.items() if not isinstance(k[2], int) or k[2] in edge or b["bad"] >= 5 or b["no"] + b["page"] + b["yes"] or b["calls"] >= 20 or b["tokens"] >= 20 or len(b["families"]) > 1 or b["writes"] >= 3 or b["docs"] or len(b["nums"]) >= 5}
     return who, box, {s: p for s, p in sizes.items() if len(p) > 3}, files, n, first, last, unread, root
 low = lambda *x: min(filter(None, x), default=None)
 high = lambda *x: max(filter(None, x), default=None)
-def fresh(): return {"who": {}, "box": {}, "sizes": C.defaultdict(set), "files": {}, "n": C.Counter(), "first": None, "last": None, "unread": {}, "root": set()}
+def fresh(): return {"who": {}, "box": {}, "sizes": C.defaultdict(set), "files": {}, "n": C.Counter(), "first": None, "last": None, "unread": {}, "root": C.defaultdict(set)}
 def add(total, new):
-    who, box, sizes, files, n, first, last, unread, root = new; total["root"] |= root; W, B, S, F, U = total["who"], total["box"], total["sizes"], total["files"], total["unread"]; total["n"].update(n)
+    who, box, sizes, files, n, first, last, unread, root = new; W, B, S, F, U = total["who"], total["box"], total["sizes"], total["files"], total["unread"]; total["n"].update(n)
+    for scope, values in root.items(): total["root"][scope] |= values
     for k, w in who.items():
         x = W.get(k)
         if x is None: W[k] = w; continue
@@ -395,6 +429,8 @@ def add(total, new):
         for f, (c, strong, z, plain) in w["files"].items(): y = x["files"].setdefault(f, [0, False, set(), plain]); y[0] += c; y[1] = y[1] or strong; y[2] |= z
         for f, (c, good, z, sure) in w["ran"].items(): y = x["ran"].setdefault(f, [0, 0, set(), False]); y[0] += c; y[1] += good; y[2] |= z; y[3] = y[3] or sure
         x["secret"].update(w["secret"])
+        for key, event in w["evidence"].items():
+            if len(x["evidence"]) < MOST: x["evidence"].setdefault(key, event)
     for k, b in box.items():
         x = B.get(k)
         if x is None: B[k] = b; continue
@@ -426,12 +462,24 @@ def advice():
             for t in (c[0], *c[0].split("; ")): out.setdefault(t.removesuffix(" (Splunk)"), (c[-2], c[-1]))  # some rows stand for several alerts
     return out
 def times(n): return "once" if n == 1 else f"{n:,} times"
+def proxies(total):
+    """Likely proxy addresses, judged independently for each web log source."""
+    by_scope = C.defaultdict(dict)
+    for (kind, scope, ip), w in total["who"].items():
+        if kind == "web":
+            by_scope[scope][ip] = w
+    result = {}
+    for scope, clients in by_scope.items():
+        count = sum(w["n"] for w in clients.values())
+        ip = max(clients, key=lambda key: clients[key]["n"])
+        candidate = ip.split("/")[0]
+        if count >= 100 and plain_ip(candidate) and inside(candidate) and clients[ip]["n"] > .5 * count and len(clients[ip]["agents"]) >= 15:
+            result[scope] = ip
+    return result
+
 def proxy(total):
-    """The address of the own proxy, if the log has it in place of the visitors"""
-    webs = {ip: w["n"] for (k, ip), w in total["who"].items() if k == "web"}
-    if sum(webs.values()) < 100: return None
-    ip = max(webs, key=webs.get)
-    return ip if plain_ip(ip.split("/")[0]) and inside(ip.split("/")[0]) and webs[ip] > .5 * sum(webs.values()) and len(total["who"]["web", ip]["agents"]) >= 15 else None
+    return next(iter(proxies(total).values()), None)
+
 def guessed(five, browsers):
     """(level, sentence) for logins at a website. Only the answers tell a guess from an office: many refusals, then few logins that worked"""
     out = []; no, page, yes = (sum(b[k] for _, b in five) for k in ("no", "page", "yes")); most = {k: max((b[k] for _, b in five), default=0) for k in ("no", "page", "yes", "calls", "tokens")}; box = dict(five)
@@ -446,34 +494,42 @@ def guessed(five, browsers):
         if wrong >= 15 and good <= max(2, min(20, wrong // 10)): came += b["yes"]
     if came: out.append((IN, f"After many wrong logins, {came} looked successful") if came <= 100 else (ATTACK, f"{came:,} of the logins got another answer than the rest. Look at these: did one of them work?"))
     return out
-def shells(w, total, many):
+def shells(w, files, same, many):
     """Files in folders for uploads that gave an answer: [(level, path)], and the ones that look like a part of the website"""
     out, own = [], []
-    rare = sum(1 for f, (g, _, c) in total["files"].items() if g and len(c) < 5)  # many different programs that nearly nobody calls: somebody puts them there
+    rare = sum(1 for f, (g, _, c) in files.items() if g and len(c) < 5)  # many different programs that nearly nobody calls: somebody puts them there
     for f, (n, strong, sizes, plain) in w["files"].items():
-        good, gone, callers = total["files"].get(f, (None, None, set())); full = any(s not in ("0", "-") for s in sizes); up = uploaded(plain); new = gone and good and gone < good
-        if many or sizes and all(s in total["same"] for s in sizes): out.append((ATTACK if many else LOOK, f, n)); continue  # this website answers 200 to every name, so it proves nothing
+        good, gone, callers = files.get(f, (None, None, set())); full = any(s not in ("0", "-") for s in sizes); up = uploaded(plain); new = gone and good and gone < good
+        if many or sizes and all(s in same for s in sizes): out.append((ATTACK if many else LOOK, f, n)); continue  # this website answers 200 to every name, so it proves nothing
         if strong and full or full and up and (up not in ("images", "img") or new or rare >= 5) and len(callers) < 50 and not re.search(r"/attachments/(?:download/)?\d+/", plain): out.append((IN, f, n))
         elif not full: out.append((ATTACK if strong else LOOK, f, n))
         elif len(callers) >= 5: own.append(f)
         else: out.append((LOOK, f, n))
     return out, own
 def judge(total):
-    levels = {r["title"]: r["level"] for r in json.load(open(RULES, encoding="utf-8"))}; total["same"] = {s for s, p in total["sizes"].items() if len(p) >= 15}; boxes = C.defaultdict(list); out = []; mine = C.Counter(); front = proxy(total)
-    for (ip, w), b in total["box"].items(): boxes[ip, w if isinstance(w, str) else "web"].append((w, b))
-    for (kind, ip), w in total["who"].items():
+    levels = {r["title"]: r["level"] for r in json.load(open(RULES, encoding="utf-8"))}
+    boxes, same_sizes, site_files = C.defaultdict(list), C.defaultdict(set), C.defaultdict(dict)
+    out = []
+    mine = C.Counter()
+    fronts = proxies(total)
+    for (scope, size), paths in total["sizes"].items():
+        if len(paths) >= 15: same_sizes[scope].add(size)
+    for (scope, path), details in total["files"].items(): site_files[scope][path] = details
+    for (scope, ip, w), b in total["box"].items(): boxes[scope, ip, w if isinstance(w, str) else "web"].append((w, b))
+    for (kind, scope, ip), w in total["who"].items():
+        front, same = fronts.get(scope), same_sizes[scope]
         did, got, ai, level, hits = [], [], [], None, w["hits"]; big = {t for t in hits if levels.get(t) in ("high", "medium") and t not in NAMES}
         def say(n, text, of=None): nonlocal level; did.append((n, text, of)); level = max(level if level is not None else -1, n)
         payloads = sum(hits[t][0] for t in PAYLOAD if t in hits); quotes = hits.get(QUOTE, (0,))[0]
         for t, (n, places, no) in sorted(hits.items(), key=lambda x: -x[1][0]):
-            real = [p for p in places if p[0] != "/" and not (p[2] is not None and p[2] in total["same"])]; lv = levels.get(t, "low"); more = len(big - {t}); names = f" ({', '.join(sorted({p[0] for p in places})[:4])})"
+            real = [p for p in places if p[0] != "/" and not (p[2] is not None and p[2] in same)]; lv = levels.get(t, "low"); more = len(big - {t}); names = f" ({', '.join(sorted({p[0] for p in places})[:4])})"
             if t in AI_SIGNS: ai.append(AI_SIGNS[t])
             if t == IDIOM: continue
             if t in GIVES: got += [p for p in real if p[1][:1] == "2"]
             if kind == "web" and t == UPLOAD:
-                found, own = shells(w, total, len(w["files"]) >= MOST); mine.update(own)
+                found, own = shells(w, site_files[scope], same, len(w["files"]) >= MOST); mine.update((scope, f) for f in own)
                 for l in sorted({l for l, *_ in found}, reverse=True): say(l, {IN: f"{t}: {times(sum(n for x, _, n in found if x == l))}", ATTACK: "Asked for many program files in folders for uploads. This website answers every name", LOOK: "A program file in a folder for pictures or uploads answered. Is it yours?"}[l] + ("" if l == ATTACK else f" ({', '.join(f for x, f, _ in found if x == l)[:120]})"), t)
-                got += [(f, "200", max((s for s in w["files"][f][2] if s and s.isdigit() and len(s) < 16), key=int, default=None)) for l, f, _ in found if l == IN]; continue
+                continue
             if kind == "cloud":
                 bad = "" if not no else ", all refused" if no == n else f", {no} of them refused"
                 say(LOOK if lv == "low" else ATTACK if n >= 3 or more else LOOK, f"{t}: {times(n)}{bad}{names}", t); continue
@@ -493,20 +549,20 @@ def judge(total):
         if kind == "command" and len(big) >= 3: say(ATTACK, "Several kinds of attack commands in one history")
         if w["others"]: say(LOOK, "Alerts of other Suricata rules: " + ", ".join(f"{t} ({times(n)})" for t, n in w["others"].most_common(3)))
         if kind == "web":
-            five = boxes.get((ip, "web"), []); hour = C.defaultdict(lambda: {"n": 0, "codes": set(), "ok": set(), "refused": set(), "writes": 0, "docs": 0, "families": set()})
+            five = boxes.get((scope, ip, "web"), []); hour = C.defaultdict(lambda: {"n": 0, "codes": set(), "ok": set(), "refused": set(), "writes": 0, "docs": 0, "families": set()})
             for k, b in five:
                 x = hour[k // 12]; x["n"] += b["n"]; x["writes"] += b["writes"]; x["docs"] += b["docs"]
                 for f in ("codes", "ok", "refused", "families"): x[f] |= b[f]
             browser = any(a.startswith(("Mozilla/5.0 (", "Mozilla/4.0 (")) and "Headless" not in a for a in w["agents"])
-            open_ = {f: z for f, z in w["secret"].items() if z not in total["same"] and z not in total["root"]}
-            if open_: say(ATTACK if len(open_) >= 3 else LOOK, f"Got files that nobody should get: {', '.join(list(open_)[:4])}"); got += [(f, "200", z) for f, z in open_.items()]
+            open_ = {f: z for f, z in w["secret"].items() if z not in same and z not in total["root"][scope]}
+            if open_: say(ATTACK if len(open_) >= 3 else LOOK, f"HTTP 200 for potentially sensitive paths: {', '.join(list(open_)[:4])}"); got += [(f, "200", z) for f, z in open_.items()]
             for f, (n, good, z, sure) in w["ran"].items():
                 if not sure:
                     if good: say(WEAK if re.search(r"(?i)elfinder|connector|file-?manager", f) else LOOK, f"Words that can be shell commands went to a page: {f}, {times(n)}")
                     continue
-                ways, sizes = {c for c, _ in z}, {s for _, s in z if s not in total["same"]}
-                if good and len(ways) >= 2 and len(sizes) >= 2 and ENDS.search(f): say(IN, f"A page ran shell commands: {f}, {len(ways)} different commands with different answers"); got.append((f, "200", None))
-                elif good: say(ATTACK, f"Sent shell commands to a page, and it answered: {f}, {times(good)}"); got.append((f, "200", None))
+                ways, sizes = {c for c, _ in z}, {s for _, s in z if s not in same}
+                if good and len(ways) >= 2 and len(sizes) >= 2 and ENDS.search(f): say(IN, f"A page ran shell commands: {f}, {len(ways)} different commands with different answers")
+                elif good: say(ATTACK, f"Sent shell commands to a page, and it answered: {f}, {times(good)}")
                 else: say(ATTACK if n >= 3 else LOOK, f"Sent shell commands to a page that did not answer: {f}, {times(n)}")
             miss = max((b["missing"] for _, b in five if b["bad"] >= .7 * b["n"]), key=len, default=set())
             if len(miss) >= 30: say(ATTACK if sum(bool(SCANNED.search(p) and not STATIC.search(p) or uploaded(p)) for p in miss) >= 10 or payloads >= 3 else LOOK, f"Guessed names of pages: {len(miss)}{' or more' if len(miss) >= 200 else ''} different ones in 5 minutes that do not exist")
@@ -514,13 +570,13 @@ def judge(total):
             row = {k: b["nums"] for k, b in five}; read = max((row[k] | row.get(k + 1, set()) for k in row), key=len, default=set())
             if len(read) >= 10 and ip != front: say(LOOK, f"A program read {len(read)}{' or more' if len(read) >= 200 else ''} different pages with a number in 10 minutes, so perhaps the records of others: {', '.join(shown_path(x) for x in sorted(read, key=lambda x: (len(x), x))[:4])}")
             came = sum(hits[t][0] for t in LOGGED_IN if t in hits)
-            if came and (payloads >= 3 or quotes >= 10) and ip != front: say(IN, f"The server accepted its login: {times(came)}")
+            if came and (payloads >= 3 or quotes >= 10) and ip != front: say(IN, f"HTTP responses looked like successful logins: {times(came)}")
             fam = max((sorted(x["families"]) for x in hour.values()), key=len, default=[])
             if ip != front and (len(fam) >= 3 or len(fam) == 2 and level is not None and level > WEAK): ai.append("several kinds of programs from one address: " + ", ".join(fam))
             for x in hour.values():
                 if x["n"] >= 5 and (len(x["codes"]) >= 3) + bool(x["ok"] & x["refused"]) + (x["writes"] >= 3) + (x["docs"] > 0) >= 3 and not (browser and len(x["families"]) < 2): say(LOOK if payloads or big else WEAK, "Behaves like a program that adapts: it reads the answers, changes its requests and tries again"); break
         elif kind == "ssh":
-            for _, b in boxes.get((ip, "ssh"), []):
+            for _, b in boxes.get((scope, ip, "ssh"), []):
                 wrong = sorted(b["wrong"]); total_ = sum(n for _, n in wrong); T = [t for t, _ in wrong]; sums = [0, *itertools.accumulate(n for _, n in wrong)]
                 between = lambda a, z: sums[bisect.bisect_right(T, z)] - sums[bisect.bisect_left(T, a)]
                 day = max((between(t, t + 86400) for t in T[::max(1, len(T) // 2000)]), default=0)
@@ -528,19 +584,38 @@ def judge(total):
                 late = sorted((t, u) for t, u, how in b["good"] if how in ("password", "keyboard-interactive") and (between(t - 3600, t) >= 15 and sum(t - 3600 <= g[0] <= t for g in b["good"]) <= max(2, between(t - 3600, t) // 5) or between(t - 86400, t) >= 50 and len(b["names"]) >= 5))
                 if late: say(IN, f"Then a login with a password worked: account {clean(late[0][1], 40)}, {shown(late[0][0])}")
         elif kind in ("host", "command"):
-            for _, b in boxes.get((ip, "commands"), []):
+            for _, b in boxes.get((scope, ip, "commands"), []):
                 if b["long"]: say(LOOK, f"Very long commands: {len(b['long'])}, the longest with {max(b['long']):,} signs. Somebody can hide something in such a line, so read it by hand")
                 if len(b["kinds"]) >= 3 and hits: say(ATTACK, "Looked for several kinds of secrets: " + ", ".join(sorted(b["kinds"])))
                 if any(len(set(b["style"][i:i + 10]) - {None}) >= 4 for i in range(max(1, len(b["style"]) - 9))): ai.append("commands in the style of an AI agent, one after the other"); say(LOOK, "An AI agent, honest or not, probably typed commands here")
         if level is None: continue
         best = {t: n for n, _, t in did if t}; name = ip if "/" not in ip or kind not in ("web", "ssh", "alarm") else next(iter(w["ips"])) if len(w["ips"]) == 1 else f"{ip} ({len(w['ips']):,}{' or more' if len(w['ips']) >= 1000 else ''} addresses)"
-        out.append({"level": level, "kind": kind, "who": name, "requests": w["n"], "first": w["first"], "last": w["last"], "did": [t for _, t, _ in sorted(did, key=lambda x: -x[0])], "got": [{"path": a, "status": b, "bytes": c} for a, b, c in {p[0]: p for p in reversed(got)}.values()], "ai": ai, "titles": sorted((t for t in best if t in advice()), key=lambda t: (-best[t], -{"high": 3, "medium": 2}.get(levels.get(t), 0)))})
-    # one web shell, many callers (also search engines that found it): one entry for the files, not one for each caller
-    only = [x for x in out if x["kind"] == "web" and x["level"] == IN and len(x["did"]) == 1 and x["did"][0].startswith(UPLOAD)]
-    if len(only) > 3:
-        F = C.defaultdict(set); [F[g["path"]].add(x["who"]) for x in only for g in x["got"]]; out = [x for x in out if x not in only]
-        out.append({"level": IN, "kind": "file", "who": f"{len(F)} program file{'s' * (len(F) > 1)} in a folder for uploads or pictures gave answers to {len(only)} addresses", "requests": sum(x["requests"] for x in only), "first": low(*(x["first"] for x in only)), "last": high(*(x["last"] for x in only)), "did": [f"{f}: {len(w)} address{'es' * (len(w) > 1)}, for example {sorted(w)[0]}" for f, w in sorted(F.items(), key=lambda y: -len(y[1]))], "got": [], "ai": [], "titles": [UPLOAD]})
-    for f in mine: out.append({"level": LOOK, "kind": "file", "who": f, "requests": 0, "first": None, "last": None, "did": [f"A program in a folder for pictures, and {len(total['files'][f][2])}{' or more' * (len(total['files'][f][2]) >= 60)} visitors called it like a part of the website. Do you know it? Then: --ignore-path"], "got": [], "ai": [], "titles": [UPLOAD]})
+        out.append({"level": level, "kind": kind, "who": name, "source": clean(scope[0], 300), "site": clean(scope[1], 160), "evidence": list(w["evidence"].values()), "requests": w["n"], "first": w["first"], "last": w["last"], "did": [t for _, t, _ in sorted(did, key=lambda x: -x[0])], "got": [{"path": a, "status": b, "bytes": c} for a, b, c in {p[0]: p for p in reversed(got)}.values()], "ai": ai, "titles": sorted((t for t in best if t in advice()), key=lambda t: (-best[t], -{"high": 3, "medium": 2}.get(levels.get(t), 0)))})
+    # Combine repeated reports of a possible web shell only within a single log scope.
+    repeated = C.defaultdict(list)
+    for finding in out:
+        if finding["kind"] == "web" and finding["level"] == IN and len(finding["did"]) == 1 and finding["did"][0].startswith(UPLOAD):
+            repeated[finding["source"], finding["site"]].append(finding)
+    for (source, site), callers in repeated.items():
+        if len(callers) < 4:
+            continue
+        paths = C.defaultdict(set)
+        for finding in callers:
+            for event in finding["evidence"]:
+                if event["path"] and str(event["status"]).startswith("2"):
+                    paths[event["path"]].add(finding["who"])
+        if not paths:
+            continue
+        out = [finding for finding in out if finding not in callers]
+        out.append({"level": IN, "kind": "file", "source": source, "site": site,
+                    "who": f"{len(paths)} program file{'s' if len(paths) != 1 else ''} in a folder for uploads or pictures gave answers to {len(callers)} addresses",
+                    "requests": sum(finding["requests"] for finding in callers),
+                    "first": low(*(finding["first"] for finding in callers)),
+                    "last": high(*(finding["last"] for finding in callers)),
+                    "did": [f"{path}: {len(ips)} address{'es' if len(ips) != 1 else ''}, for example {min(ips)}" for path, ips in sorted(paths.items())],
+                    "got": [], "evidence": [event for finding in callers[:MOST] for event in finding["evidence"][:1]],
+                    "ai": [], "titles": [UPLOAD]})
+    for scope, f in mine: out.append({"level": LOOK, "kind": "file", "who": f, "requests": 0, "first": None, "last": None, "did": [f"A program in a folder for pictures, and {len(site_files[scope][f][2])}{' or more' * (len(site_files[scope][f][2]) >= 60)} visitors called it like a part of the website. Do you know it? Then: --ignore-path"], "got": [], "ai": [], "titles": [UPLOAD]})
     return sorted(out, key=lambda x: (-x["level"], -(x["last"] or 0)))
 UTC = False
 def shown(t): return "time unknown" if not t else time.strftime("%Y-%m-%d %H:%M", time.gmtime(t) if UTC else time.localtime(t))
@@ -553,12 +628,17 @@ def report(found, total, all_, skipped, out=print):
         out("NOT EVERYTHING COULD BE READ. An attack in these lines would not be seen here:"); [out(f"   - {short(f)}: {c:,} line{'s' * (c > 1)}, the first is line {line:,} ({why})") for f, (c, line, why) in sorted(bad.items(), key=lambda x: -x[1][0])[:12]]; [out(f"   - {short(f)}: {why}") for f, why in skipped[:12]]
         if len(bad) > 12 or len(skipped) > 12: out("   - and more: --json shows all")
         out("")
-    if ip := proxy(total): out(f"NOTE: most requests come from {ip}. This is probably your own proxy, so all visitors look like one, and this answer cannot name an attacker. Let the web server write the real address (nginx: set_real_ip_from, Apache: mod_remoteip).\n")
+    for (source, site), ip in proxies(total).items():
+        out(f"NOTE: most requests in {short(source)}{f' ({clean(site)})' if site else ''} come from {ip}. This is probably your own proxy. Verify the client address in the web server log.\n")
     if not show: out("NOTHING FOUND that looks like an attack" + (" in the lines that it could read." if bad or skipped else ".") + (f" {rest} addresses or accounts have single weak signs: --all shows them." if rest else "") + "\nThis is no proof: a web log does not hold what somebody sent in a form.")
     for i, x in enumerate(show[:40], 1):
         k = WHAT.get(x["kind"]); out(f"{i}. {SAYS[x['level']]}: {x['who']}" + (f", {x['requests']:,} {k}{'s' if x['requests'] > 1 else ''}" if k else "") + (f", {shown(x['first'])} to {shown(x['last'])}" if x["first"] else ""))
         for d in x["did"][:8]: out(f"   - {d}")
-        if x["got"]: out("   What it got (answer 200). Look at these first: " + ", ".join(f"{g['path']}" + (f" ({g['bytes']} bytes)" if g["bytes"] not in (None, "-") else "") for g in x["got"][:5]))
+        if x.get("source"): out(f"   Source: {short(x['source'])}" + (f" ({x['site']})" if x.get("site") else ""))
+        for event in x.get("evidence", [])[:4]:
+            status = f" (HTTP {event['status']})" if event["status"] else ""
+            out(f"   Evidence: {short(event['file'])}:{event['line']} {event['reason']}{status}")
+        if x["got"]: out("   Web responses to verify: " + ", ".join(f"{g['path']}" + (f" ({g['bytes']} bytes)" if g["bytes"] not in (None, "-") else "") for g in x["got"][:5]))
         if x["ai"]: out("   Signs of an AI agent, no proof: " + "; ".join(x["ai"][:4]))
         tip = next((v for d in x["did"] for k_, v in OWN.items() if d.startswith(k_)), None)
         if tip and (not x["titles"] or x["did"][0].startswith(tuple(OWN))): out(f"   What to do: {tip}")

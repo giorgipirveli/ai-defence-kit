@@ -14,7 +14,7 @@ An answer looks like this:
 Read 940 requests. From 2026-12-09 05:21 to 2026-12-09 05:24 UTC.
 
 1. SOMEBODY PROBABLY GOT IN: 172.22.0.3, 938 requests, 2026-12-09 05:21 to 2026-12-09 05:24
-   - The server accepted its login: 3 times
+   - HTTP responses looked like successful logins: 3 times
    - Attack payload sent by a scripting client: 482 times
    - Attack text in a web address was not refused: 400 times
    - Application broke at a quote mark: probably a hole for database attacks: 91 times
@@ -48,12 +48,14 @@ python3 tools/check_logs.py /var/log/apache2 --ignore 192.0.2.10,198.51.100.0/24
 
 `--ignore` leaves out your own scanner, your monitoring and your office. `--ignore-path /images/resize.php` leaves out a program of your own in a folder for pictures. `--all` also shows single weak signs.
 
+Web and SSH counts are scoped to each log family and to the site or host when the format provides it. A file and its conventional rotations in the same folder share their scope. Keep exports for different environments in different folders. Findings in `--json` include source, site and sampled evidence references. Check the original records to establish authentication or data access.
+
 ## What the words mean
 
 | Word | Meaning | What you do |
 |---|---|---|
 | **SOMEBODY PROBABLY GOT IN** | A web shell answered, a login worked after many wrong ones or after an attack, or a stolen key took several steps of an attack | Today. Save evidence first: `protect/playbook.md`, section 4 |
-| **ATTACK** | Several clear signs | Look at the list "What it got". Close what it found |
+| **ATTACK** | Several clear signs | Verify the listed responses against the application logs. Close confirmed exposures |
 | **LOOK AT THIS** | One sign. Often a scanner that tries every server on the internet, or an office with many logins | Read the first check. Mostly no hurry |
 | **NOT EVERYTHING COULD BE READ** | The program names each file and the first line that it does not understand. An attack there would not be seen | Give it this log in another form, or start it with `sudo` |
 

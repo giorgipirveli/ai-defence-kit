@@ -4,10 +4,9 @@ status: test
 description: 'The web firewall refused an administrator key or an administrator login that came from outside the
   administrator network. A refused KEY can be a stolen one that works, or an administrator in the wrong place. It
   can also be an invented one: the firewall reads only the role in the key and does not check its signature. A refused
-  LOGIN can also be a program that guesses passwords. Needs the two example rules of docs/close-admin-access.md
-  with their marks (?#admin-key) and (?#admin-login) AND the error log of an own nginx with ModSecurity. With the
-  web firewall of this kit (protect/waf) this alert stays silent: its log does not name the rule, on purpose, because
-  that line also holds parts of passwords.
+  LOGIN can also be a program that guesses passwords. Needs the optional rules of docs/close-admin-access.md. The
+  bundled firewall emits a structured blocked-admin event for a local policy refusal. A standalone nginx with ModSecurity
+  can use the existing error-log markers (?#admin-key) and (?#admin-login).
 
   Evidence: attack on our lab: an AI agent used a stolen administrator key. The web firewall refused it and the
   agent was blocked. The marks stand where a visitor cannot write, so the text of a rule number in his request neither

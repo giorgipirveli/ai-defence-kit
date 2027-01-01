@@ -13,7 +13,7 @@
 3. **Load the rules:** `docs/install-wazuh5.md` or `docs/install-splunk.md` (still on Wazuh 4? `docs/install-wazuh4.md`). **Do you use AWS, Azure or Kubernetes?** Then also `docs/cloud.md`.
 4. **Watch for one or two weeks.** Exclude your scanners, API clients and shared addresses.
 5. **Read `protect/playbook.md` with your analysts:** it has one row for every alert. **Then let the alarms reach people:** `docs/send-alarms.md`. Without this step they stay inside Wazuh or Splunk, and at night nobody sees them.
-6. **Switch on blocking,** one step at a time, in the order of the table below. **Never let it cut off medical devices, industrial control or the servers they need.**
+6. **Switch on blocking,** one step at a time, in the order of the table below. Verify your canary evidence with `tools/check_rollout.py` before expanding rollout. See `docs/rollout.md`. **Never let it cut off medical devices, industrial control or the servers they need.**
 7. **Install the watchdog on every server with layer 1, 2, 6 or 6b.** As root: `install -m 755 protect/watchdog/ai-watchdog.py /usr/local/sbin/ai-watchdog && ai-watchdog --install`. **Before you take away a filter by hand, pause it:** `systemctl stop ai-watchdog.timer`. Otherwise the filter comes back within a minute. Reloading the firewall of the system (`systemctl reload nftables`) removes these blocks without a message, and fail2ban still says "banned". The watchdog looks every minute: in our tests the first filter was back after 56 to 58 seconds, all blocks after 68 to 83.
    - Run `ai-watchdog --dry-run`: every filter that you use must say `ok`, not `skip`.
    - It checks only blocks made with nftables. Ordinary `sshd` jails often use iptables: set `banaction = nftables` for them.

@@ -120,7 +120,7 @@ def signature(mods, v):
 def places(kind, key, values):
     """One field of Sigma: [(log, name of the field in Wazuh 4, pattern)]. More than one: any of them"""
     f, *mods = key.split("|")
-    if f == "Signature": return [signature(mods, v) for v in (values if isinstance(values, list) else [values])] + ([("web", "waf", "^blocked-file\\z")] if values == "waf-denied-upload" else [("web", "waf", "^blocked\\z")] if values == "waf-denied" else [])
+    if f == "Signature": return [signature(mods, v) for v in (values if isinstance(values, list) else [values])] + ([("web", "waf", "^blocked-file\\z")] if values == "waf-denied-upload" else [("web", "waf", "^blocked\\z")] if values == "waf-denied" else [("web", "waf", "^blocked-admin\\z")] if values == "waf-denied-admin" else [])
     if f == "QueryName": return [("eve", "dns.rrname", pattern(mods, values)), ("eve", "dns.queries", pattern(mods, values, "rrname"))]
     if kind == "web":
         if f not in WEB: raise SystemExit(f"STOPPED: the web field {f} has no name in Wazuh 4 yet")
