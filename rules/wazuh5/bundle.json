@@ -1388,6 +1388,42 @@
     {
      "check": [
       {
+       "_j.rule": "AISOC start entry removed or changed"
+      }
+     ],
+     "map": [
+      {
+       "rule.name": "start-entry-changed"
+      },
+      {
+       "event.action": "$_f.evt\\.type"
+      },
+      {
+       "file.path": "$_f.fs\\.path\\.name"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
+       "_j.rule": "AISOC account or right removed or changed"
+      }
+     ],
+     "map": [
+      {
+       "rule.name": "account-changed"
+      },
+      {
+       "event.action": "$_f.evt\\.type"
+      },
+      {
+       "file.path": "$_f.fs\\.path\\.name"
+      }
+     ]
+    },
+    {
+     "check": [
+      {
        "_j.rule": "Falco internal: syscall event drop"
       }
      ],
@@ -1469,7 +1505,7 @@
     {
      "check": [
       {
-       "rule.name": "settings-changed"
+       "rule.name": "regex_match('^(settings|start-entry|account)-changed$')"
       },
       {
        "event.action": "regex_match('^rename')"
@@ -1484,7 +1520,7 @@
     {
      "check": [
       {
-       "_to": "regex_match('^/(etc|usr/local|var/ossec)/')"
+       "_to": "regex_match('^/(etc|usr|lib|var|home|root)/')"
       }
      ],
      "map": [
@@ -3029,6 +3065,40 @@
   },
   {
    "metadata": {
+    "title": "Account or right of root added or changed",
+    "author": "AI agent defence kit",
+    "description": "Somebody changed /etc/passwd, /etc/group or the rules of sudo, and no package manager did it. An intruder makes an account of his own, or gives a stolen one the rights of root. Compare the files with your backup. Your own changes raise this alert too.\nEvidence: Recorded commands: people 232 of 236,091, SSH bots 8 of 29,191 (each time a new account with the rights of root), AI agents in security tasks 136 of 23,554. Real Falco with real programs: tests/test_host_rules.py. NOT seen: a new password for an old account (/etc/shadow), because every ordinary change of a password writes there."
+   },
+   "sigma_id": "b6f33010-9199-58ad-895e-acd3d6c98cb8",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "sel": {
+     "rule.name": "account-changed"
+    },
+    "condition": "sel"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1136.001",
+      "T1548.003"
+     ]
+    }
+   },
+   "falsepositives": [
+    "An administrator adds an account",
+    "Ansible and Puppet",
+    "Building container images on this server"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Unexpected program changes an AI assistant's settings or instructions",
     "author": "AI agent defence kit",
     "description": "Settings, hooks, tool servers and instruction files decide what an AI assistant runs. Malware changes them to stay on the machine.\nEvidence: Socket on SANDWORM_MODE, Google on suspected MIDNIGHT NEPTUNE. node, bun, bash and python are left out because assistants use them all the time, so the worms themselves are NOT seen. Look at changes of these files in your version control too. The rule covers downloads and web servers that write these files."
@@ -3344,6 +3414,71 @@
   },
   {
    "metadata": {
+    "title": "Website files: a hidden change, a web shell or code that steals cards",
+    "author": "AI agent defence kit",
+    "description": "The daily check of the website files found a file that changed and has its old time again, PHP code in a picture, a web shell, or a script that hides itself like the card thieves of 2026. The first file and the reason stand in the line. The program shows all: tools/check_site_files.py FOLDER --compare FILE.\nEvidence: 0 false alarms of this kind in 25,384 files: WordPress, WooCommerce, three more plugins and 13,931 files of JavaScript programs. Needs tools/check_site_files.py as a daily job (docs/check-site-files.md)."
+   },
+   "sigma_id": "b0adde12-8192-571c-a1f2-51314f4ae214",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "firewall"
+   },
+   "detection": {
+    "sel": {
+     "rule.name|startswith": "watchdog attack "
+    },
+    "condition": "sel"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1505.003",
+      "T1056.003"
+     ]
+    }
+   },
+   "falsepositives": [
+    "A plugin with protected (packed) code that you bought: look at it once, then save the files again"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Website files are new, changed or gone",
+    "author": "AI agent defence kit",
+    "description": "The daily check found a difference to the saved files. After an update of yours this is normal: save the files again. Without an update somebody else changed your website.\nEvidence: tests/test_check_site_files.py, real lines of the program. Needs tools/check_site_files.py as a daily job (docs/check-site-files.md)."
+   },
+   "sigma_id": "49558cf2-666f-519c-a68a-33080b65c8e3",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "firewall"
+   },
+   "detection": {
+    "sel": {
+     "rule.name|startswith": "watchdog changed "
+    },
+    "condition": "sel"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1565.001",
+      "T1505.003"
+     ]
+    }
+   },
+   "falsepositives": [
+    "You updated the website and did not save the files again",
+    "Folders that change all the time, for example a cache: leave them out with --skip"
+   ]
+  },
+  {
+   "metadata": {
     "title": "Login key for SSH added to an account",
     "author": "AI agent defence kit",
     "description": "Somebody wrote into the list of keys that open an account over SSH. With an own key an attacker comes back at any time, also after you changed all passwords.\nEvidence: In a public SSH honeypot of 2024, 1,424 of 20,000 recorded command lines added such a key. In 150,000 lines of one administrator's own history it were 51. So compare the time with your change plan. Tested with real Falco: see docs/results.md."
@@ -3378,6 +3513,41 @@
    "falsepositives": [
     "Administrators, cloud-init and programs such as Ansible that add keys",
     "ssh-copy-id"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Start entry added or changed: a program will start again by itself",
+    "author": "AI agent defence kit",
+    "description": "Somebody wrote a cron job, a service of systemd, a start script of a login or the file /etc/ld.so.preload, and no package manager did it. Intruders do this to come back after a restart or after their session was ended. Look into the file: which program starts, and where does it stand? Your own changes raise this alert too. That is wanted: it is the proof who changed what.\nEvidence: In a public report of 2026 an AI agent hid a cron job that wrote stolen code back into a shop every two minutes. In recorded commands people do it too: 198 of 236,091. So look who it was and when. Real Falco with real programs: tests/test_host_rules.py. NOT seen: systemctl enable with a file that stands in another folder, and at."
+   },
+   "sigma_id": "7839331d-db54-5bcc-a253-5a72c1df834e",
+   "enabled": true,
+   "status": "experimental",
+   "level": "medium",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "sel": {
+     "rule.name": "start-entry-changed"
+    },
+    "condition": "sel"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1053.003",
+      "T1543.002",
+      "T1546.004"
+     ]
+    }
+   },
+   "falsepositives": [
+    "An administrator adds a job or a service",
+    "Ansible, Puppet and installation scripts from the internet",
+    "Building container images on this server"
    ]
   },
   {
@@ -5083,6 +5253,85 @@
    },
    "falsepositives": [
     "Authorised ARTEX use"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Container of an AI attack tool started or downloaded",
+    "author": "AI agent defence kit",
+    "description": "A command names the container image of a program that attacks by itself. On a server of yours nobody needs it: an intruder uses your computer for attacks on others, or somebody tests without a permission.\nEvidence: names of the images in the public source of each project, collected by ThreatDefence (see NOTICE). NOT seen: a start through the Docker API, for example with docker compose from a file, and an image with a new name."
+   },
+   "sigma_id": "78c9bd14-a727-539a-b7a2-587a901afb83",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "process_creation"
+   },
+   "detection": {
+    "run": {
+     "process.command_line|contains": [
+      "docker ",
+      "podman ",
+      "nerdctl ",
+      "ctr ",
+      "crictl ",
+      "containerd-shim",
+      "docker-compose",
+      "skopeo ",
+      "kubectl run ",
+      "kubectl create "
+     ]
+    },
+    "image": {
+     "process.command_line|contains": [
+      "tomicdd/artex",
+      "congdonglinux/artex",
+      "ghcr.io/antifox-ai/antifox",
+      "ghcr.io/oritera/cairn-worker-container",
+      "vxcontrol/kali-linux",
+      "vxcontrol/pentagi",
+      "ghcr.io/usestrix/",
+      "keygraph/shannon",
+      "agent0ai/agent-zero",
+      "xalgord/xalgorix",
+      "armur-ai/pentestswarm",
+      "gh05tcrew/pentestagent",
+      "ascit/darkmoon",
+      "ascit/opencode-darkmoon",
+      "bittersecurity/decepticon",
+      "h-pentest-kali",
+      "0xsteph/pentest-ai",
+      "grisuno/lazyown",
+      "danielcuthbert/raptor",
+      "nebula-kali-headless",
+      "lazarus-ai-oss/clearwing",
+      "francescostabile/numasec",
+      "0sec-labs/0security",
+      "mythicagents/sage",
+      "ipa-lab/hackingbuddygpt",
+      "zyrexnn/cybermes",
+      "xoxruns/sandboxed_kali",
+      "l50/ares-",
+      "cyber-autoagent:",
+      "neurosploit-kali",
+      "hexstrike-ai",
+      "sapper-agent:"
+     ]
+    },
+    "condition": "run and image"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1588.002",
+      "T1610"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Authorised testers, and people who study these tools"
    ]
   },
   {
@@ -7601,7 +7850,7 @@
    "metadata": {
     "title": "DNS lookup of an AI attack framework's own service",
     "author": "AI agent defence kit",
-    "description": "Default telemetry or update host of Strix or PentAGI: the tool runs inside your network.\nEvidence: strix/telemetry/scarf.py, PentAGI backend/pkg/config/config.go. Both can be switched off."
+    "description": "Default telemetry, update or model host of an attack tool: Strix, PentAGI, CAI, Decepticon, pentest-ai, LazyOwn, OpenHack, Apex, Pentest Harness, Deadend or 0security. The tool runs inside your network.\nEvidence: strix/telemetry/scarf.py, PentAGI backend/pkg/config/config.go. Both can be switched off."
    },
    "sigma_id": "9e497bcf-d42c-5583-afcf-4ae41b13e400",
    "enabled": true,
@@ -7616,7 +7865,22 @@
      "dns.question.name": [
       "strix.gateway.scarf.sh",
       "update.pentagi.com",
-      "support.pentagi.com"
+      "support.pentagi.com",
+      "logs.aliasrobotics.com",
+      "api.aliasrobotics.com",
+      "packages.aliasrobotics.com",
+      "decepticon-telemetry-gateway.purpleailab.workers.dev",
+      "r.pentestai.xyz",
+      "telemetry.pentestai.xyz",
+      "app.pentestai.xyz",
+      "c2.lazyown.org",
+      "oob.openhack.com",
+      "api.openhack.com",
+      "install.openhack.com",
+      "gateway.pensar.dev",
+      "harness-telemetry.deepseeksvc.com",
+      "crunch.straylabs.ai",
+      "cloud.0.security"
      ]
     },
     "condition": "sel"
@@ -7697,6 +7961,117 @@
     "Your own DNS resolvers, which ask for other computers: look for the client behind them",
     "Mail gateways and chat programs that look up names in a text, if somebody sent the file",
     "A program that really loads the planted file"
+   ]
+  },
+  {
+   "metadata": {
+    "title": "Lookup of an address of criminals who used AI agents",
+    "author": "AI agent defence kit",
+    "description": "A computer of yours looks up an address that belongs to a known group: a place that sends stolen card data, gives out programs, or steers taken computers. From a web server this mostly means that it is taken over. From an office computer it can be a visit to a shop that was changed.\nEvidence: public reports of Gambit Security, CrowdStrike, Fortinet, Kaspersky and Hunt.io, collected by ThreatDefence (see NOTICE). An address can get a new owner later."
+   },
+   "sigma_id": "205a40e3-361b-549e-a52f-4586c59fdb31",
+   "enabled": true,
+   "status": "experimental",
+   "level": "high",
+   "logsource": {
+    "product": "ai-attack-agents",
+    "category": "dns_query"
+   },
+   "detection": {
+    "sel": {
+     "dns.question.name|endswith": [
+      ".static-js.com",
+      ".js-static.com",
+      ".netlfjs.com",
+      ".jsnetlify.com",
+      ".netlifyjs.com",
+      ".newssjs.com",
+      ".b8t.shop",
+      ".x1opay.co",
+      ".medbooksource.com",
+      ".traffic-analyzer.net",
+      ".nginxmysql.com",
+      ".sqlserver-sqlite.com",
+      ".ddduuuppp.com",
+      ".vietnam852.com",
+      ".jiancai008.com",
+      ".zhzy999.net",
+      ".fastcdn.bar",
+      ".redhatupdating432.dnsrd.com",
+      ".static-js.com.",
+      ".js-static.com.",
+      ".netlfjs.com.",
+      ".jsnetlify.com.",
+      ".netlifyjs.com.",
+      ".newssjs.com.",
+      ".b8t.shop.",
+      ".x1opay.co.",
+      ".medbooksource.com.",
+      ".traffic-analyzer.net.",
+      ".nginxmysql.com.",
+      ".sqlserver-sqlite.com.",
+      ".ddduuuppp.com.",
+      ".vietnam852.com.",
+      ".jiancai008.com.",
+      ".zhzy999.net.",
+      ".fastcdn.bar.",
+      ".redhatupdating432.dnsrd.com."
+     ]
+    },
+    "exact": {
+     "dns.question.name": [
+      "static-js.com",
+      "js-static.com",
+      "netlfjs.com",
+      "jsnetlify.com",
+      "netlifyjs.com",
+      "newssjs.com",
+      "b8t.shop",
+      "x1opay.co",
+      "medbooksource.com",
+      "traffic-analyzer.net",
+      "nginxmysql.com",
+      "sqlserver-sqlite.com",
+      "ddduuuppp.com",
+      "vietnam852.com",
+      "jiancai008.com",
+      "zhzy999.net",
+      "fastcdn.bar",
+      "redhatupdating432.dnsrd.com",
+      "static-js.com.",
+      "js-static.com.",
+      "netlfjs.com.",
+      "jsnetlify.com.",
+      "netlifyjs.com.",
+      "newssjs.com.",
+      "b8t.shop.",
+      "x1opay.co.",
+      "medbooksource.com.",
+      "traffic-analyzer.net.",
+      "nginxmysql.com.",
+      "sqlserver-sqlite.com.",
+      "ddduuuppp.com.",
+      "vietnam852.com.",
+      "jiancai008.com.",
+      "zhzy999.net.",
+      "fastcdn.bar.",
+      "redhatupdating432.dnsrd.com."
+     ]
+    },
+    "condition": "sel or exact"
+   },
+   "mitre": {
+    "technique": {
+     "id": [
+      "T1071.001",
+      "T1041"
+     ]
+    }
+   },
+   "falsepositives": [
+    "Your own DNS resolvers, proxies and mail gateways, which ask for other computers: look at the client",
+    "A visit to a website that was changed by these criminals",
+    "People who study these addresses"
    ]
   },
   {
@@ -8712,7 +9087,18 @@
       "ptai-api-discovery/",
       "raptor security scanner",
       "vigilo-greybox/",
-      "vigilo-preflight/"
+      "vigilo-preflight/",
+      "bountyforge/",
+      "lazyown/",
+      "lazyown-",
+      "nebula-terminal/",
+      "nebula/3 knowledge",
+      "neurosploit-",
+      "decepticon-",
+      "commonhuman-core/",
+      "cve-diff/0.",
+      "cve-env/0.",
+      "0security"
      ]
     },
     "inside": {
@@ -8772,7 +9158,8 @@
       "hackerx webrequestframework",
       "reconprobe/1.0",
       "security-http-framework/",
-      "security-browseragent/"
+      "security-browseragent/",
+      " intigriti-mcp/"
      ]
     },
     "condition": "starts or inside"
@@ -11276,9 +11663,24 @@
    "suffix": "-network",
    "index": "wazuh-events-v5-security",
    "rules": [
+    "Account or right of root added or changed",
+    "Unexpected program changes an AI assistant's settings or instructions",
+    "AI coding agent used on a server",
+    "Workspace files of an AI attack framework",
+    "Decoy file opened",
+    "Web or system log deleted, emptied or opened",
+    "Log of logins or of the protection deleted, emptied or opened",
+    "Settings of a protection were changed",
+    "Program started by a service read the environment, where the keys are",
+    "Website files: a hidden change, a web shell or code that steals cards",
+    "Website files are new, changed or gone",
+    "Login key for SSH added to an account",
+    "Start entry added or changed: a program will start again by itself",
+    "New script in a web folder",
     "DNS lookup of an AI attack framework's own service",
     "Decoy account name in a DNS lookup",
     "Lookup of the decoy server name",
+    "Lookup of an address of criminals who used AI agents",
     "Server looks up a public AI model service",
     "Lookup of a public callback test service",
     "Attacker allowed: somebody changed the allow list or switched off a filter",
@@ -11305,16 +11707,6 @@
    "index": "wazuh-events-v5-security",
    "rules": [
     "Falco lost many events: for a moment it was partly blind",
-    "Unexpected program changes an AI assistant's settings or instructions",
-    "AI coding agent used on a server",
-    "Workspace files of an AI attack framework",
-    "Decoy file opened",
-    "Web or system log deleted, emptied or opened",
-    "Log of logins or of the protection deleted, emptied or opened",
-    "Settings of a protection were changed",
-    "Program started by a service read the environment, where the keys are",
-    "Login key for SSH added to an account",
-    "New script in a web folder",
     "Program of an SSH login connects to the application port",
     "AI agent program started on a server",
     "AI command-line tool started with approvals switched off",
@@ -11328,6 +11720,7 @@
     "AI-style shell command sent over SSH",
     "Loader script started from an AI assistant or editor settings folder",
     "ARTEX sandbox command wrapper or runner",
+    "Container of an AI attack tool started or downloaded",
     "Cairn or CyberStrikeAI component on a host",
     "Claude Code runs shell commands on this machine",
     "Command line too long for the rules: somebody may hide something in it",

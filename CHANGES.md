@@ -12,6 +12,28 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 15
+
+**New: what attackers do after they got in** (from the reports about real campaigns of 2026)
+
+- **They want to stay:** "Start entry added or changed" (cron, services, login scripts) and "Account or right of root added or changed". Both medium, because administrators do this too: it is the proof who changed what.
+- **They steal cards:** `tools/check_site_files.py` finds changed shop files, also with their old time, web shells, and programs in pictures. As a daily job it raises alerts: `docs/check-site-files.md`.
+- **They use known addresses:** "Lookup of an address of criminals who used AI agents" (high).
+- **They attack others from your server:** "Container of an AI attack tool started or downloaded" (high).
+
+**New: Windows with Wazuh 4.** 19 rules for Sysmon and the Windows security log, tested with 334 events through the real manager.
+
+**Improved**
+
+- The rules know 55 attack tools by name. Every new name was checked in 13.4 million ordinary requests.
+- `tools/check_logs.py`: more spellings of a page with a number.
+- `docs/compare.md`: a new comparison, with an attack that nobody had seen before.
+
+**On your servers**
+
+- **Falco:** copy `protect/falco-ai-agents.yaml` again. **fail2ban and Suricata:** copy `protect/fail2ban` and `rules/suricata/ai-agents.rules` again: they hold the new names.
+- **Wazuh 4:** replace `ai-attack-agents.xml`. **Wazuh 5 and Splunk:** the normal update, see above.
+
 ## Version 14.1
 
 **Please install this version soon, most of all with Wazuh 4.**

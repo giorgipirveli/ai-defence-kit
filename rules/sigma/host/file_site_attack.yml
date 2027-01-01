@@ -1,0 +1,29 @@
+title: 'Website files: a hidden change, a web shell or code that steals cards'
+id: b0adde12-8192-571c-a1f2-51314f4ae214
+status: test
+description: 'The daily check of the website files found a file that changed and has its old time again, PHP code
+  in a picture, a web shell, or a script that hides itself like the card thieves of 2026. The first file and the
+  reason stand in the line. The program shows all: tools/check_site_files.py FOLDER --compare FILE.
+
+  Evidence: 0 false alarms of this kind in 25,384 files: WordPress, WooCommerce, three more plugins and 13,931 files
+  of JavaScript programs. Needs tools/check_site_files.py as a daily job (docs/check-site-files.md).'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.persistence
+- attack.t1505.003
+- attack.collection
+- attack.t1056.003
+logsource:
+  category: firewall
+  product: ai-watchdog
+  definition: 'The field Signature is not in the raw log: the decoders of this kit (Wazuh, rules/wazuh5) or its
+    macros (Splunk, rules/splunk) make it from the log of the watchdog (protect/watchdog). Without them this rule
+    finds nothing.'
+detection:
+  sel:
+    Signature|startswith: 'watchdog attack '
+  condition: sel
+falsepositives:
+- 'A plugin with protected (packed) code that you bought: look at it once, then save the files again'
+level: high

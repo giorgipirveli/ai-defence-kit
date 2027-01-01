@@ -13,13 +13,16 @@ Wazuh 4 has its own ways. Each was measured with version 4.14.12, and this progr
   - The rules that come with Wazuh stand first. Our rules hang below them where they would take the event away (Suricata, AWS, firewall lines). noalert="1" lets an event go on if none of our rules fits."""
 import glob, json, os, re, sys
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H + "/tools"); sys.dont_write_bytecode = True
-from sigma_eval import Rule, fast
-GROUPS = ("web", "host", "cloud", "network"); BASE, SIZE, MOST = 108000, 75, 8  # the first 80 numbers: the parents. Then 75 numbers for each alert, they stay the same in later versions: numbers.json
+from sigma_eval import Rule, fast; from build_wazuh5 import NO_PARENT
+GROUPS = ("web", "host", "cloud", "network"); BASE, SIZE, MOST = 108000, 75, 8  # the first 80 numbers: the parents. Then 75 numbers for each alert, they stay the same in later versions: numbers.json. There is room for 159 alerts, up to 119999
 LEVEL = {"high": 12, "medium": 8, "low": 4}; FIXED = {"status", "user", "url", "id", "action", "protocol", "data", "extra_data", "srcuser", "dstuser", "srcip", "dstip", "srcport", "dstport", "system_name", "hostname", "program_name", "location"}
 WEB = {"cs-uri-stem": "uri", "cs-uri-query": "args", "cs-user-agent": "ua", "sc-status": "status", "cs-method": "method", "cs-content-type": "content_type", "cs-accept-language": "accept_language", "cs-sec-ch-ua": "sec_ch_ua", "cs-sec-fetch-mode": "sec_fetch_mode", "cs-scheme": "scheme", "cs-username": "user", "cs-decoy": "decoy", "cs-deny": "deny"}
 HOST = {"CommandLine": ["proc.cmdline"], "Image": ["proc.exepath"], "ParentImage": ["proc.pexepath"], "ParentCommandLine": ["proc.pcmdline"], "TargetFilename": ["fd.name", "evt.arg.newpath", "fs.path.target"], "User": ["user.name"], "ContainerName": ["container.name"]}
-THERE = {"verb", "eventName", "eventSource", "userIdentity.type", "user.username", "category", "operationName", "output_fields.proc.cmdline", "output_fields.proc.exepath", "output_fields.user.name", "output_fields.container.name", "rule", "alert.signature"}  # these stand in every line of their log
-FALCO = {"ssh-shell-without-terminal": "AISOC shell without a terminal over SSH", "log-tampering": "AISOC protected log removed or changed", "log-cleared": "AISOC log removed or changed", "settings-changed": "AISOC protection settings removed or changed", "service-environment-read": "AISOC environment of a service read",
+# Windows: events of Sysmon (1: a program starts, 11: a new file) and of the security log (4688). Wazuh 4 writes every backslash two times and \\" for a quote. Measured with real events in the queue of 4.14.12: a rule with one backslash loads well and never finds anything. < > and & stay &lt; &gt; and &amp; there
+WINDOWS = {"CommandLine": ["commandLine"], "Image": ["image", "newProcessName"], "ParentImage": ["parentImage", "parentProcessName"], "ParentCommandLine": ["parentCommandLine"], "TargetFilename": ["targetFilename"], "User": ["user"]}
+SHARED = (*NO_PARENT, "proc_decoy_account")  # rules for programs that make sense on Windows too, the same ones as in Wazuh 5. Here they get a second set of rules: windows_ and the name
+THERE = {"verb", "eventName", "eventSource", "userIdentity.type", "user.username", "category", "operationName", "output_fields.proc.cmdline", "output_fields.proc.exepath", "output_fields.user.name", "output_fields.container.name", "rule", "alert.signature", "win.eventdata.commandLine"}  # these stand in every line of their log
+FALCO = {"ssh-shell-without-terminal": "AISOC shell without a terminal over SSH", "log-tampering": "AISOC protected log removed or changed", "log-cleared": "AISOC log removed or changed", "settings-changed": "AISOC protection settings removed or changed", "start-entry-changed": "AISOC start entry removed or changed", "account-changed": "AISOC account or right removed or changed", "service-environment-read": "AISOC environment of a service read",
          "container-shell-from-outside": "AISOC shell started from outside in a listed container", "app-port-from-login": "AISOC application port used from a login"}
 LATER = {"falco_events_lost": "it compares two numbers"}  # alerts that Wazuh 4 cannot calculate
 # parents: (number, what stands in the rule). "LOG" is the whole line
@@ -27,6 +30,7 @@ PARENTS = {"web": [(1, '<decoded_as>json</decoded_as><field name="uri_decoded" t
            "falco": [(5, '<decoded_as>json</decoded_as><field name="rule" type="pcre2">^AISOC </field>')], "guard": [(6, '<decoded_as>json</decoded_as><field name="program" type="pcre2">^aisoc-session-guard\\z</field>')],
            "aws": [(10, '<decoded_as>json</decoded_as><field name="eventSource" type="pcre2">[.]amazonaws[.]com\\z</field><field name="eventName" type="pcre2">.</field>')], "aws4": [(11, '<if_sid>80200</if_sid><field name="aws.eventName" type="pcre2">.</field>')],
            "k8s": [(12, '<decoded_as>json</decoded_as><field name="apiVersion" type="pcre2">^audit[.]k8s[.]io/</field>')], "azure": [(13, '<decoded_as>json</decoded_as><field name="operationName" type="pcre2">.</field><field name="category" type="pcre2">.</field>')],
+           "win": [(14, '<if_sid>61603</if_sid><field name="win.eventdata.commandLine" type="pcre2">.</field>'), (15, '<if_sid>60103</if_sid><field name="win.system.eventID" type="pcre2">^4688\\z</field><field name="win.eventdata.commandLine" type="pcre2">.</field>')], "winfile": [(16, '<if_sid>61613</if_sid><field name="win.eventdata.targetFilename" type="pcre2">.</field>')],
            "eve": [(20, '<if_sid>86600, 86603</if_sid><field name="event_type" type="pcre2">^(?:alert|dns)\\z</field>'), (21, '<decoded_as>json</decoded_as><field name="event_type" type="pcre2">^(?:alert|dns)\\z</field>')],
            "waf": [(30, '<if_sid>31300, 31301, 30100</if_sid><match type="pcre2">^(?:[0-9/]{10} [0-9:]{8} )?\\[\\w+\\] \\d+#\\d+: \\*\\d+ \\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>'), (31, '<match type="pcre2">^(?:[0-9/]{10} [0-9:]{8} )?\\[\\w+\\] \\d+#\\d+: \\*\\d+ \\[client [0-9A-Fa-f.:]+\\] ModSecurity: Access denied with code \\d+ </match>')],
            "kernel": [(32, '<if_sid>4100</if_sid><program_name type="pcre2">^kernel\\z</program_name><match type="pcre2">^(?:\\[ *[0-9.]+\\] )?(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>'), (33, '<program_name type="pcre2">^kernel\\z</program_name><match type="pcre2">^(?:\\[ *[0-9.]+\\] )?(?:egress-blocked|app-port-blocked)[a-z-]* +IN=</match>')],
@@ -124,6 +128,9 @@ def places(kind, key, values):
     if kind == "host":
         if f not in HOST: raise SystemExit(f"STOPPED: the host field {f} has no name in Wazuh 4 yet")
         return [("falco", "output_fields." + n, pattern(mods, values)) for n in HOST[f]]
+    if kind in ("win", "winfile"):
+        if f not in WINDOWS: raise SystemExit(f"STOPPED: the Windows field {f} has no name in Wazuh 4 yet")
+        p = pattern(mods, values); p = p if "re" in mods else p.replace("\\\\", "\\\\{1,2}").replace("\\x22", "\\\\?\\x22").replace("\\x26", "\\x26(?:amp;)?").replace("\\x3c", "(?:\\x3c|\\x26lt;)").replace("\\x3e", "(?:\\x3e|\\x26gt;)"); return [(kind, "win.eventdata." + n, p) for n in WINDOWS[f]]
     if m := re.fullmatch(r"(.*[.](?:containers|initContainers|ephemeralContainers))[.]securityContext[.]privileged", f): return [("", m[1], r'"privileged":\s*true')]
     if m := re.fullmatch(r"(.*[.]volumes)[.]hostPath[.]path", f): return [("", m[1], r'"hostPath":\s*\{[^{}]*"path":\s*"/')]
     return [("", f, pattern(mods, values))]
@@ -209,6 +216,8 @@ def build():
     file = H + "/rules/wazuh4/numbers.json"; numbers = json.load(open(file)) if os.path.exists(file) else {}; out, left, todo = [], {}, []
     for g in GROUPS:
         for p in sorted(glob.glob(f"{H}/rules/sigma/{g}/*.yml")): todo.append((g, os.path.basename(p)[:-4], Rule(p)))
+    for p in sorted(glob.glob(f"{H}/rules/sigma/windows/*.yml")): r = Rule(p); todo.append(("winfile" if r.d["logsource"]["category"] == "file_event" else "win", os.path.basename(p)[:-4], r))
+    todo += [("win", "windows_" + n, Rule(f"{H}/rules/sigma/host/{n}.yml")) for n in SHARED]
     for g, n, r in todo:
         if n not in numbers and n not in LATER: numbers[n] = max(numbers.values(), default=0) + 1
     for g, n, r in todo:
@@ -241,7 +250,9 @@ def order(rules):
     top = {}
     for r in rules: top[r[3]] = max(top.get(r[3], 0), r[1] or 0)
     return sorted(rules, key=lambda r: (-top[r[3]], r[0]))
-def techniques(): return {os.path.basename(p)[:-4]: [t[7:].upper() for t in Rule(p).d.get("tags", []) if re.fullmatch(r"attack\.t\d{4}(\.\d{3})?", t)] for p in glob.glob(H + "/rules/sigma/*/*.yml")}
+def techniques():
+    out = {os.path.basename(p)[:-4]: [t[7:].upper() for t in Rule(p).d.get("tags", []) if re.fullmatch(r"attack\.t\d{4}(\.\d{3})?", t)] for p in glob.glob(H + "/rules/sigma/*/*.yml")}
+    return {**out, **{"windows_" + n: out[n] for n in SHARED}}
 def write():
     rules, left, numbers = build(); os.makedirs(H + "/rules/wazuh4", exist_ok=True)
     info = techniques()

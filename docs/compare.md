@@ -2,7 +2,19 @@
 
 [ThreatDefence agentic-attack-detections](https://github.com/ThreatDefence/agentic-attack-detections) is a large free rule set against AI attack tools. People ask how this kit compares. So we ran both on the same recordings, made by other people. Their Sigma rules ran in their own test program, ours in ours. Only alerts of the level medium or higher count.
 
-**In short: they know more tools, clouds and products. This kit sees more of what an AI attacker does on a web server, and it closes doors and blocks on your own server. Use both if you can.**
+**In short: they know more tools, clouds and products. This kit sees more of what an AI attacker does on a web server and on Linux, and it closes doors and blocks on your own server. Use both if you can.**
+
+## An attack that nobody had seen before
+
+The fairest test. On 31 December an AI agent attacked our lab for four hours: a shop, and then the server through a stolen SSH login. Both rule sets are the versions that were published **before** the attack began. Alerts of the level medium or higher:
+
+| What the attacker did | This kit | ThreatDefence |
+|---|---|---|
+| 633 requests to the website | 40 reported | 0 |
+| 947 commands after the login | 73 reported, the first at once | 2, the first after 53 seconds |
+| Requests that the blocks of the kit refused | 199 | It has no blocks for your own server |
+
+After the attack we wrote four more rules. With them it is 104 commands. **To be fair:** it was our own lab, with the logs and sensors that this kit asks for. Their rules for network sensors were not part of the test.
 
 ## Web logs
 
@@ -37,15 +49,15 @@ How many recorded attacks raise at least one alert. The kit also has a rule that
 
 | What | They | This kit |
 |---|---|---|
-| Tools known by name | More than 80 | 32 |
+| Tools known by name | More than 80 | 55 of the 72 in their public list of indicators. Many of these names come from there, see `NOTICE` |
 | Cloud | More than 60 rules for AWS, Azure, Entra ID and Kubernetes, decoys in the cloud | 18 rules |
-| Products | Also Microsoft Sentinel and Defender, Elastic, Zeek, and blocking rules for the web firewalls of Cloudflare, AWS and Azure | Wazuh 5, Splunk, Suricata, Falco, ModSecurity, nginx, fail2ban, and Wazuh 4 with 12 alarms that count |
+| Products | Also Microsoft Sentinel and Defender, Elastic, Zeek, and blocking rules for the web firewalls of Cloudflare, AWS and Azure | Wazuh 5, Wazuh 4 (Linux and Windows, with 12 alarms that count), Splunk, Suricata, Falco, ModSecurity, nginx, fail2ban |
 | Network, inside of a request | Their signature for three kinds of attack found ARTEX attack 1 and Nuclei. This kit has taken it over, see `NOTICE` | The same signature |
 | Updates | Nearly every day | `tools/watch_sources.py` compares once a week and names what is new |
 
 ## What only this kit has
 
-Blocks on your own server by behaviour, checks that close doors before an attack, a guard for SSH, protection of the blocks, one row of instructions for each alert, and `tools/check_logs.py`: the answer to "was I attacked?" from logs that you already have.
+Blocks on your own server by behaviour, checks that close doors before an attack, a guard for SSH, protection of the blocks, one row of instructions for each alert, `tools/check_logs.py`: the answer to "was I attacked?" from logs that you already have, and `tools/check_site_files.py`: did somebody change your shop to steal cards?
 
 ## A fresh attack, run by us
 
@@ -62,5 +74,5 @@ Most of our 113 are two rules: the scanner **named itself** (111; nikto, sqlmap 
 
 - Both ARTEX recordings come from one training shop. We used them before to improve our rules, so the numbers of this kit are probably better than on a new attack.
 - Only the column "with counting" holds a rule that counts. Both projects have more such searches, and they were not compared.
-- State of ThreatDefence: commit 9091cd13. They change nearly every day.
+- State of ThreatDefence: commit 9091cd13 of 29 December. On the attack of 31 December their version of that day (41c75f4) gave the same result. They change nearly every day.
 - The fresh scan ran through plain nginx, so rules of this kit that need extra headers (a browser without a window, half-sent headers) could not fire. The ones that read the request itself did.

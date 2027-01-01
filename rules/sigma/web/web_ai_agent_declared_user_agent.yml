@@ -72,6 +72,17 @@ detection:
     - RAPTOR Security Scanner
     - Vigilo-Greybox/
     - Vigilo-Preflight/
+    - BountyForge/
+    - LazyOwn/
+    - lazyown-
+    - Nebula-Terminal/
+    - Nebula/3 knowledge
+    - neurosploit-
+    - decepticon-
+    - commonhuman-core/
+    - cve-diff/0.
+    - cve-env/0.
+    - 0security
   inside:
     cs-user-agent|contains:
     - (spa-api-recon
@@ -130,6 +141,7 @@ detection:
     - ReconProbe/1.0
     - Security-HTTP-Framework/
     - Security-BrowserAgent/
+    - ' Intigriti-MCP/'
   condition: starts or inside
 falsepositives:
 - An authorised penetration test

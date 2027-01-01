@@ -1,0 +1,101 @@
+title: Lookup of an address of criminals who used AI agents
+id: 205a40e3-361b-549e-a52f-4586c59fdb31
+status: test
+description: 'A computer of yours looks up an address that belongs to a known group: a place that sends stolen card
+  data, gives out programs, or steers taken computers. From a web server this mostly means that it is taken over.
+  From an office computer it can be a visit to a shop that was changed.
+
+  Evidence: public reports of Gambit Security, CrowdStrike, Fortinet, Kaspersky and Hunt.io, collected by ThreatDefence
+  (see NOTICE). An address can get a new owner later.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.command-and-control
+- attack.t1071.001
+- attack.exfiltration
+- attack.t1041
+logsource:
+  category: dns_query
+detection:
+  sel:
+    QueryName|endswith:
+    - .static-js.com
+    - .js-static.com
+    - .netlfjs.com
+    - .jsnetlify.com
+    - .netlifyjs.com
+    - .newssjs.com
+    - .b8t.shop
+    - .x1opay.co
+    - .medbooksource.com
+    - .traffic-analyzer.net
+    - .nginxmysql.com
+    - .sqlserver-sqlite.com
+    - .ddduuuppp.com
+    - .vietnam852.com
+    - .jiancai008.com
+    - .zhzy999.net
+    - .fastcdn.bar
+    - .redhatupdating432.dnsrd.com
+    - .static-js.com.
+    - .js-static.com.
+    - .netlfjs.com.
+    - .jsnetlify.com.
+    - .netlifyjs.com.
+    - .newssjs.com.
+    - .b8t.shop.
+    - .x1opay.co.
+    - .medbooksource.com.
+    - .traffic-analyzer.net.
+    - .nginxmysql.com.
+    - .sqlserver-sqlite.com.
+    - .ddduuuppp.com.
+    - .vietnam852.com.
+    - .jiancai008.com.
+    - .zhzy999.net.
+    - .fastcdn.bar.
+    - .redhatupdating432.dnsrd.com.
+  exact:
+    QueryName:
+    - static-js.com
+    - js-static.com
+    - netlfjs.com
+    - jsnetlify.com
+    - netlifyjs.com
+    - newssjs.com
+    - b8t.shop
+    - x1opay.co
+    - medbooksource.com
+    - traffic-analyzer.net
+    - nginxmysql.com
+    - sqlserver-sqlite.com
+    - ddduuuppp.com
+    - vietnam852.com
+    - jiancai008.com
+    - zhzy999.net
+    - fastcdn.bar
+    - redhatupdating432.dnsrd.com
+    - static-js.com.
+    - js-static.com.
+    - netlfjs.com.
+    - jsnetlify.com.
+    - netlifyjs.com.
+    - newssjs.com.
+    - b8t.shop.
+    - x1opay.co.
+    - medbooksource.com.
+    - traffic-analyzer.net.
+    - nginxmysql.com.
+    - sqlserver-sqlite.com.
+    - ddduuuppp.com.
+    - vietnam852.com.
+    - jiancai008.com.
+    - zhzy999.net.
+    - fastcdn.bar.
+    - redhatupdating432.dnsrd.com.
+  condition: sel or exact
+falsepositives:
+- 'Your own DNS resolvers, proxies and mail gateways, which ask for other computers: look at the client'
+- A visit to a website that was changed by these criminals
+- People who study these addresses
+level: high

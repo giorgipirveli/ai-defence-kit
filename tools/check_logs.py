@@ -190,7 +190,10 @@ TOKEN = re.compile(r"/(oauth2?/(v\d/)?token|connect/token|api/token|token)/?$", 
 API = re.compile(r"/(api|rest|graphql|v\d)/", re.I)
 DOCS = re.compile(r"api-docs|swagger|openapi|graphiql|/redoc", re.I)
 SCANNED = re.compile(r"(?i)\.(env|git|svn|sql|bak|old|orig|swp|zip|tar|t?gz|7z|rar|ini|log|config|yml|pem|key)\b|backup|phpmyadmin|adminer|wp-(admin|config|includes|content/plugins)|cgi-bin|/admin|/manager/|/actuator|/vendor/|phpinfo|/config|/console|/debug|/\.")
-NUMBERED = re.compile(r"/[0-9]{1,12}/?$")  # one record: /api/orders/17
+NUMBERED = re.compile(r"/[0-9]{1,12}$")  # one record: /api/orders/17
+def record(p):
+    """The page of one record without its other spellings: /17/, /17/. and /17;a=b are /17. Empty: no number at the end"""
+    p = re.sub(r";[^/]*", "", p).rstrip("/."); return p if NUMBERED.search(p) else ""
 HEALTH = re.compile(r"(?i)/(metrics|health\w*|actuator/(health|prometheus|info)|server-status|nginx_status|stub_status|fpm-status|status)/?$")
 FOLDER = re.compile(r"(?i)/(uploads?|userfiles|attachments|avatars|images|img)/")
 @functools.lru_cache(100000)
@@ -355,7 +358,7 @@ def part(job):
                     if len(b["missing"]) < 200: b["missing"].add(show)
                 if len(b["ok"]) < 500: b["ok" if st[:1] == "2" else "refused"].add(show)
                 if f := family(a): b["families"].add(f)
-                if f != "a browser" and st[:1] == "2" and e["cs-method"] == "GET" and len(b["nums"]) < 200 and NUMBERED.search(plain): b["nums"].add(plain)
+                if f != "a browser" and st[:1] == "2" and e["cs-method"] == "GET" and len(b["nums"]) < 200 and (page := record(plain)): b["nums"].add(page)
                 if e["cs-method"] in ("POST", "PUT", "PATCH", "DELETE"): b["writes"] += 1
                 if e["cs-method"] == "POST":
                     if LOGIN.search(plain):  # 200 at a form: the form came again, so the password was wrong. 200 at an API: it was right

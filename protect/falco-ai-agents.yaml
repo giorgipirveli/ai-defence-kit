@@ -266,6 +266,13 @@
   output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
   priority: NOTICE
   tags: [aisoc, process]
+- rule: AISOC container of an attack tool
+  desc: A command of docker, podman or a similar program. Wazuh decides whether it names the image of an attack tool
+  condition: >
+    aisoc_exec and proc.name in (docker, podman, nerdctl, ctr, crictl, skopeo, docker-compose, kubectl) and (proc.cmdline contains " run " or proc.cmdline contains " pull " or proc.cmdline contains " create " or proc.cmdline contains " copy ")
+  output: "exec user=%user.name exe=%proc.exepath parent=%proc.pexepath pcmd=%proc.pcmdline container=%container.name cmd=%proc.cmdline"
+  priority: NOTICE
+  tags: [aisoc, process]
 - rule: AISOC settings of a running program read
   desc: A command opens /proc/<number>/environ, where passwords and keys of a service often stand
   condition: >
@@ -413,6 +420,16 @@
     ((((proc.exepath startswith "/usr/bin/python" and (proc.args startswith "/usr/bin/certbot " or proc.args startswith "-s /usr/bin/certbot ")) or proc.exepath startswith "/snap/certbot/") and fs.path.name startswith "/etc/nginx/") or
      (proc.aexepath[1] in (/usr/bin/dpkg, /bin/dpkg) and (proc.args startswith "/var/lib/dpkg/info/" or proc.args startswith "-e /var/lib/dpkg/info/")) or
      (container.id != host and container.duration < 30000000000 and not container.mounts contains ":/etc" and (fs.path.name startswith "/etc/nginx/" or fs.path.target startswith "/etc/nginx/")))
+- macro: aisoc_new_container   # the start script of a container writes such files in its first 30 seconds. Not for a container that has a folder of the host: it could write into the files of the host. And only if Falco knows the container (image.repository exists): without the socket of Docker it does not know its folders
+  condition: (container.id != host and container.duration < 30000000000 and container.image.repository exists and not container.privileged = true and not (container.mounts contains ":/etc" or container.mounts contains ":/var" or container.mounts contains ":/usr" or container.mounts contains ":/lib" or container.mounts contains ":/home" or container.mounts contains ":/root" or container.mounts contains "/:/"))
+- macro: aisoc_other_way   # the same files under another name: /proc/1/root/etc/..., or a container that has the whole disk of the host at /host
+  condition: ((fs.path.name startswith "/proc/" and fs.path.name contains "/root/") or (container.id != host and container.mounts contains "/:/"))
+- macro: aisoc_host_etc   # a container that has /etc of the host under any name
+  condition: (container.id != host and container.mounts contains "/etc:/")
+- macro: aisoc_start_other_way
+  condition: ((aisoc_host_etc and (fs.path.name contains "/cron.d/" or fs.path.name contains "/cron.daily/" or fs.path.name contains "/cron.hourly/" or fs.path.name endswith "/crontab" or fs.path.name contains "/systemd/system/" or fs.path.name endswith "/ld.so.preload" or fs.path.name endswith "/rc.local" or fs.path.name contains "/profile.d/")) or aisoc_other_way and (fs.path.name contains "/etc/cron" or fs.path.name contains "/var/spool/cron/" or fs.path.name contains "/etc/systemd/system/" or fs.path.name contains "/etc/ld.so.preload" or fs.path.name contains "/etc/rc.local" or fs.path.name contains "/etc/profile" or fs.path.name endswith "/.bashrc" or fs.path.name endswith "/.profile"))
+- macro: aisoc_account_other_way
+  condition: ((aisoc_host_etc and (fs.path.name endswith "/passwd" or fs.path.name endswith "/group" or fs.path.name contains "/sudoers")) or aisoc_other_way and (fs.path.name endswith "/etc/passwd" or fs.path.name endswith "/etc/group" or fs.path.name contains "/etc/sudoers"))
 - rule: AISOC protection settings removed or changed
   desc: A file with settings of a block, a filter, a sensor or the SSH server was written, moved or deleted, and no package manager did it
   condition: >
@@ -420,7 +437,38 @@
     not ((proc.exepath startswith "/usr/bin/python" or proc.exepath startswith "/usr/libexec/platform-python") and (proc.args startswith "/usr/bin/dnf " or proc.args startswith "/usr/bin/yum " or proc.args startswith "/usr/bin/dnf-automatic ")) and
     ((evt.type in (symlink, symlinkat, link, linkat) and (evt.arg.linkpath pmatch (aisoc_guard_settings) or evt.arg.newpath pmatch (aisoc_guard_settings))) or
      (evt.type in (unlink, unlinkat, rename, renameat, renameat2) and (fs.path.name pmatch (aisoc_guard_settings) or evt.arg.name pmatch (aisoc_guard_settings) or fs.path.source pmatch (aisoc_guard_settings) or fs.path.target pmatch (aisoc_guard_settings))) or
-     (evt.type in (open, openat, openat2) and evt.is_open_write=true and (fs.path.name pmatch (aisoc_guard_settings) or (fs.path.name startswith "/proc/" and fs.path.name contains "/root/etc/")))) and
+     (evt.type in (open, openat, openat2) and evt.is_open_write=true and (fs.path.name pmatch (aisoc_guard_settings) or (fs.path.name startswith "/proc/" and fs.path.name contains "/root/etc/" and not aisoc_start_other_way and not aisoc_account_other_way)))) and
+    not (fs.path.name glob "*/.*.swp" or fs.path.name glob "*/.*.swx")
+  output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+# ---------- An intruder wants to stay: a program that starts again by itself, a new account, more rights ----------
+- list: aisoc_start_entries   # files, or folders with everything below them. Alert: medium
+  items: [/etc/crontab, /etc/anacrontab, /etc/cron.d, /etc/cron.hourly, /etc/cron.daily, /etc/cron.weekly, /etc/cron.monthly, /var/spool/cron, /etc/systemd/system, /etc/systemd/user, /usr/lib/systemd/system, /lib/systemd/system, /usr/local/lib/systemd/system, /etc/rc.local, /etc/rc.d, /etc/init.d, /etc/profile, /etc/profile.d, /etc/bash.bashrc, /etc/bashrc, /etc/zsh, /etc/ld.so.preload, /etc/update-motd.d]
+- list: aisoc_account_files   # not /etc/shadow: every ordinary change of a password writes there
+  items: [/etc/passwd, /etc/group, /etc/sudoers, /etc/sudoers.d]
+- rule: AISOC start entry removed or changed
+  desc: A cron job, a service of systemd, a start script of a login or /etc/ld.so.preload was written or moved to its place, and no package manager did it
+  condition: >
+    evt.res=SUCCESS and not proc.exepath in (aisoc_setting_writers) and not proc.exepath startswith "/var/ossec/" and not aisoc_package_script and not (proc.aexepath[1] in (/usr/bin/dpkg, /bin/dpkg) and (proc.args startswith "/var/lib/dpkg/info/" or proc.args startswith "-e /var/lib/dpkg/info/")) and
+    not ((proc.exepath startswith "/usr/bin/python" or proc.exepath startswith "/usr/libexec/platform-python") and (proc.args startswith "/usr/bin/dnf " or proc.args startswith "/usr/bin/yum " or proc.args startswith "/usr/bin/dnf-automatic ")) and
+    not (aisoc_new_container and not aisoc_other_way and not aisoc_host_etc) and
+    ((evt.type in (symlink, symlinkat, link, linkat) and (evt.arg.linkpath pmatch (aisoc_start_entries) or evt.arg.linkpath endswith "/.bashrc" or evt.arg.linkpath endswith "/.bash_profile" or evt.arg.linkpath endswith "/.bash_login" or evt.arg.linkpath endswith "/.profile" or evt.arg.linkpath endswith "/.zshrc" or evt.arg.linkpath endswith "/.zshenv" or evt.arg.linkpath contains "/.config/systemd/user/" or evt.arg.linkpath contains "/.config/autostart/" or evt.arg.newpath pmatch (aisoc_start_entries) or evt.arg.newpath endswith "/.bashrc" or evt.arg.newpath endswith "/.bash_profile" or evt.arg.newpath endswith "/.bash_login" or evt.arg.newpath endswith "/.profile" or evt.arg.newpath endswith "/.zshrc" or evt.arg.newpath endswith "/.zshenv" or evt.arg.newpath contains "/.config/systemd/user/" or evt.arg.newpath contains "/.config/autostart/")) or
+     (evt.type in (rename, renameat, renameat2) and (fs.path.target pmatch (aisoc_start_entries) or fs.path.target endswith "/.bashrc" or fs.path.target endswith "/.bash_profile" or fs.path.target endswith "/.bash_login" or fs.path.target endswith "/.profile" or fs.path.target endswith "/.zshrc" or fs.path.target endswith "/.zshenv" or fs.path.target contains "/.config/systemd/user/" or fs.path.target contains "/.config/autostart/")) or
+     (evt.type in (open, openat, openat2) and evt.is_open_write=true and (aisoc_start_other_way or fs.path.name pmatch (aisoc_start_entries) or fs.path.name endswith "/.bashrc" or fs.path.name endswith "/.bash_profile" or fs.path.name endswith "/.bash_login" or fs.path.name endswith "/.profile" or fs.path.name endswith "/.zshrc" or fs.path.name endswith "/.zshenv" or fs.path.name contains "/.config/systemd/user/" or fs.path.name contains "/.config/autostart/"))) and
+    not (fs.path.name glob "*/.*.swp" or fs.path.name glob "*/.*.swx")
+  output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
+  priority: WARNING
+  tags: [aisoc, file]
+- rule: AISOC account or right removed or changed
+  desc: The list of accounts or groups, or the rules of sudo, were changed, and no package manager did it
+  condition: >
+    evt.res=SUCCESS and not proc.exepath in (aisoc_setting_writers) and not proc.exepath startswith "/var/ossec/" and not aisoc_package_script and not (proc.aexepath[1] in (/usr/bin/dpkg, /bin/dpkg) and (proc.args startswith "/var/lib/dpkg/info/" or proc.args startswith "-e /var/lib/dpkg/info/")) and
+    not ((proc.exepath startswith "/usr/bin/python" or proc.exepath startswith "/usr/libexec/platform-python") and (proc.args startswith "/usr/bin/dnf " or proc.args startswith "/usr/bin/yum " or proc.args startswith "/usr/bin/dnf-automatic ")) and
+    not (aisoc_new_container and not aisoc_other_way and not aisoc_host_etc) and
+    ((evt.type in (symlink, symlinkat, link, linkat) and (evt.arg.linkpath pmatch (aisoc_account_files) or evt.arg.newpath pmatch (aisoc_account_files))) or
+     (evt.type in (rename, renameat, renameat2) and (fs.path.target pmatch (aisoc_account_files))) or
+     (evt.type in (open, openat, openat2) and evt.is_open_write=true and (aisoc_account_other_way or fs.path.name pmatch (aisoc_account_files)))) and
     not (fs.path.name glob "*/.*.swp" or fs.path.name glob "*/.*.swx")
   output: "log user=%user.name action=%evt.type exe=%proc.exepath file=%fs.path.name full=%evt.arg.name%evt.arg.filename from=%fs.path.source to=%fs.path.target cmd=%proc.cmdline parent=%proc.pexepath container=%container.name"
   priority: WARNING

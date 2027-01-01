@@ -23,8 +23,8 @@ for r in X:
     i = int(r.getAttribute("id")); up = [int(x) for e in r.getElementsByTagName("if_sid") for x in e.firstChild.data.split(",")]; late += [i for x in up if x >= b.BASE and x not in seen]; seen.add(i)
 check(not late, "every rule stands behind the rules that it hangs below", late); have = {n for _, n in ALERT.values()}; print(f"     {len(have)} alerts. Not possible in Wazuh 4: {', '.join(left) or 'none'}")
 INSIDE = r'''
-import json,socket,struct,subprocess,sys,time
-subprocess.run("for d in permanent exclusion; do [ -d /var/ossec/data_tmp/$d/var/ossec ] && cp -an /var/ossec/data_tmp/$d/var/ossec/. /var/ossec/; done; cp /t/rules.xml /var/ossec/etc/rules/ai-attack-agents.xml; mkdir -p /var/ossec/queue/sockets /var/ossec/queue/db; chown -R wazuh:wazuh /var/ossec/queue /var/ossec/etc /var/ossec/logs /var/ossec/stats /var/ossec/var/run",shell=True,capture_output=True)
+import json,os,socket,struct,subprocess,sys,time
+subprocess.run("for d in permanent exclusion; do [ -d /var/ossec/data_tmp/$d/var/ossec ] && cp -an /var/ossec/data_tmp/$d/var/ossec/. /var/ossec/; done; cp /t/rules.xml /var/ossec/etc/rules/ai-attack-agents.xml; mkdir -p /var/ossec/queue/sockets /var/ossec/queue/db /var/ossec/logs/alerts; chown -R wazuh:wazuh /var/ossec/queue /var/ossec/etc /var/ossec/logs /var/ossec/stats /var/ossec/var/run",shell=True,capture_output=True)
 t=subprocess.run("/var/ossec/bin/wazuh-analysisd -t",shell=True,capture_output=True,text=True); note=[l for l in (t.stdout+t.stderr).splitlines() if "malicious-ioc" not in l and " INFO: " not in l]
 if t.returncode: print(json.dumps({"error":note[-4:]})); sys.exit()
 print(json.dumps({"loaded":note})); subprocess.run("/var/ossec/bin/wazuh-db; /var/ossec/bin/wazuh-analysisd",shell=True,capture_output=True); P="/var/ossec/queue/sockets/logtest"
@@ -40,7 +40,35 @@ for l in open("/t/lines.jsonl"):
     t1=time.time()
     m=json.dumps({"version":1,"origin":{"name":"t","module":"t"},"command":"log_processing","parameters":p}).encode(); s.sendall(struct.pack("<I",len(m))+m); n=struct.unpack("<I",s.recv(4,socket.MSG_WAITALL))[0]; d=json.loads(s.recv(n,socket.MSG_WAITALL)).get("data",{}); s.close(); tok=d.get("token",tok); o=d.get("output",{}); r=o.get("rule",{})
     print(json.dumps({"ms":(time.time()-t1)*1000 if e.get("line","")[:1]=="{" and tok_was else 0,"id":int(r.get("id",0)),"level":r.get("level"),"alert":d.get("alert"),"decoder":o.get("decoder",{}).get("name"),"say":[x for x in d.get("messages",[]) if "INFO" not in x][:2]}))
+# Windows events: logtest does not know their decoder. So they go into the queue of the manager, as an agent sends them, and the answer stands in the file of alerts
+if os.path.exists("/t/windows.jsonl"):
+    s=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM); s.connect("/var/ossec/queue/sockets/queue"); W=[json.loads(l) for l in open("/t/windows.jsonl")]
+    for e in W: s.send(("f:[001] (pc1) any->EventChannel:"+e["line"]).encode()); time.sleep(.004)
+    seen={}; end=time.time()+20
+    while time.time()<end and W[-1]["n"] not in seen:
+        time.sleep(1); seen={}
+        for l in open("/var/ossec/logs/alerts/alerts.json"):
+            try: a=json.loads(l); seen[int(a["data"]["win"]["system"]["eventRecordID"])]=int(a["rule"]["id"])
+            except (ValueError,LookupError): pass
+    print(json.dumps({"windows":[seen.get(e["n"],0) for e in W]}))
 '''
+def windows():
+    """Events of Windows as an agent of Wazuh 4 sends them: (line, rules that fit). Each start of a program two times: from Sysmon, and from the security log (4688)"""
+    from xml.sax.saxutils import escape
+    src = open(H + "/tests/test_wazuh5.py", encoding="utf-8").read(); ns = {"__file__": H + "/tests/test_wazuh5.py", "__name__": "x"}; exec(compile(src[:src.index("class Engine:")], "events", "exec"), ns)
+    R = {os.path.basename(p)[:-4]: b.Rule(p) for p in b.glob.glob(H + "/rules/sigma/windows/*.yml")}; R |= {"windows_" + n: b.Rule(f"{H}/rules/sigma/host/{n}.yml") for n in b.SHARED}; out = []
+    E = [e for n, p in {**ns["O"], **ns["C"]}.items() if n in R or n in b.SHARED for e in p] + [e for n, _, e in ns["X"] + ns["XW"] + ns["NEWER"] if n in R or n in b.SHARED]
+    E += [{"CommandLine": c, "Image": r"C:\Windows\System32\cmd.exe"} for c in (r"C:\Windows\System32\notepad.exe C:\Users\bob\a.txt", "powershell -NoProfile Get-Date", r'"C:\Program Files\App\app.exe" --update')]
+    def event(n, eid, channel, provider, level, d): return json.dumps({"Message": "x", "Event": f"<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='{provider}' Guid='{{5770385f-c22a-43e0-bf4c-06f5698ffbd9}}'/><EventID>{eid}</EventID><Version>5</Version><Level>{level}</Level><Task>1</Task><Opcode>0</Opcode><Keywords>{'0x8020000000000000' if eid == 4688 else '0x8000000000000000'}</Keywords><TimeCreated SystemTime='2026-01-14T10:00:00.1234567Z'/><EventRecordID>{n}</EventRecordID><Correlation/><Execution ProcessID='1' ThreadID='2'/><Channel>{channel}</Channel><Computer>pc1</Computer><Security UserID='S-1-5-18'/></System><EventData>" + "".join(f"<Data Name='{k}'>{escape(str(v))}</Data>" for k, v in d.items() if v) + "</EventData></Event>"})
+    seen = set()
+    for e in E:
+        k = {x: v for x, v in e.items() if x in ("CommandLine", "Image", "ParentImage", "ParentCommandLine", "TargetFilename", "User")}
+        if not k or str(sorted(k.items())) in seen or len(str(k)) > 6000 or any(ord(c) < 32 and c not in "\n\t" for v in k.values() for c in str(v)): continue
+        seen.add(str(sorted(k.items()))); kind = "winfile" if "TargetFilename" in k else "win"; fits = lambda e: [n for n, r in R.items() if ("winfile" if r.d["logsource"]["category"] == "file_event" else "win") == kind and r.match(e)]
+        out.append((event(len(out) + 1, 11 if kind == "winfile" else 1, "Microsoft-Windows-Sysmon/Operational", "Microsoft-Windows-Sysmon", 4, k), fits(k)))
+        if kind == "win" and "CommandLine" in k:
+            z = {x: v for x, v in k.items() if x in ("CommandLine", "Image", "ParentImage")}; out.append((event(len(out) + 1, 4688, "Security", "Microsoft-Windows-Security-Auditing", 0, {{"Image": "NewProcessName", "ParentImage": "ParentProcessName"}.get(x, x): v for x, v in z.items()}), fits(z)))
+    return out
 def stories():
     """Several lines one after the other: (name, lines, number of the alarm that must come, or None). Each attack has an honest twin"""
     W = lambda uri, ip, method="GET", status=200, ua="curl/8.18.0", **k: json.dumps({"time": "2026-01-14T10:00:00+00:00", "src_ip": ip, "method": method, "uri": uri, "uri_decoded": uri, "args": "", "status": status, "ua": ua, "accept_language": "" if ua[:3] != "Moz" else "en", "sec_ch_ua": "", "sec_fetch_mode": "" if ua[:3] != "Moz" else "navigate", "content_type": "application/json", **k})
@@ -76,19 +104,24 @@ def lines():
     return list(out.items())
 if LIVE:
     if subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode: sys.exit(f"The image {IMAGE} is not here. It is a download of 1 GB: docker pull {IMAGE}")
-    D = tempfile.mkdtemp(prefix="aisoc-wazuh4-", dir=os.environ.get("AISOC_TMP")); os.chmod(D, 0o755); L = lines(); shutil.copy(file, D + "/rules.xml"); open(D + "/lines.jsonl", "w").write("".join(json.dumps({"line": l}) + "\n" for l, _ in L)); open(D + "/inside.py", "w").write(INSIDE); t0 = time.time(); T = stories(); first_story = len(L); open(D + "/lines.jsonl", "a").write("".join(json.dumps({"line": l, "new": i == 0 and k == 0}) + "\n" for i, (_, q, _) in enumerate(T) for k, l in enumerate(q)))
+    D = tempfile.mkdtemp(prefix="aisoc-wazuh4-", dir=os.environ.get("AISOC_TMP")); os.chmod(D, 0o755); L = lines(); shutil.copy(file, D + "/rules.xml"); open(D + "/lines.jsonl", "w").write("".join(json.dumps({"line": l}) + "\n" for l, _ in L)); open(D + "/inside.py", "w").write(INSIDE); WIN = windows(); open(D + "/windows.jsonl", "w").write("".join(json.dumps({"n": i + 1, "line": l}) + "\n" for i, (l, _) in enumerate(WIN))); t0 = time.time(); T = stories(); first_story = len(L); open(D + "/lines.jsonl", "a").write("".join(json.dumps({"line": l, "new": i == 0 and k == 0}) + "\n" for i, (_, q, _) in enumerate(T) for k, l in enumerate(q)))
     r = subprocess.run(["docker", "run", "--rm", "--name", "aisoc-wazuh4-test", "--network", "none", "--memory", "1500m", "-v", D + ":/t:ro", "--entrypoint", "/var/ossec/framework/python/bin/python3", IMAGE, "-B", "/t/inside.py"], capture_output=True, text=True, timeout=600); shutil.rmtree(D)
     got = [json.loads(l) for l in r.stdout.splitlines() if l[:1] == "{"]; first = got.pop(0) if got else {"error": [r.stderr[-800:]]}; check("loaded" in first, f"the engine of {IMAGE} loads the rules", first)
     if "loaded" in first:
-        check(not first["loaded"], "and has nothing to say about them", first["loaded"][:6]); told = got[first_story:]; got = got[:first_story]; under = {b.BASE + x[0]: x[7] or [x[4]] for x in b.COUNTS}; check(len(got) == len(L), f"{len(got)} of {len(L)} lines answered"); lv = {n: x for x, n in ALERT.values()}; miss, extra, weak, fired = [], [], [], set()
+        check(not first["loaded"], "and has nothing to say about them", first["loaded"][:6]); win = next((g["windows"] for g in got if "windows" in g), []); got = [g for g in got if "windows" not in g]; told = got[first_story:]; got = got[:first_story]; under = {b.BASE + x[0]: x[7] or [x[4]] for x in b.COUNTS}; check(len(got) == len(L), f"{len(got)} of {len(L)} lines answered"); lv = {n: x for x, n in ALERT.values()}; miss, extra, weak, fired = [], [], [], set()
         for (l, want), g in zip(L, got):
             if want is None: continue  # only the time counts
-            want = [n for n in want if n in lv]; mine = ALERT.get(g["id"], (None, None))[1] or next((n for n in under.get(g["id"], []) if n in want), None); fired.add(mine)  # a counting alarm stands in place of the alert that it counts
+            want = [n for n in want if n in lv and not n.startswith("win")]; mine = ALERT.get(g["id"], (None, None))[1] or next((n for n in under.get(g["id"], []) if n in want), None); fired.add(mine)  # a counting alarm stands in place of the alert that it counts
             if want and mine is None: miss.append((want, g["id"], g["decoder"], g["say"], l[:330]))
             elif not mine and g["id"] in under and not under[g["id"]][0].startswith("count_"): extra.append((g["id"], want, l[:330]))
             elif mine and mine not in want: extra.append((mine, want, l[:330]))
             elif mine and lv[mine] < max(lv[n] for n in want): weak.append((mine, want, l[:200]))
         for name, bads in (("every attack line gives an alert", miss), ("no alert that Sigma does not expect", extra), ("of several signs the strongest one", weak)): check(not bads, name, f"{len(bads)} wrong\n      " + "\n      ".join(map(str, bads[:SHOW])))
+        wrong = [("no answer",)] if len(win) != len(WIN) else []
+        for (l, want), i in zip(WIN, win):
+            want = [n for n in want if n in lv]; mine = ALERT.get(i, (None, None))[1]; fired.add(mine)
+            if bool(want) != bool(mine) or mine and (mine not in want or lv[mine] < max(lv[n] for n in want)): wrong.append((mine, i, want, re.sub(r".*<EventData>", "", l)[:300]))
+        check(not wrong, f"{len(WIN)} events of Windows through the queue of the manager: {sum(bool(w) for _, w in WIN)} with an alert, {sum(not w for _, w in WIN)} without", f"{len(wrong)} wrong\n      " + "\n      ".join(map(str, wrong[:SHOW])))
         wrong = []
         for name, q, want in T:
             ids_, told = [g["id"] - b.BASE for g in told[:len(q)]], told[len(q):]; rang = {i for i in ids_ if 50 <= i < b.JOIN}
@@ -96,6 +129,6 @@ if LIVE:
             if rang != (set(want) if isinstance(want, tuple) else {want} if want else set()): wrong.append((name, want, ids_))
         check(not wrong, f"{len(T)} of {len(T)} stories: {sum(bool(x[2]) for x in T)} attacks raise the counting alarm, {sum(not x[2] for x in T)} others raise none", "\n      " + "\n      ".join(map(str, wrong[:SHOW])))
         slow = [(round(g["ms"]), l[90:140]) for (l, _), g in zip(L, got) if g["ms"] > 500]; check(not slow, f"no line takes longer than half a second, also not the {sum(w is None for _, w in L)} hostile ones: the slowest {max(g['ms'] for g in got):.0f} ms", slow[:4])
-        need = {n for _, w in L if w for n in w if n in lv}; check(not have - need, "every alert has a line that must raise it", have - need); print(f"     {len(L)} lines in {time.time() - t0:.0f} s. {len(fired - {None})} of {len(have)} alerts were the strongest one at least once")
+        need = {n for _, w in L + WIN if w for n in w if n in lv}; check(not have - need, "every alert has a line that must raise it", have - need); print(f"     {len(L)} lines in {time.time() - t0:.0f} s. {len(fired - {None})} of {len(have)} alerts were the strongest one at least once")
 else: print("     The real engine did not run: --live")
 print("RESULT", "FAIL" if bad else "PASS"); sys.exit(bool(bad))

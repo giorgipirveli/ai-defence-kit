@@ -2,13 +2,14 @@
 
 Do you still run **Wazuh 4**? Then use the rules in `rules/wazuh4`. They come from the same source as the rules for Wazuh 5.
 
-**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,415 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
+**Tested in the real engine of Wazuh 4.14.12:** it loads the rules without a warning. 1,444 log lines, made from every test event of this kit, went through it. Every attack line gave the right alert, and no harmless line gave one. Repeat it: `python3 tests/test_wazuh4.py --live`.
 
 ## What you get
 
-- **119 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
+- **131 alerts:** web server, web firewall, fail2ban and the block keeper, Suricata, Falco, the session guard, AWS, Azure and Kubernetes.
 - **12 alarms that count over time,** see below. Tested with 43 short stories in the real engine: 17 attacks raised the right alarm, 26 others raised none.
-- **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for Windows and macOS, and the alarms that compare several client types or many addresses, need Wazuh 5 or Splunk.
+- **Windows:** 19 of these alerts read Sysmon and the Windows security log. Tested with 334 events that went through the queue of a real manager, as an agent sends them.
+- **Not here:** the alert for lost Falco events, because it compares two numbers. The rules for macOS, and the alarms that compare several client types or many addresses, need Wazuh 5 or Splunk.
 - **One event gives one alert.** This is the way of Wazuh 4. If an event has several signs, you see the strongest one.
 - Blocks, decoys, web firewall, Falco and Suricata files are the same for both versions.
 
@@ -70,6 +71,14 @@ With an error message: take the file away again, and nothing has happened. In Do
 <localfile><only-future-events>no</only-future-events><log_format>json</log_format><location>/var/log/suricata/eve.json</location></localfile>
 <localfile><only-future-events>no</only-future-events><log_format>syslog</log_format><location>/var/log/fail2ban.log</location></localfile>
 ```
+
+**On Windows** the agent needs Sysmon with `protect/sysmon-ai-agents.xml`, and this line in its `ossec.conf`:
+
+```xml
+<localfile><only-future-events>no</only-future-events><location>Microsoft-Windows-Sysmon/Operational</location><log_format>eventchannel</log_format></localfile>
+```
+
+Without Sysmon the rules read event 4688 of the security log, if Windows writes the command line into it (group policy "Include command line in process creation events").
 
 `docs/install.md` says how each log is made. AWS works with the module `aws-s3` of Wazuh and with plain CloudTrail files.
 

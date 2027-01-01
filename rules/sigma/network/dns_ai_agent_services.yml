@@ -1,7 +1,8 @@
 title: DNS lookup of an AI attack framework's own service
 id: 9e497bcf-d42c-5583-afcf-4ae41b13e400
 status: test
-description: 'Default telemetry or update host of Strix or PentAGI: the tool runs inside your network.
+description: 'Default telemetry, update or model host of an attack tool: Strix, PentAGI, CAI, Decepticon, pentest-ai,
+  LazyOwn, OpenHack, Apex, Pentest Harness, Deadend or 0security. The tool runs inside your network.
 
   Evidence: strix/telemetry/scarf.py, PentAGI backend/pkg/config/config.go. Both can be switched off.'
 references:
@@ -20,6 +21,21 @@ detection:
     - strix.gateway.scarf.sh
     - update.pentagi.com
     - support.pentagi.com
+    - logs.aliasrobotics.com
+    - api.aliasrobotics.com
+    - packages.aliasrobotics.com
+    - decepticon-telemetry-gateway.purpleailab.workers.dev
+    - r.pentestai.xyz
+    - telemetry.pentestai.xyz
+    - app.pentestai.xyz
+    - c2.lazyown.org
+    - oob.openhack.com
+    - api.openhack.com
+    - install.openhack.com
+    - gateway.pensar.dev
+    - harness-telemetry.deepseeksvc.com
+    - crunch.straylabs.ai
+    - cloud.0.security
   condition: sel
 falsepositives:
 - Authorised testers

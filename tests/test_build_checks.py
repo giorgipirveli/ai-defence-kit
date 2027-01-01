@@ -31,6 +31,7 @@ case("monitor: script about another field", "no stop", lambda: bw.capitals(GOOD,
 case("monitor: a text in place of a condition", "needs conditions, not a text", lambda: bw.capitals(GOOD, monitor("rule.name")))
 case("small() repairs what others wrote", "no stop", lambda: bw.capitals(GOOD, bw.small(monitor({"prefix": {"user_agent.original": "Mozilla/5.0 ("}}))))
 case("more rules than one detector takes", "Wazuh 5.0.0 takes at most 5", lambda: limit("MOST_RULES", 5))
+case("more detectors than an update can handle", "So this kit may have at most 4", lambda: limit("MOST_DETECTORS", 4))
 def only(field, words): b = copy.deepcopy(GOOD); b["rules"][0]["detection"] = {"sel": {field: words}, "condition": "sel"}; return b
 case("pattern: a square bracket inside of [...]", "has a '[' inside of", lambda: bw.lint("fal[a-z]*[*[?]", "x"))
 case("pattern: the same at the beginning", "has a '[' inside of", lambda: bw.lint("fal[[]", "x"))
@@ -70,7 +71,7 @@ FALCO = {"AISOC decoy account name used": "proc_decoy_account", "AISOC attack fr
  "AISOC AI agent or model server": "proc_ai_agent_on_server proc_ai_model_server", "AISOC AI-style shell command": "proc_ai_shell_idiom proc_ai_shell_label proc_ai_shell_comment", "AISOC search for security monitoring": "proc_monitoring_search", "AISOC protection switched off": "proc_protection_stopped proc_logging_reduced proc_firewall_opened", "AISOC script through standard input over SSH": "proc_ssh_stdin_script",
  "AISOC attack framework workspace file": "file_ai_agent_workspace", "AISOC AI assistant files": "file_ai_agent_config_changed file_ai_agent_on_server", "AISOC decoy file opened": "file_decoy_read",
  "AISOC service started a shell or network tool": "proc_database_shell proc_service_shell", "AISOC script written in a web folder": "file_web_script",
- "AISOC search for keys and passwords": "proc_secret_search", "AISOC false log entry": "proc_log_forged", "AISOC settings of a running program read": "proc_environment_read", "AISOC connection opened by the shell itself": "proc_shell_connection", "AISOC search for ways to become root": "proc_root_search", "AISOC program started from memory or under the name of a kernel process": "proc_hidden_program", "AISOC login key for SSH written": "file_ssh_key_added"}
+ "AISOC search for keys and passwords": "proc_secret_search", "AISOC false log entry": "proc_log_forged", "AISOC container of an attack tool": "proc_attack_image", "AISOC start entry removed or changed": "file_start_entry", "AISOC account or right removed or changed": "file_account_changed", "AISOC settings of a running program read": "proc_environment_read", "AISOC connection opened by the shell itself": "proc_shell_connection", "AISOC search for ways to become root": "proc_root_search", "AISOC program started from memory or under the name of a kernel process": "proc_hidden_program", "AISOC login key for SSH written": "file_ssh_key_added"}
 import ast, glob, re; from sigma_eval import Rule
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; src = open(H + "tests/test_wazuh5.py").read(); ns = {}; exec(src[src.index("CH = "):src.index("def raw(e)")], ns)
 files = {p[len(H):]: open(p, errors="replace").read() for p in sorted(glob.glob(H + "protect/**/*", recursive=True)) if p.endswith((".nft", ".conf", ".yaml", ".rules", ".py")) and "/test_" not in p}

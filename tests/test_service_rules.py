@@ -32,13 +32,16 @@ def parse(text):
                 if words[i] != ",": v += [str(y) for y in LIST[words[i]]] if words[i] in LIST else [value(words[i])]
                 i += 1
             i += 1; return (op, w, v)
+        if op == "exists": return (op, w, None)
         assert op in OPS, (w, op); v = value(words[i]); i += 1; return (op, w, v)
     x = level(["or", "and"]); assert i == len(words), words[i:i + 5]; return x
 def true(x, e):
     if x[0] == "or": return any(true(y, e) for y in x[1])
     if x[0] == "and": return all(true(y, e) for y in x[1])
     if x[0] == "not": return not true(x[1], e)
-    op, field, want = x; have = e.get(field); have = have if isinstance(have, list) else [have]  # a field without a number looks at all ancestors
+    op, field, want = x; have = e.get(field)
+    if op == "exists": return have is not None
+    have = have if isinstance(have, list) else [have]  # a field without a number looks at all ancestors
     f = (lambda a: a in want) if op == "in" else (lambda a: any(a == w or a.startswith(w.rstrip("/") + "/") for w in want)) if op == "pmatch" else (lambda a: OPS[op](a, want)); return any(a is not None and f(str(a)) for a in have)
 RULES = [(x["rule"], parse(x["condition"])) for x in F if "rule" in x]; first = lambda e: next((r for r, c in RULES if true(c, e)), None)
 name = lambda c: os.path.basename(c.split(" ")[0])[:15]

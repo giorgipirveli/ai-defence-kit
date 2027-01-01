@@ -1,0 +1,69 @@
+title: Container of an AI attack tool started or downloaded
+id: 78c9bd14-a727-539a-b7a2-587a901afb83
+status: test
+description: 'A command names the container image of a program that attacks by itself. On a server of yours nobody
+  needs it: an intruder uses your computer for attacks on others, or somebody tests without a permission.
+
+  Evidence: names of the images in the public source of each project, collected by ThreatDefence (see NOTICE). NOT
+  seen: a start through the Docker API, for example with docker compose from a file, and an image with a new name.'
+author: AI agent defence kit
+date: '2026-12-24'
+tags:
+- attack.resource-development
+- attack.t1588.002
+- attack.execution
+- attack.t1610
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  run:
+    CommandLine|contains:
+    - 'docker '
+    - 'podman '
+    - 'nerdctl '
+    - 'ctr '
+    - 'crictl '
+    - containerd-shim
+    - docker-compose
+    - 'skopeo '
+    - 'kubectl run '
+    - 'kubectl create '
+  image:
+    CommandLine|contains:
+    - tomicdd/artex
+    - congdonglinux/artex
+    - ghcr.io/antifox-ai/antifox
+    - ghcr.io/oritera/cairn-worker-container
+    - vxcontrol/kali-linux
+    - vxcontrol/pentagi
+    - ghcr.io/usestrix/
+    - keygraph/shannon
+    - agent0ai/agent-zero
+    - xalgord/xalgorix
+    - armur-ai/pentestswarm
+    - gh05tcrew/pentestagent
+    - ascit/darkmoon
+    - ascit/opencode-darkmoon
+    - bittersecurity/decepticon
+    - h-pentest-kali
+    - 0xsteph/pentest-ai
+    - grisuno/lazyown
+    - danielcuthbert/raptor
+    - nebula-kali-headless
+    - lazarus-ai-oss/clearwing
+    - francescostabile/numasec
+    - 0sec-labs/0security
+    - mythicagents/sage
+    - ipa-lab/hackingbuddygpt
+    - zyrexnn/cybermes
+    - xoxruns/sandboxed_kali
+    - l50/ares-
+    - 'cyber-autoagent:'
+    - neurosploit-kali
+    - hexstrike-ai
+    - 'sapper-agent:'
+  condition: run and image
+falsepositives:
+- Authorised testers, and people who study these tools
+level: high
