@@ -80,6 +80,41 @@ for how, make in (("written", lambda f: opened(f, "write")), ("moved to its name
 G = DET("file_web_script"); lost = [x for x in G["ext"]["TargetFilename|endswith"] if first(event([PHPS], **opened("/var/www/a" + x, "write"))) != SCRIPT] + [u for u in G["webuser"]["User"] + G["dbuser"]["User"] if first(event([("/usr/bin/cp", "cp a b")], u, **moved("/var/www/a.php"))) != SCRIPT] + [i for i in G["db"]["Image|endswith"] + G["web"]["Image|endswith"] if first(event([("/usr/bin" + i, i[1:])], "root", **moved("/var/www/a.php"))) != SCRIPT]
 check(not lost, "every ending, account and program of the Sigma rule stands in the Falco file too", lost)
 for what, e in (("a release over SSH with the account of the web server", event([("/usr/bin/rsync", "rsync --server . /var/www/html"), SSHD], **opened("/var/www/html/a.php", "write"))), ("root", event([("/usr/bin/tar", "tar xf a.tgz"), SYSTEMD], "root", **opened("/var/www/html/a.php", "write"))), ("a picture", event([PHPS], **moved("/var/www/html/uploads/a.jpg"))), ("PHP reads a script", event([PHPS], **opened("/var/www/html/index.php")))): check(first(e) is None, "Falco stays silent: " + what, first(e))
+# ---------- the same file under another name ----------
+# Every file of the three lists, through /proc/1/root, in a container with the whole disk of the host, and in one with /etc of the host: written, moved to its place, deleted, moved away, linked. One of the three alerts must come
+SHELL = ("/usr/bin/bash", "bash -c x"); WAYS = ("AISOC protection settings removed or changed", "AISOC start entry removed or changed", "AISOC account or right removed or changed"); GUARD = LIST["aisoc_guard_settings"]; OTHERS = LIST["aisoc_start_entries"] + LIST["aisoc_account_files"]
+ROOT = {"container.id": "host"}; DISK = {"container.id": "c1", "container.name": "x", "container.duration": 9e12, "container.mounts": "/:/host::true:rprivate", "container.image.repository": "alpine"}; ETC = {**DISK, "container.mounts": "/etc:/x::true:rprivate"}; missed, calm = [], []; seen = 0; FILES = {"/etc/" + x for x in ("crontab", "anacrontab", "profile", "bashrc", "bash.bashrc", "rc.local", "ld.so.preload", "passwd", "group", "sudoers")}
+for f in GUARD + OTHERS:
+    for box, other in ((ROOT, "/proc/1/root" + f), (DISK, "/host" + f), (ETC, "/x" + f[4:] if f.startswith("/etc/") else None)):
+        if other is None: continue
+        for tail in ("",) if f in FILES or f in GUARD and ("." in f.rsplit("/", 1)[1] and not f.endswith(".d") or "/sbin/" in f or f == "/etc/cron.d/ai-alive") else ("/a.conf",):
+            n_ = other + tail; do = {"written": {"evt.type": "openat", "evt.is_open_write": "true", "fs.path.name": n_}, "moved to its place": {"evt.type": "rename", "fs.path.source": "/tmp/a", "fs.path.target": n_}, "linked": {"evt.type": "symlinkat", "evt.arg.linkpath": n_}}
+            if f in GUARD: do |= {"deleted": {"evt.type": "unlinkat", "fs.path.name": n_}, "moved away": {"evt.type": "rename", "fs.path.source": n_, "fs.path.target": "/tmp/a"}, "moved to the name of a log": {"evt.type": "rename", "fs.path.source": n_, "fs.path.target": n_ + ".gz"}, "a log becomes this file": {"evt.type": "rename", "fs.path.source": "/tmp/a.json", "fs.path.target": n_}}
+            if f in GUARD and tail and f.count("/") == 2: do |= {"the whole folder moved": {"evt.type": "rename", "fs.path.source": other, "fs.path.target": other + ".gz"}, "the whole folder linked": {"evt.type": "symlinkat", "evt.arg.linkpath": other}}
+            for how, k in do.items():
+                seen += 1
+                if first(event([SHELL], "root", **box, **k)) not in WAYS: missed.append((how, n_, box.get("container.mounts", "")[:8]))
+# the folders above: moved away, replaced, linked. In the ordinary way too
+UP = {f.rsplit("/", i)[0] for f in GUARD + OTHERS for i in range(1, f.count("/"))} - {""}
+for f in sorted(UP):
+    for box, other in ((ROOT, f), (ROOT, "/proc/1/root" + f), (DISK, "/host" + f), (ETC, "/x" + f[4:] if f.startswith("/etc/") else None)):
+        if other is None or other == "/x": continue
+        for how, k in {"folder above, moved away": {"evt.type": "rename", "fs.path.source": other, "fs.path.target": "/tmp/a"}, "folder above, replaced": {"evt.type": "rename", "fs.path.source": "/tmp/a", "fs.path.target": other}, "folder above, linked": {"evt.type": "symlinkat", "evt.arg.linkpath": other}}.items():
+            seen += 1
+            if first(event([SHELL], "root", **box, **k)) not in WAYS: missed.append((how, other, box.get("container.mounts", "")[:8]))
+for n_ in ("/x/systemd/system/a.log.service", "/x/profile.d/a.log.sh", "/x/cron.d/a.log", "/x/nginx/conf.d/a.log.conf", "/x/fail2ban/jail.d/a.json", "/x/sudoers.d/a.log"):  # a name that looks like a log
+    for how, k in {"written": {"evt.type": "openat", "evt.is_open_write": "true", "fs.path.name": n_}, "moved to its place": {"evt.type": "rename", "fs.path.source": "/tmp/a.log", "fs.path.target": n_}}.items():
+        seen += 1
+        if first(event([SHELL], "root", **ETC, **k)) not in WAYS: missed.append((how, n_, "log name"))
+for n_ in ("/etc/shadow", "/etc/pam.d/sshd", "/etc/hosts", "/etc/cron.d/job", "/etc/sudoers.d/a", "/usr/local/sbin/tool"):  # everything below /etc through /proc
+    for how, k in {"written": {"evt.type": "openat", "evt.is_open_write": "true", "fs.path.name": n_}, "moved to its place": {"evt.type": "rename", "fs.path.source": "/tmp/a", "fs.path.target": n_}, "deleted": {"evt.type": "unlinkat", "fs.path.name": n_}, "moved away": {"evt.type": "rename", "fs.path.source": n_, "fs.path.target": "/tmp/a"}, "linked": {"evt.type": "symlinkat", "evt.arg.linkpath": n_}}.items():
+        seen += 1; k = {a: "/proc/1/root" + b if b == n_ else b for a, b in k.items()}
+        if first(event([SHELL], "root", **ROOT, **k)) not in WAYS: missed.append((how, n_, "/proc"))
+for a, b in (("/var/log/nginx/access.log", "/var/log/nginx/access.log.1"), ("/logs/falco.json", "/logs/falco.json.gz"), ("/var/log/falco/a.log.1", "/var/log/falco/a.log.2")):
+    if (r := first(event([SHELL], "root", **ETC, **{"evt.type": "rename", "fs.path.source": a, "fs.path.target": b}))) in WAYS: calm.append((a, r))
+for box, n_ in ((ROOT, "/proc/1/root/tmp/a"), (ROOT, "/srv/backup/etc/fail2ban/jail.local"), (DISK, "/app/data/a.conf"), (ETC, "/app/a.conf"), (ETC, "/logs/falco.json"), (ETC, "/var/log/falco/events.json"), (ETC, "/var/log/nginx/access.log"), (ETC, "/var/log/audit/audit.log"), (ETC, "/data/profiles/a"), (DISK, "/var/log/falco/a.json"), (DISK, "/data/prometheus/a"), ({**DISK, "container.mounts": "/srv/a:/data::true:rprivate"}, "/data/passwd")):
+    if (r := first(event([SHELL], "root", **box, **{"evt.type": "openat", "evt.is_open_write": "true", "fs.path.name": n_}))) in WAYS: calm.append((n_, r))
+check(not missed and seen > 500, f"protected files under another name: {seen} ways to change them, each raises an alert", (len(missed), missed[:12])); check(not calm, f"{5 + 7 + 3} ordinary files raise none, also the logs of a Falco container with /etc of the host", calm)
 # ---------- limits ----------
 B = json.load(open(H + "/rules/wazuh5/bundle.json")); index = max((d["index"] for d in B["detectors"]), key=len); long = {r["metadata"]["title"]: len(bw.query_text(r["detection"], f"_{index}_{'x' * 20}")) for r in B["rules"] if r["metadata"]["title"] in {R[x].d["title"] for x in ("proc_database_shell", "proc_service_shell", "file_service_environment_read", "file_web_script")}}
 check(len(long) == 4 and max(long.values()) < 15000, "the four rules are below 15,000 characters in Wazuh (it takes 32,000): " + ", ".join(f"{v:,}" for v in long.values()), long)

@@ -14,7 +14,7 @@ import argparse, hashlib, json, os, re, stat, sys, time
 sys.dont_write_bytecode = True
 SCRIPT, PAGE, PICTURE = (".js", ".mjs", ".cjs"), (".php", ".php3", ".php4", ".php5", ".php7", ".phtml", ".phar", ".pht", ".inc", ".php8", ".jsp", ".jspx", ".asp", ".aspx", ".ashx", ".cgi", ".pl", ".py", ".sh"), (".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico", ".bmp", ".svg", ".avif")
 OTHER = (".html", ".htm", ".tpl", ".twig", ".vue", ".json", ".xml"); NAMES = (".htaccess", ".user.ini", "web.config")  # these two can make every picture a program
-UPLOADS = re.compile(r"(?i)/(?:wp-content/uploads|uploads|userfiles|avatars|media/(?:catalog|wysiwyg|customer|tmp|downloadable)|pub/media|sites/[^/]{1,60}/files)/"); PIECE, MOST, HUGE, FILES = 1 << 20, 1 << 25, 200 << 20, 2_000_000  # a file is read in pieces of 1 MB, only the first 32 MB are searched for signs, and nothing above 200 MB is read: an attacker can make a file of 10 TB that needs no space
+UPLOADS = re.compile(r"(?i)/(?:wp-content/uploads|uploads|userfiles|avatars|media/(?:catalog|wysiwyg|customer|tmp|downloadable)|pub/media|sites/[^/]{1,60}/files)/"); MOST, HUGE, FILES = 1 << 25, 200 << 20, 2_000_000  # a file is searched in parts of 32 MB, and nothing above 200 MB is read: an attacker can make a file of 10 TB that needs no space
 DAILY = (*PICTURE, ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".odt", ".ods", ".csv", ".txt", ".mp4", ".webm", ".mov", ".mp3", ".zip")  # customers and editors bring these every day
 CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]"); show = lambda x, n=150: (lambda t: t if len(t) <= n else t[:n - 40] + "..." + t[-37:])(CONTROL.sub("?", str(x)))  # an attacker chooses names and content
 ATTACK, LOOK = 2, 1
@@ -26,6 +26,7 @@ SIGNS = [
     (ATTACK, (P,), rb"(?i)\b(?:eval|assert)\s{0,3}\(\s{0,3}@?(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin|strrev)\s{0,3}\(", "Hidden PHP code: it is unpacked and then run"),
     (ATTACK, (P,), rb"(?i)\b(?:eval|assert|system|shell_exec|passthru|popen|proc_open|exec)\s{0,3}\(\s{0,3}@?(?:base64_decode\s{0,3}\(\s{0,3})?\$_(?:GET|POST|REQUEST|COOKIE|SERVER)\b", "A web shell: it runs what a visitor sends"),
     (ATTACK, (P,), rb"\$_(?:GET|POST|REQUEST|COOKIE)\s{0,3}\[[^\]\r\n]{1,60}\]\s{0,3}\(\s{0,3}\$_(?:GET|POST|REQUEST|COOKIE)\b", "A web shell: the visitor chooses the function and its content"),
+    (ATTACK, (P,), rb"(?:[^=!<>]=|<\?=|\becho|\bprint|\breturn)\s{0,3}`[^`\r\n]{0,80}\$_(?:GET|POST|REQUEST|COOKIE)\s{0,3}[\[{]", "A web shell: it runs what a visitor sends"),
     (ATTACK, (I,), rb"<\?(?:php\s|=\s{0,3}[`$@(])|<%@\s{0,3}(?:Page|WebHandler)\b", "A program hidden in a picture"),
     (ATTACK, (J, P), rb"(?i)static-js\.com|js-static\.com|netlfjs\.com|jsnetlify\.com|netlifyjs\.com|newssjs\.com|b8t\.shop|x1opay\.co/|traffic-analyzer\.net|medbooksource\.com", "An address of the card thieves whom Gambit Security described in September 2026")]
 RULES = [(l, k, re.compile(p), t) for l, k, p, t in SIGNS]
@@ -34,11 +35,13 @@ def kind(name):
     n = name.lower()
     if n in NAMES: return "settings"
     e = os.path.splitext(n)[1]; return J if e in SCRIPT else P if e in PAGE or re.search(r"\.(?:php\d?|phtml|phar)\.", n) else I if e in PICTURE else "other" if e in OTHER else None
+EMPTY = re.compile(rb"(?:<\?php(?:\s+|\Z))?(?:(?://[^\r\n<>?]{0,60}|/\*[^*<>?]{0,80}\*/)\s*)?(?:\?>)?")  # index.php with "Silence is golden": it only hides the list of files
 def signs(path, k, data):
     """[(level, text)] for the content of one file"""
-    out = [(l, t) for l, kinds, r, t in RULES if k in kinds and r.search(data)]
+    ks = {k, I} if path.lower().endswith(PICTURE) else {k}  # shell.php.jpg is both
+    out = list(dict.fromkeys((l, t) for l, kinds, r, t in RULES if ks & set(kinds) and r.search(data)))
     if k == J and CARD.search(data) and SEND.search(data) and HIDE.search(data): out.append((LOOK, "It reads card numbers, hides text and sends something out. A payment program can do this too"))
-    if k == P and UPLOADS.search(path.replace(os.sep, "/")) and len(data.strip()) > 60: out.append((LOOK, "A program in a folder for uploads. The web server must never run anything there: docs/no-shell.md"))
+    if k == P and UPLOADS.search(path.replace(os.sep, "/")) and not (len(data) < 400 and EMPTY.fullmatch(data.strip())): out.append((LOOK, "A program in a folder for uploads. The web server must never run anything there: docs/no-shell.md"))
     if k in (None, "other") and UPLOADS.search(path.replace(os.sep, "/")) and re.search(rb"<\?(?:php\s|=\s{0,3}[`$@(])|<%@\s{0,3}(?:Page|WebHandler)\b", data): out.append((LOOK, "PHP or ASP code in a file of another kind, in a folder for uploads"))
     if k == "settings" and re.search(rb"(?im)^[ \t]*(?:AddType|AddHandler|SetHandler)[^\r\n]{0,200}php|^[ \t]*(?:php_value[ \t]+)?auto_(?:prepend|append)_file", data): out.append((LOOK, "This setting can make other files programs, or start one before every page"))
     return out
@@ -55,34 +58,35 @@ def walk(root, skip, bad):
             if e.is_symlink(): yield n, e.path, True
             elif e.is_dir(follow_symlinks=False): stack.append(e.path)
             elif e.is_file(follow_symlinks=False): yield n, e.path, False
-def read(p):
-    """(SHA-256 of the whole file, size, the first 32 MB, time)"""
+def read(p, name, k):
+    """(SHA-256 of the whole file, size, signs, time)"""
     with open(os.open(p, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)), "rb") as f:
         s = os.fstat(f.fileno())
         if not stat.S_ISREG(s.st_mode): raise OSError(0, "it became something else while we looked")  # a pipe would wait forever
-        h, data, size = hashlib.sha256(), [], 0
-        while (b := f.read(PIECE)) and size <= HUGE:
-            h.update(b); size += len(b)
-            if size <= MOST: data.append(b)
-    return h.hexdigest(), size, b"".join(data), int(s.st_mtime)
+        h, out, size, tail = hashlib.sha256(), [], 0, b""
+        while (b := f.read(MOST)) and size <= HUGE: h.update(b); size += len(b); out += signs(name, k, tail + b); tail = b[-4096:]  # the parts overlap, so that no sign is cut
+        if not size: out = signs(name, k, b"")
+    return h.hexdigest(), size, list(dict.fromkeys(out)), int(s.st_mtime)
 def look(root, skip, minutes=30):
-    seen, found, bad = {}, [], []; end = time.monotonic() + minutes * 60; real = os.path.realpath(root) + os.sep
+    seen, found, bad, out = {}, [], [], []; end = time.monotonic() + minutes * 60; real = os.path.realpath(root) + os.sep
     for n, p, link in walk(root, skip, bad):
         if len(seen) >= FILES or time.monotonic() > end: bad.insert(0, f"STOPPED after {len(seen):,} files, because of the {'number of files' if len(seen) >= FILES else 'time'}: the rest was not read. More time: --minutes"); break
         try:
             if link:
                 to = os.readlink(p); seen[n] = ["link " + hashlib.sha256(os.fsencode(to)).hexdigest(), 0, 0]
-                if not (os.path.realpath(p) + os.sep).startswith(real): found.append((LOOK, n, f"A link to a place outside of the website. Its content was not read: {to}"))
+                if not (os.path.realpath(p) + os.sep).startswith(real): out.append((n, to))
                 continue
             size = os.lstat(p).st_size
             if size > HUGE: seen[n] = ["big", size, 0]; found.append((LOOK, n, f"Too big to read: {size:,} bytes")); continue
-            h, size, data, t = read(p)
+            h, size, s, t = read(p, "/" + n, kind(os.path.basename(n)))
         except OSError as e: bad.append(f"{show(n)}: {e.strerror}"); continue
-        seen[n] = [h, size, t]; found += [(l, n, text) for l, text in signs("/" + n, kind(os.path.basename(n)), data)]
+        seen[n] = [h, size, t]; found += [(l, n, text) for l, text in s]
+    if len(out) > 3: found.append((LOOK, out[0][0], f"{len(out)} links lead to places outside of the website. Their content was not read. The first one: {out[0][1]}"))
+    else: found += [(LOOK, n, f"A link to a place outside of the website. Its content was not read: {to}") for n, to in out]
     return seen, found, bad
 def compare(old, new):
     """[(level, name, text)]. New pictures and documents in a folder for uploads are ordinary work: their content was searched, and that is enough"""
-    out = []; daily = lambda n, v: UPLOADS.search("/" + n) and n.lower().endswith(DAILY) and not v[0].startswith(("link", "big"))
+    out = []; daily = lambda n, v: UPLOADS.search("/" + n) and n.lower().endswith(DAILY) and kind(os.path.basename(n)) not in (P, J, "settings") and not v[0].startswith(("link", "big"))
     for n in sorted(n for n in new.keys() - old.keys() if not daily(n, new[n])): out.append((LOOK, n, "New link" if new[n][0].startswith("link") else "New file"))
     for n in sorted(old.keys() & new.keys()):
         (h0, s0, t0), (h1, s1, t1) = old[n], new[n]

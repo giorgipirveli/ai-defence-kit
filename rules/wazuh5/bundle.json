@@ -3416,7 +3416,7 @@
    "metadata": {
     "title": "Website files: a hidden change, a web shell or code that steals cards",
     "author": "AI agent defence kit",
-    "description": "The daily check of the website files found a file that changed and has its old time again, PHP code in a picture, a web shell, or a script that hides itself like the card thieves of 2026. The first file and the reason stand in the line. The program shows all: tools/check_site_files.py FOLDER --compare FILE.\nEvidence: 0 false alarms of this kind in 25,384 files: WordPress, WooCommerce, three more plugins and 13,931 files of JavaScript programs. Needs tools/check_site_files.py as a daily job (docs/check-site-files.md)."
+    "description": "The daily check of the website files found a file that changed and has its old time again, PHP code in a picture, a web shell, or a script that hides itself like the card thieves of 2026. The first file and the reason stand in the line. The program shows all: tools/check_site_files.py FOLDER --compare FILE.\nEvidence: 0 false alarms of this kind in 45,894 files: WordPress, WooCommerce, three more plugins and 32,282 files of JavaScript programs. Needs tools/check_site_files.py as a daily job (docs/check-site-files.md)."
    },
    "sigma_id": "b0adde12-8192-571c-a1f2-51314f4ae214",
    "enabled": true,

@@ -5,7 +5,7 @@ description: 'The daily check of the website files found a file that changed and
   in a picture, a web shell, or a script that hides itself like the card thieves of 2026. The first file and the
   reason stand in the line. The program shows all: tools/check_site_files.py FOLDER --compare FILE.
 
-  Evidence: 0 false alarms of this kind in 25,384 files: WordPress, WooCommerce, three more plugins and 13,931 files
+  Evidence: 0 false alarms of this kind in 45,894 files: WordPress, WooCommerce, three more plugins and 32,282 files
   of JavaScript programs. Needs tools/check_site_files.py as a daily job (docs/check-site-files.md).'
 author: AI agent defence kit
 date: '2026-12-24'

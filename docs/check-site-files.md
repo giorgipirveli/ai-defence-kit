@@ -12,8 +12,8 @@ python3 tools/check_site_files.py /var/www/shop
 
 It finds code that hides itself, web shells, programs in pictures, programs in folders for uploads, and settings that make pictures programs.
 
-- **ATTACK:** look at once. In 25,384 clean files (WordPress, WooCommerce, three more plugins, JavaScript programs): no such alarm.
-- **LOOK:** read it. In the same files: 8, all of them big scripts of plugins and tools that handle cards and hidden texts.
+- **ATTACK:** look at once. In 45,894 clean files (WordPress, WooCommerce, three more plugins, JavaScript programs): no such alarm.
+- **LOOK:** read it. In the same files: 11, nearly all of them big scripts of plugins and tools that handle cards and hidden texts.
 - **Nothing found is no proof.** A good thief uses new words. So do the next step too.
 
 ## Watch every day
@@ -49,4 +49,4 @@ It reports new, changed and gone files, and links. A changed file with its old t
 - An attacker with root can change this program too. So run it from another computer over a read-only copy, if you can.
 - It takes about a minute for 25,000 files. It stops after 30 minutes and says so (`--minutes`). Files above 200 MB are named, but not read.
 
-Test: `python3 tests/test_check_site_files.py`, 41 checks. Source of the thieves' methods: [Gambit Security, September 2026](https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company).
+Test: `python3 tests/test_check_site_files.py`, 48 checks. Source of the thieves' methods: [Gambit Security, September 2026](https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company).

@@ -12,6 +12,14 @@ For administrators who already use this kit. You do not need the versions betwee
 
 The order of 3 and 4 does no harm. But a new rule stays silent until its file is on the server.
 
+## Version 15.1
+
+- **`tools/check_site_files.py`** finds more: very short web shells, programs with a name such as `x.php.jpg`, and signs anywhere in a file of up to 200 MB. Measured on 45,894 clean files: no false attack alarm.
+- **Falco:** the alerts for start entries and accounts also see files that are moved or linked to their place by another way, and new containers that write into the homes of the server.
+- **"Settings of a protection were changed"** also sees settings that are moved, linked or deleted by another way (`/proc/<number>/root/...`, or a container that holds a folder of the server). The same when somebody moves a folder above them. A test goes through 1,397 combinations of file, way and kind of change.
+
+**On your servers:** copy `protect/falco-ai-agents.yaml` again.
+
 ## Version 15
 
 **New: what attackers do after they got in** (from the reports about real campaigns of 2026)
